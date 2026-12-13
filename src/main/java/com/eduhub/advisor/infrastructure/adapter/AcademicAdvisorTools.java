@@ -99,7 +99,8 @@ public final class AcademicAdvisorTools {
 
     @Tool(
             name = EXAM_SCORE_TOOL,
-            description = "Calculate trial process score and minimum exam scores from entered TP1 and TP2. "
+            description = "Calculate trial process score and minimum final exam scores (KTHP, thi hết môn) from entered TP1 and TP2. "
+                    + "A request for điểm thi qua môn asks for the minimum final exam score needed to pass. "
                     + "Without a target letter, return the thresholds for all configured grade bands. "
                     + "For a specific target letter, return only that threshold. A course name is unnecessary. "
                     + "Ask for missing scores; never infer or fetch grades. Backend verifies the rounding and reachability. "
@@ -110,7 +111,9 @@ public final class AcademicAdvisorTools {
                             required = false)
                     BigDecimal componentScore1,
             @ToolParam(
-                            description = "TP2: number 0..10, up to 3 decimals; null if missing or unchanged.",
+                            description =
+                                    "TP2 (điểm giữa kỳ, điểm kiểm tra giữa kỳ or giữa kì), weighted 0.7 in the process score. "
+                                            + "Number 0..10, up to 3 decimals. Use null if missing or unchanged.",
                             required = false)
                     BigDecimal componentScore2,
             @ToolParam(
