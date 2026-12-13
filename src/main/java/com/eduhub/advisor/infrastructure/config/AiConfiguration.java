@@ -21,7 +21,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 @EnableScheduling
 @EnableConfigurationProperties({AiRagProperties.class, AiAdvisorProperties.class})
 public class AiConfiguration {
-    private static final Duration OLLAMA_CONNECT_TIMEOUT = Duration.ofSeconds(5);
+    private static final Duration MODEL_CONNECT_TIMEOUT = Duration.ofSeconds(5);
 
     @Bean
     Semaphore aiAdvisorCapacity(AiAdvisorProperties properties) {
@@ -30,7 +30,7 @@ public class AiConfiguration {
 
     @Bean
     RestClient ollamaRestClient(OllamaConnectionDetails connectionDetails, AiRagProperties properties) {
-        var requestFactory = new JdkClientHttpRequestFactory(createOllamaHttpClient());
+        var requestFactory = new JdkClientHttpRequestFactory(createModelHttpClient());
         requestFactory.setReadTimeout(properties.getRequestTimeout());
         return RestClient.builder()
                 .baseUrl(connectionDetails.getBaseUrl())
@@ -44,7 +44,7 @@ public class AiConfiguration {
             @Qualifier("ollamaRestClient") RestClient ollamaRestClient,
             AiRagProperties properties) {
         // Chat, embedding và tra cứu model dùng chung URL và timeout của client HTTP.
-        var streamingConnector = new JdkClientHttpConnector(createOllamaHttpClient());
+        var streamingConnector = new JdkClientHttpConnector(createModelHttpClient());
         streamingConnector.setReadTimeout(properties.getRequestTimeout());
         return OllamaApi.builder()
                 .baseUrl(connectionDetails.getBaseUrl())
@@ -54,8 +54,15 @@ public class AiConfiguration {
                 .build();
     }
 
-    private HttpClient createOllamaHttpClient() {
-        return HttpClient.newBuilder().connectTimeout(OLLAMA_CONNECT_TIMEOUT).build();
+    @Bean(defaultCandidate = false)
+    WebClient intentRoutingWebClient() {
+        return WebClient.builder()
+                .clientConnector(new JdkClientHttpConnector(createModelHttpClient()))
+                .build();
+    }
+
+    private HttpClient createModelHttpClient() {
+        return HttpClient.newBuilder().connectTimeout(MODEL_CONNECT_TIMEOUT).build();
     }
 
     @Bean

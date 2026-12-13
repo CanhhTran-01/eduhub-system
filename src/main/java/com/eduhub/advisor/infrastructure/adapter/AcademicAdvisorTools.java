@@ -24,7 +24,6 @@ import org.springframework.ai.tool.annotation.ToolParam;
 @RequiredArgsConstructor
 public final class AcademicAdvisorTools {
     static final String PROFILE_TOOL = "getAcademicProfile";
-    static final String KNOWLEDGE_TOOL = "searchAcademicKnowledge";
     static final String GPA_GOAL_TOOL = "solveGpaGoal";
     static final String PREREQUISITE_TOOL = "analyzePrerequisiteImpact";
     static final String EXAM_SCORE_TOOL = "solveExamScore";
@@ -100,7 +99,8 @@ public final class AcademicAdvisorTools {
 
     @Tool(
             name = EXAM_SCORE_TOOL,
-            description = "Calculate trial process score and minimum exam scores from entered TP1 and TP2. "
+            description = "Calculate trial process score and minimum final exam scores (KTHP, thi hết môn) from entered TP1 and TP2. "
+                    + "A request for điểm thi qua môn asks for the minimum final exam score needed to pass. "
                     + "Without a target letter, return the thresholds for all configured grade bands. "
                     + "For a specific target letter, return only that threshold. A course name is unnecessary. "
                     + "Ask for missing scores; never infer or fetch grades. Backend verifies the rounding and reachability. "
@@ -111,7 +111,9 @@ public final class AcademicAdvisorTools {
                             required = false)
                     BigDecimal componentScore1,
             @ToolParam(
-                            description = "TP2: number 0..10, up to 3 decimals; null if missing or unchanged.",
+                            description =
+                                    "TP2 (điểm giữa kỳ, điểm kiểm tra giữa kỳ or giữa kì), weighted 0.7 in the process score. "
+                                            + "Number 0..10, up to 3 decimals. Use null if missing or unchanged.",
                             required = false)
                     BigDecimal componentScore2,
             @ToolParam(
@@ -151,7 +153,7 @@ public final class AcademicAdvisorTools {
     }
 
     @Tool(
-            name = KNOWLEDGE_TOOL,
+            name = AdvisorToolService.KNOWLEDGE_SEARCH_TOOL_NAME,
             description =
                     "Retrieve academic regulations, procedures, or general formulas with citation references. Reuse current-turn passages when sufficient.")
     public List<KnowledgePassage> searchAcademicKnowledge(

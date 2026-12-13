@@ -125,7 +125,7 @@ public class AiGpaSimulationService {
         long deadline = System.nanoTime() + properties.getExecutionTimeout().toNanos();
         // Xác minh và kết thúc snapshot transaction trước khi chi quota hoặc gọi model.
         var preview = academicFacade.previewMyGpa(principal, request);
-        String prompt = properties.requireSimulationCommentPrompt();
+        String prompt = properties.requireWhatIfCommentatorPrompt();
         String verifiedJson = serializeSimulationContext(preview);
         validateCommentBudget(prompt, verifiedJson, deadline);
         return new PreparedComment(userId, preview, verifiedJson, deadline);

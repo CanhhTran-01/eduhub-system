@@ -346,9 +346,7 @@ public final class AdvisorChatExecution {
         if (intentClassificationPublished) return;
         String displayMessage =
                 switch (action) {
-                    case RAG_ONLY -> "Đã xác định yêu cầu. Đang tra cứu tài liệu học vụ…";
-                    case RUN_AGENT -> "Đã xác định yêu cầu. Tiến hành xử lý tác vụ...";
-                    case HYBRID -> "Đã xác định yêu cầu. Đang tra cứu tài liệu và xử lý tác vụ học vụ…";
+                    case RAG_ONLY, RUN_AGENT, HYBRID -> "Đã xác định yêu cầu";
                     case ASK_CLARIFICATION, OUT_OF_SCOPE -> null;
                 };
         if (displayMessage == null) return;
@@ -442,7 +440,7 @@ public final class AdvisorChatExecution {
         }
         toolCalls++;
         identicalToolCalls.put(signature, identicalCount + 1);
-        publish("tool.started", Map.of("toolCallId", toolCallId, "toolName", toolName, "displayMessage", label));
+        publishToolStarted(toolCallId, toolName, label);
     }
 
     public synchronized void recordToolCallStarted(String toolName) {
@@ -451,11 +449,25 @@ public final class AdvisorChatExecution {
     }
 
     public synchronized void completeTool(String toolCallId, String toolName) {
-        publish("tool.completed", Map.of("toolCallId", toolCallId, "toolName", toolName));
+        publishToolCompleted(toolCallId, toolName);
         hasToolResultsSinceLastModelCall = true;
     }
 
     public synchronized void failTool(String toolCallId, String toolName, int code) {
+        publishToolFailed(toolCallId, toolName, code);
+        hasToolResultsSinceLastModelCall = true;
+    }
+
+    // Tra cứu trực tiếp dùng cùng các event tiến trình, còn ngân sách tool chỉ tính lần gọi của model.
+    void publishToolStarted(String toolCallId, String toolName, String label) {
+        publish("tool.started", Map.of("toolCallId", toolCallId, "toolName", toolName, "displayMessage", label));
+    }
+
+    void publishToolCompleted(String toolCallId, String toolName) {
+        publish("tool.completed", Map.of("toolCallId", toolCallId, "toolName", toolName));
+    }
+
+    void publishToolFailed(String toolCallId, String toolName, int code) {
         publish(
                 "tool.failed",
                 Map.of(
@@ -467,7 +479,6 @@ public final class AdvisorChatExecution {
                         code,
                         "displayMessage",
                         "Không thể lấy dữ liệu cho công cụ này."));
-        hasToolResultsSinceLastModelCall = true;
     }
 
     public synchronized void recordAcademicProfile(AdvisorAcademicProfileResponse profile) {

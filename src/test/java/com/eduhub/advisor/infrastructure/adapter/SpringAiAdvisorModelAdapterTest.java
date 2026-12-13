@@ -29,6 +29,9 @@ import com.eduhub.advisor.application.service.AdvisorToolService.KnowledgePassag
 import com.eduhub.advisor.application.service.ChatHistoryService;
 import com.eduhub.advisor.domain.enums.AdvisorChatAction;
 import com.eduhub.advisor.domain.enums.AdvisorRequestState;
+import com.eduhub.advisor.infrastructure.adapter.IntentRoutingApiClient.Provider;
+import com.eduhub.advisor.infrastructure.adapter.IntentRoutingApiClient.RoutingChunk;
+import com.eduhub.advisor.infrastructure.adapter.IntentRoutingApiClient.RoutingModel;
 import com.eduhub.advisor.infrastructure.config.AiAdvisorProperties;
 import com.eduhub.advisor.infrastructure.config.AiRagProperties;
 import com.eduhub.enrollment.api.dto.response.MinimumExamScoreResponse;
@@ -76,14 +79,17 @@ import reactor.core.publisher.Mono;
 import reactor.core.publisher.Sinks;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 class SpringAiAdvisorModelAdapterTest {
     private static final String TASK_SUMMARY = "Xử lý yêu cầu học vụ hiện tại.";
+    private static final RoutingModel ROUTING_MODEL = new RoutingModel(Provider.DEEPSEEK, "deepseek-flash");
 
     ChatModel model = mock(ChatModel.class);
     ToolCallback configuredDefaultTool = mock(ToolCallback.class);
     OllamaChatOptions configuredModelOptions;
     OllamaChatModelCatalog modelCatalog = mock(OllamaChatModelCatalog.class);
+    IntentRoutingApiClient intentRoutingApiClient = mock(IntentRoutingApiClient.class);
     AdvisorToolService tools = mock(AdvisorToolService.class);
     AiAdvisorProperties properties = new AiAdvisorProperties();
     AiRagProperties ragProperties = new AiRagProperties();
@@ -99,7 +105,11 @@ class SpringAiAdvisorModelAdapterTest {
 
     @BeforeEach
     void prepare() {
-        properties.setSystemPrompt("Chỉ dùng dữ liệu công cụ và trả văn bản có trích dẫn trong nội dung.");
+        properties.getPrompts().setIntentRouter("Chọn nhánh xử lý theo câu hỏi và lịch sử.");
+        properties
+                .getPrompts()
+                .setAcademicAgent("Chỉ dùng dữ liệu công cụ và trả văn bản có trích dẫn trong nội dung.");
+        properties.getPrompts().setKnowledgeAnswerer("Trả lời từ các đoạn quy chế đã cấp.");
         when(configuredDefaultTool.getToolDefinition())
                 .thenReturn(ToolDefinition.builder()
                         .name("configuredDefaultTool")
@@ -117,8 +127,7 @@ class SpringAiAdvisorModelAdapterTest {
         when(model.getOptions()).thenReturn(configuredModelOptions);
         when(modelCatalog.findChatModel(properties.getDefaultChatModel()))
                 .thenReturn(Optional.of(new ChatModelResponse(properties.getDefaultChatModel(), true)));
-        when(modelCatalog.findRoutingModel(properties.getRoutingModel()))
-                .thenReturn(Optional.of(properties.getRoutingModel()));
+        when(intentRoutingApiClient.requireRoutingModel()).thenReturn(ROUTING_MODEL);
         execution = new AdvisorChatExecution(
                 UUID.randomUUID(),
                 7L,
@@ -154,6 +163,7 @@ class SpringAiAdvisorModelAdapterTest {
                 JsonMapper.builder().findAndAddModules().build(),
                 properties,
                 modelCatalog,
+                intentRoutingApiClient,
                 ragProperties);
     }
 
@@ -163,11 +173,23 @@ class SpringAiAdvisorModelAdapterTest {
         for (var response : subsequentResponses) modelStream.thenReturn(Flux.just(response));
     }
 
+    private void streamRoutingResponse(ChatResponse response) {
+        when(intentRoutingApiClient.stream(any(), anyString(), anyString(), any(), anyInt()))
+                .thenReturn(
+                        Flux.just(routingText(response.getResult().getOutput().getText()), routingFinished()));
+    }
+
+    private static RoutingChunk routingText(String text) {
+        return new RoutingChunk(text, null, false);
+    }
+
+    private static RoutingChunk routingFinished() {
+        return new RoutingChunk("", null, true);
+    }
+
     @Test
     void classifiesWithTheConfiguredRoutingModelWhenThePreviewIsMissing() {
-        properties.setRoutingModel("local-router:latest");
-        when(modelCatalog.findRoutingModel("local-router:latest")).thenReturn(Optional.of("local-router:latest"));
-        streamResponses(
+        streamRoutingResponse(
                 new ChatResponse(
                         List.of(
                                 new Generation(
@@ -182,23 +204,26 @@ class SpringAiAdvisorModelAdapterTest {
         assertThat(decision.action()).isEqualTo(AdvisorChatAction.RUN_AGENT);
         assertThat(decision.taskSummary()).isEqualTo("Recalculate the minimum exam score for A+.");
         assertThat(decision.searchQuery()).isNull();
-        var prompt = ArgumentCaptor.forClass(Prompt.class);
-        verify(model).stream(prompt.capture());
-        var capturedPrompt = prompt.getValue();
-        var options = (OllamaChatOptions) capturedPrompt.getOptions();
-        assertThat(options.getOutputSchema())
+        var questionContext = ArgumentCaptor.forClass(String.class);
+        var schema = ArgumentCaptor.forClass(ObjectNode.class);
+        var outputTokens = ArgumentCaptor.forClass(Integer.class);
+        verify(intentRoutingApiClient).stream(
+                eq(ROUTING_MODEL),
+                eq(properties.requireIntentRouterPrompt()),
+                questionContext.capture(),
+                schema.capture(),
+                outputTokens.capture());
+        assertThat(schema.getValue().toString())
                 .contains("RAG_ONLY", "RUN_AGENT", "HYBRID", "ASK_CLARIFICATION", "OUT_OF_SCOPE");
-        assertThat(options.getModel()).isEqualTo("local-router:latest");
-        assertThat(options.getThinkOption()).isEqualTo(new ThinkBoolean(false));
-        assertThat(options.getMaxTokens()).isLessThan(execution.getMaximumOutputTokens());
-        assertThat(options.getToolCallbacks()).isEmpty();
-        assertThat(capturedPrompt.getUserMessage().getText())
+        assertThat(outputTokens.getValue()).isLessThan(execution.getMaximumOutputTokens());
+        verifyNoInteractions(model);
+        assertThat(questionContext.getValue())
                 .contains(
                         "GPA?",
                         "Cần bao nhiêu điểm để đạt A?",
                         "\"currentDate\":\"2026-11-26\"",
                         "\"timeZone\":\"Asia/Ho_Chi_Minh\"");
-        assertThat(execution.getStatus().reservedTokens()).isEqualTo(512 + options.getMaxTokens());
+        assertThat(execution.getStatus().reservedTokens()).isEqualTo(512 + outputTokens.getValue());
         assertThat(previewFrames).isEmpty();
         assertThat(intentPreviewFrames).isEmpty();
         assertThat(eventNames).containsExactly("agent.intent_classified");
@@ -208,26 +233,27 @@ class SpringAiAdvisorModelAdapterTest {
     @Test
     void streamsTheOpeningAndHandoffOnOppositeSidesOfClassification() throws Exception {
         String searchQuery = "Quy chế ".repeat(150);
-        var modelChunks = Sinks.many().unicast().<ChatResponse>onBackpressureBuffer();
-        when(model.stream(any(Prompt.class))).thenReturn(modelChunks.asFlux());
+        var modelChunks = Sinks.many().unicast().<RoutingChunk>onBackpressureBuffer();
+        when(intentRoutingApiClient.stream(any(), anyString(), anyString(), any(), anyInt()))
+                .thenReturn(modelChunks.asFlux());
         var decision = CompletableFuture.supplyAsync(() -> adapter.classify(execution, List.of()));
         try {
             modelChunks.emitNext(
-                    textResponse("{\"openingMessage\":\"Mình sẽ xem đi\\u1"), Sinks.EmitFailureHandler.FAIL_FAST);
+                    routingText("{\"openingMessage\":\"Mình sẽ xem đi\\u1"), Sinks.EmitFailureHandler.FAIL_FAST);
             var preview = intentPreviewFrames.poll(3, TimeUnit.SECONDS);
             assertThat(preview).isNotNull();
             assertThat(preview.data())
                     .isEqualTo(Map.of("displayMessage", "Mình sẽ xem", "text", "Mình sẽ xem", "replace", false));
             assertThat(decision).isNotDone();
 
-            modelChunks.emitNext(textResponse("EC1u kiện cho sv@"), Sinks.EmitFailureHandler.FAIL_FAST);
+            modelChunks.emitNext(routingText("EC1u kiện cho sv@"), Sinks.EmitFailureHandler.FAIL_FAST);
             var nextPreview = intentPreviewFrames.poll(3, TimeUnit.SECONDS);
             assertThat(nextPreview).isNotNull();
             assertThat(nextPreview.data())
                     .isEqualTo(Map.of(
                             "displayMessage", "Mình sẽ xem điều kiện cho", "text", " điều kiện cho", "replace", false));
 
-            modelChunks.emitNext(textResponse("example.edu.vn.\""), Sinks.EmitFailureHandler.FAIL_FAST);
+            modelChunks.emitNext(routingText("example.edu.vn.\""), Sinks.EmitFailureHandler.FAIL_FAST);
             var finalPreview = intentPreviewFrames.poll(3, TimeUnit.SECONDS);
             assertThat(finalPreview).isNotNull();
             assertThat(finalPreview.data())
@@ -240,14 +266,14 @@ class SpringAiAdvisorModelAdapterTest {
                             false));
             assertThat(decision).isNotDone();
             modelChunks.emitNext(
-                    textResponse((",\"routing\":{\"action\":\"HYBRID\",\"searchQuery\":\"%s\","
+                    routingText((",\"routing\":{\"action\":\"HYBRID\",\"searchQuery\":\"%s\","
                                     + "\"taskSummary\":\"Check prerequisites.\"")
                             .formatted(searchQuery)),
                     Sinks.EmitFailureHandler.FAIL_FAST);
             assertThat(intentClassifiedFrames.poll(100, TimeUnit.MILLISECONDS)).isNull();
 
             modelChunks.emitNext(
-                    textResponse("},\"handoffMessage\":\"Mình sẽ xem dữ"), Sinks.EmitFailureHandler.FAIL_FAST);
+                    routingText("},\"handoffMessage\":\"Mình sẽ xem dữ"), Sinks.EmitFailureHandler.FAIL_FAST);
             var classified = intentClassifiedFrames.poll(3, TimeUnit.SECONDS);
             var handoff = intentPreviewFrames.poll(3, TimeUnit.SECONDS);
             assertThat(classified).isNotNull();
@@ -259,12 +285,13 @@ class SpringAiAdvisorModelAdapterTest {
                     .isEqualTo(Map.of("displayMessage", "Mình sẽ xem", "text", "Mình sẽ xem", "replace", false));
             assertThat(decision).isNotDone();
 
-            modelChunks.emitNext(textResponse(" liệu.\"}"), Sinks.EmitFailureHandler.FAIL_FAST);
+            modelChunks.emitNext(routingText(" liệu.\"}"), Sinks.EmitFailureHandler.FAIL_FAST);
             var lastHandoff = intentPreviewFrames.poll(3, TimeUnit.SECONDS);
             assertThat(lastHandoff).isNotNull();
             assertThat(lastHandoff.data())
                     .isEqualTo(Map.of("displayMessage", "Mình sẽ xem dữ liệu.", "text", " dữ liệu.", "replace", false));
         } finally {
+            modelChunks.tryEmitNext(routingFinished());
             modelChunks.tryEmitComplete();
         }
         var routing = decision.get(3, TimeUnit.SECONDS);
@@ -274,21 +301,23 @@ class SpringAiAdvisorModelAdapterTest {
         assertThat(eventNames).containsExactly("agent.intent_classified");
         assertThat(intentPreviewFrames).isEmpty();
         assertThat(previewFrames).isEmpty();
-        verify(model).stream(any(Prompt.class));
+        verify(intentRoutingApiClient).stream(any(), anyString(), anyString(), any(), anyInt());
+        verifyNoInteractions(model);
     }
 
     @Test
     void waitsForTheActionWhenTheIntentPreviewArrivesFirst() throws Exception {
-        var modelChunks = Sinks.many().unicast().<ChatResponse>onBackpressureBuffer();
-        when(model.stream(any(Prompt.class))).thenReturn(modelChunks.asFlux());
+        var modelChunks = Sinks.many().unicast().<RoutingChunk>onBackpressureBuffer();
+        when(intentRoutingApiClient.stream(any(), anyString(), anyString(), any(), anyInt()))
+                .thenReturn(modelChunks.asFlux());
         var decision = CompletableFuture.supplyAsync(() -> adapter.classify(execution, List.of()));
         try {
             modelChunks.emitNext(
-                    textResponse("{\"displayMessage\":\"Mình sẽ tìm quy chế học vụ.\",\"action\":\"RAG_"),
+                    routingText("{\"displayMessage\":\"Mình sẽ tìm quy chế học vụ.\",\"action\":\"RAG_"),
                     Sinks.EmitFailureHandler.FAIL_FAST);
             assertThat(intentPreviewFrames.poll(100, TimeUnit.MILLISECONDS)).isNull();
 
-            modelChunks.emitNext(textResponse("ONLY\""), Sinks.EmitFailureHandler.FAIL_FAST);
+            modelChunks.emitNext(routingText("ONLY\""), Sinks.EmitFailureHandler.FAIL_FAST);
             var preview = intentPreviewFrames.poll(3, TimeUnit.SECONDS);
             assertThat(preview).isNotNull();
             assertThat(preview.data())
@@ -298,39 +327,90 @@ class SpringAiAdvisorModelAdapterTest {
                             "replace", false));
             assertThat(decision).isNotDone();
             modelChunks.emitNext(
-                    textResponse(",\"searchQuery\":\"Quy chế học vụ\"}"), Sinks.EmitFailureHandler.FAIL_FAST);
+                    routingText(",\"searchQuery\":\"Quy chế học vụ\"}"), Sinks.EmitFailureHandler.FAIL_FAST);
         } finally {
+            modelChunks.tryEmitNext(routingFinished());
             modelChunks.tryEmitComplete();
         }
         assertThat(decision.get(3, TimeUnit.SECONDS).action()).isEqualTo(AdvisorChatAction.RAG_ONLY);
         assertThat(intentPreviewFrames).isEmpty();
     }
 
+    @Test
+    void streamsTheOutOfScopeReplyBeforeTheRoutingJsonIsComplete() throws Exception {
+        var modelChunks = Sinks.many().unicast().<RoutingChunk>onBackpressureBuffer();
+        when(intentRoutingApiClient.stream(any(), anyString(), anyString(), any(), anyInt()))
+                .thenReturn(modelChunks.asFlux());
+        var decision = CompletableFuture.supplyAsync(() -> adapter.classify(execution, List.of()));
+        String replyOpening = "Chuyện này nằm ngoài phạm vi học vụ, bạn có thể hỏi về các câu lạc bộ";
+        try {
+            modelChunks.emitNext(
+                    routingText("{\"openingMessage\":\"\",\"routing\":{\"action\":\"OUT_OF_SCOPE\","
+                            + "\"outOfScopeMessage\":\"" + replyOpening + " th"),
+                    Sinks.EmitFailureHandler.FAIL_FAST);
+            var firstPreview = previewFrames.poll(3, TimeUnit.SECONDS);
+            assertThat(firstPreview).isNotNull();
+            assertThat(firstPreview.data()).isEqualTo(Map.of("text", replyOpening, "replace", false));
+            assertThat(decision).isNotDone();
+
+            modelChunks.emitNext(routingText("ể thao của trường qua sv@exam"), Sinks.EmitFailureHandler.FAIL_FAST);
+            var nextPreview = previewFrames.poll(3, TimeUnit.SECONDS);
+            assertThat(nextPreview).isNotNull();
+            assertThat(nextPreview.data()).isEqualTo(Map.of("text", " thể thao của trường qua", "replace", false));
+            assertThat(decision).isNotDone();
+
+            modelChunks.emitNext(
+                    routingText("ple.edu.vn.\"},\"handoffMessage\":\"\"}"), Sinks.EmitFailureHandler.FAIL_FAST);
+            var lastPreview = previewFrames.poll(3, TimeUnit.SECONDS);
+            assertThat(lastPreview).isNotNull();
+            assertThat(lastPreview.data()).isEqualTo(Map.of("text", " [đã ẩn email].", "replace", false));
+            assertThat(decision).isNotDone();
+        } finally {
+            modelChunks.tryEmitNext(routingFinished());
+            modelChunks.tryEmitComplete();
+        }
+        assertThat(decision.get(3, TimeUnit.SECONDS))
+                .isEqualTo(new ChatRoutingDecision(
+                        AdvisorChatAction.OUT_OF_SCOPE,
+                        null,
+                        null,
+                        replyOpening + " thể thao của trường qua [đã ẩn email]."));
+        assertThat(intentPreviewFrames).isEmpty();
+        assertThat(intentClassifiedFrames).isEmpty();
+        verifyNoInteractions(model, tools);
+        verify(intentRoutingApiClient).stream(any(), anyString(), anyString(), any(), anyInt());
+    }
+
     @ParameterizedTest
     @ValueSource(
             strings = {
                 "{\"action\":\"RUN_AGENT\",\"taskSummary\":\"Xem GPA\",\"extra\":{\"displayMessage\":\"Nội dung nội bộ.\"}}",
-                "{\"extra\":{\"action\":\"RUN_AGENT\",\"displayMessage\":\"Nội dung nội bộ.\"},\"action\":\"OUT_OF_SCOPE\"}",
-                "{\"displayMessage\":\"Nội dung nội bộ.\",\"action\":\"OUT_OF_SCOPE\"}",
-                "{\"action\":\"OUT_OF_SCOPE\",\"displayMessage\":\"Nội dung nội bộ.\"}",
+                "{\"extra\":{\"action\":\"RUN_AGENT\",\"displayMessage\":\"Nội dung nội bộ.\"},\"action\":\"OUT_OF_SCOPE\",\"outOfScopeMessage\":\"Mình hỗ trợ về học vụ.\"}",
+                "{\"displayMessage\":\"Nội dung nội bộ.\",\"action\":\"OUT_OF_SCOPE\",\"outOfScopeMessage\":\"Mình hỗ trợ về học vụ.\"}",
+                "{\"action\":\"OUT_OF_SCOPE\",\"displayMessage\":\"Nội dung nội bộ.\",\"outOfScopeMessage\":\"Mình hỗ trợ về học vụ.\"}",
                 "{\"action\":\"ASK_CLARIFICATION\",\"displayMessage\":\"Nội dung nội bộ.\"}",
                 "{\"routing\":{\"action\":\"RUN_AGENT\",\"openingMessage\":\"Nội dung nội bộ.\"}}",
-                "{\"openingMessage\":\"\",\"routing\":{\"action\":\"OUT_OF_SCOPE\"},\"handoffMessage\":\"Nội dung nội bộ.\"}"
+                "{\"routing\":{\"action\":\"RUN_AGENT\",\"outOfScopeMessage\":\"Nội dung nội bộ.\"}}",
+                "{\"openingMessage\":\"\",\"routing\":{\"action\":\"OUT_OF_SCOPE\",\"outOfScopeMessage\":\"Mình hỗ trợ về học vụ.\"},\"handoffMessage\":\"Nội dung nội bộ.\"}"
             })
-    void doesNotPublishTextOutsideTheSupportedIntentPreviewField(String routingJson) {
-        streamResponses(textResponse(routingJson));
+    void doesNotPublishTextFromFieldsOutsideTheSelectedRoute(String routingJson) {
+        streamRoutingResponse(textResponse(routingJson));
         adapter.classify(execution, List.of());
         assertThat(intentPreviewFrames).isEmpty();
+        assertThat(previewFrames)
+                .allSatisfy(frame -> assertThat(frame.toString()).doesNotContain("Nội dung nội bộ."));
     }
 
     @Test
-    void rejectsAnUnavailableRoutingModelBeforeCallingOllamaChat() {
-        when(modelCatalog.findRoutingModel(properties.getRoutingModel())).thenReturn(Optional.empty());
+    void rejectsAnInvalidRoutingConfigurationBeforeCallingEitherModel() {
+        when(intentRoutingApiClient.requireRoutingModel())
+                .thenThrow(new AiAssistantConfigurationException("AI_ROUTING_MODEL không hợp lệ"));
 
         assertThatThrownBy(() -> adapter.classify(execution, List.of()))
                 .isInstanceOfSatisfying(AiAssistantException.class, failure -> assertThat(failure.getErrorCode())
                         .isEqualTo(ErrorCode.AI_SERVICE_UNAVAILABLE));
-        verify(model, never()).stream(any(Prompt.class));
+        verifyNoInteractions(model);
+        verify(intentRoutingApiClient, never()).stream(any(), anyString(), anyString(), any(), anyInt());
     }
 
     @ParameterizedTest
@@ -343,11 +423,15 @@ class SpringAiAdvisorModelAdapterTest {
                 "{\"action\":3} | INVALID_FIELD_TYPE | action",
                 "{\"action\":\"OUT_OF_SCOPE\",\"action\":\"OUT_OF_SCOPE\"} | INVALID_JSON | null",
                 "{\"action\":\"OUT_OF_SCOPE\"} {} | INVALID_JSON | null",
+                "{\"routing\":{\"action\":\"OUT_OF_SCOPE\"}} | MISSING_REQUIRED_FIELD | outOfScopeMessage",
+                "{\"routing\":{\"action\":\"OUT_OF_SCOPE\",\"outOfScopeMessage\":42}} | INVALID_FIELD_TYPE | outOfScopeMessage",
+                "{\"routing\":{\"action\":\"OUT_OF_SCOPE\",\"outOfScopeMessage\":\"  \"}} | INVALID_REPLY_TEXT | outOfScopeMessage",
+                "{\"routing\":{\"action\":\"OUT_OF_SCOPE\",\"outOfScopeMessage\":\"<TEST_PROVIDER_TEXT>\"}} | INVALID_REPLY_TEXT | outOfScopeMessage",
                 "{\"action\":\"TEST_PROVIDER_TEXT\"} | UNKNOWN_ACTION | action"
             })
     void logsRoutingRejectionWithoutExposingModelText(
             String invalidRoutingJson, String rejectionReason, String fieldName) {
-        streamResponses(new ChatResponse(List.of(new Generation(new AssistantMessage(invalidRoutingJson)))));
+        streamRoutingResponse(new ChatResponse(List.of(new Generation(new AssistantMessage(invalidRoutingJson)))));
         var observedExecution = spy(execution);
         var adapterLogger = (Logger) LoggerFactory.getLogger(SpringAiAdvisorModelAdapter.class);
         var diagnosticLogs = new ListAppender<ILoggingEvent>();
@@ -369,7 +453,7 @@ class SpringAiAdvisorModelAdapterTest {
                     assertThat(event.getFormattedMessage())
                             .contains(
                                     "requestId=" + execution.getRequestId(),
-                                    "model=" + properties.getRoutingModel(),
+                                    "model=" + ROUTING_MODEL.modelId(),
                                     "reason=" + rejectionReason,
                                     "field=" + fieldName)
                             .doesNotContain(invalidRoutingJson, "TEST_PROVIDER_TEXT");
@@ -381,9 +465,9 @@ class SpringAiAdvisorModelAdapterTest {
     }
 
     @ParameterizedTest
-    @EnumSource(AdvisorChatAction.class)
+    @EnumSource(value = AdvisorChatAction.class, mode = EnumSource.Mode.EXCLUDE, names = "OUT_OF_SCOPE")
     void routesUsingTheActionWhenItsOptionalTextIsMissing(AdvisorChatAction action) {
-        streamResponses(textResponse(
+        streamRoutingResponse(textResponse(
                 """
                 {"action":"%s","unrelatedField":true}
                 """.formatted(action)));
@@ -402,7 +486,7 @@ class SpringAiAdvisorModelAdapterTest {
                                     null,
                                     null,
                                     "Tôi chưa rõ ý định của bạn, bạn có thể đặt câu hỏi rõ hơn cho tôi được không ?");
-                            case OUT_OF_SCOPE -> new ChatRoutingDecision(action, null, null, null);
+                            case OUT_OF_SCOPE -> throw new AssertionError("OUT_OF_SCOPE yêu cầu lời đáp");
                         });
     }
 
@@ -413,11 +497,12 @@ class SpringAiAdvisorModelAdapterTest {
                 .thenReturn(MinimumExamScoreResponse.builder()
                         .status(MinimumExamScoreStatus.SOLVED)
                         .build());
-        streamResponses(
+        streamRoutingResponse(
                 textResponse(
                         """
                         {"action":"HYBRID","taskSummary":"Tính điểm thi tối thiểu để đạt A+","searchQuery":"Quy chế làm tròn điểm tổng kết"}
-                        """),
+                        """));
+        streamResponses(
                 responseWithTool(
                         "exam",
                         "solveExamScore",
@@ -437,8 +522,10 @@ class SpringAiAdvisorModelAdapterTest {
         verifyNoMoreInteractions(tools);
 
         var prompts = ArgumentCaptor.forClass(Prompt.class);
-        verify(model, times(3)).stream(prompts.capture());
-        var initialAgentPrompt = prompts.getAllValues().get(1);
+        verify(model, times(2)).stream(prompts.capture());
+        var initialAgentPrompt = prompts.getAllValues().getFirst();
+        assertThat(initialAgentPrompt.getSystemMessage().getText())
+                .startsWith(properties.requireAcademicAgentPrompt() + "\n");
         var context = JsonMapper.builder()
                 .build()
                 .readTree(initialAgentPrompt.getUserMessage().getText());
@@ -450,10 +537,11 @@ class SpringAiAdvisorModelAdapterTest {
     @Test
     void acceptsLongTaskSummaryWithARecognizedAction() {
         String longSummary = ("Tính GPA tích lũy. ".repeat(50)).stripTrailing();
-        streamResponses(textResponse("""
+        streamRoutingResponse(
+                textResponse("""
                 {"action":"RUN_AGENT","taskSummary":"%s"}
                 """
-                .formatted(longSummary)));
+                        .formatted(longSummary)));
 
         var decision = adapter.classify(execution, List.of());
 
@@ -463,7 +551,7 @@ class SpringAiAdvisorModelAdapterTest {
 
     @Test
     void routesFromTheOriginalQuestionWhenTheSummaryAddsScoresFromExamples() {
-        streamResponses(
+        streamRoutingResponse(
                 textResponse(
                         """
                 {"action":"RUN_AGENT","taskSummary":"Calculate the exam score with TP1=8 and TP2=9."}
@@ -484,7 +572,7 @@ class SpringAiAdvisorModelAdapterTest {
                 "<b>Bạn muốn hỏi phần nào?</b> | Tôi chưa rõ ý định của bạn, bạn có thể đặt câu hỏi rõ hơn cho tôi được không ?"
             })
     void keepsClarificationUsableWithoutRejectingTheAction(String modelQuestion, String expectedQuestion) {
-        streamResponses(textResponse(
+        streamRoutingResponse(textResponse(
                 """
                 {"action":"ASK_CLARIFICATION","clarifyingQuestion":"%s"}
                 """
@@ -492,7 +580,7 @@ class SpringAiAdvisorModelAdapterTest {
 
         var decision = adapter.classify(execution, List.of());
 
-        assertThat(decision.clarifyingQuestion()).isEqualTo(expectedQuestion);
+        assertThat(decision.directReplyText()).isEqualTo(expectedQuestion);
     }
 
     @ParameterizedTest
@@ -500,7 +588,7 @@ class SpringAiAdvisorModelAdapterTest {
     void usesDefaultClarificationWhenTheModelRepeatsTheUserQuestion(String modelQuestion) {
         var observedExecution = spy(execution);
         doReturn("bạn có biết messi không").when(observedExecution).getQuestion();
-        streamResponses(textResponse(
+        streamRoutingResponse(textResponse(
                 """
                 {"action":"ASK_CLARIFICATION","clarifyingQuestion":"%s"}
                 """
@@ -509,7 +597,7 @@ class SpringAiAdvisorModelAdapterTest {
         var decision = adapter.classify(observedExecution, List.of());
 
         assertThat(decision.action()).isEqualTo(AdvisorChatAction.ASK_CLARIFICATION);
-        assertThat(decision.clarifyingQuestion())
+        assertThat(decision.directReplyText())
                 .isEqualTo("Tôi chưa rõ ý định của bạn, bạn có thể đặt câu hỏi rõ hơn cho tôi được không ?");
     }
 
@@ -521,7 +609,7 @@ class SpringAiAdvisorModelAdapterTest {
                 "Em muốn hỏi cách tính điểm.",
                 "Bạn muốn biết cách tính điểm trung bình học kỳ hay điểm trung bình tích lũy?",
                 true));
-        streamResponses(
+        streamRoutingResponse(
                 textResponse(
                         """
                 {"action":"RAG_ONLY","searchQuery":"Cách tính điểm trung bình học kỳ"}
@@ -529,11 +617,9 @@ class SpringAiAdvisorModelAdapterTest {
 
         var decision = adapter.classify(followUpExecution, history);
 
-        var prompt = ArgumentCaptor.forClass(Prompt.class);
-        verify(model).stream(prompt.capture());
-        var context = JsonMapper.builder()
-                .build()
-                .readTree(prompt.getValue().getUserMessage().getText());
+        var questionContext = ArgumentCaptor.forClass(String.class);
+        verify(intentRoutingApiClient).stream(any(), anyString(), questionContext.capture(), any(), anyInt());
+        var context = JsonMapper.builder().build().readTree(questionContext.getValue());
         assertThat(context.path("question").asString()).isEqualTo("điểm trung bình học kỳ đi");
         assertThat(context.at("/history/0/clarification").asBoolean()).isTrue();
         assertThat(context.at("/history/0/assistantReply").asString())
@@ -546,7 +632,7 @@ class SpringAiAdvisorModelAdapterTest {
     @Test
     void replacesAClarificationRepeatedFromTheMostRecentExchange() {
         var history = List.of(new ConversationExchange("Em muốn hỏi quy chế.", "Bạn muốn hỏi quy chế nào?", true));
-        streamResponses(
+        streamRoutingResponse(
                 textResponse(
                         """
                 {"action":"ASK_CLARIFICATION","clarifyingQuestion":"Bạn muốn hỏi… quy chế nào?"}
@@ -555,23 +641,20 @@ class SpringAiAdvisorModelAdapterTest {
         var decision = adapter.classify(execution, history);
 
         assertThat(decision.action()).isEqualTo(AdvisorChatAction.ASK_CLARIFICATION);
-        assertThat(decision.clarifyingQuestion())
+        assertThat(decision.directReplyText())
                 .isEqualTo(
                         "Bạn có thể nêu rõ nội dung muốn tra cứu hoặc việc muốn mình thực hiện trong một câu không?");
     }
 
     @Test
-    void usesValidRoutingJsonWithoutExecutingToolCallsFromTheClassifier() {
-        var classifierOutput = AssistantMessage.builder()
-                .content("{\"action\":\"OUT_OF_SCOPE\"}")
-                .toolCalls(List.of(new AssistantMessage.ToolCall("call", "function", "getAcademicProfile", "{}")))
-                .build();
-        streamResponses(new ChatResponse(List.of(new Generation(classifierOutput))));
+    void rejectsARoutingStreamThatEndsWithoutSuccessfulCompletion() {
+        when(intentRoutingApiClient.stream(any(), anyString(), anyString(), any(), anyInt()))
+                .thenReturn(Flux.just(routingText("{\"action\":\"OUT_OF_SCOPE\"}")));
 
-        var decision = adapter.classify(execution, List.of());
-
-        assertThat(decision.action()).isEqualTo(AdvisorChatAction.OUT_OF_SCOPE);
-        verifyNoInteractions(tools);
+        assertThatThrownBy(() -> adapter.classify(execution, List.of()))
+                .isInstanceOfSatisfying(AiAssistantException.class, failure -> assertThat(failure.getErrorCode())
+                        .isEqualTo(ErrorCode.AI_SERVICE_UNAVAILABLE));
+        verifyNoInteractions(tools, model);
     }
 
     @Test
@@ -584,6 +667,8 @@ class SpringAiAdvisorModelAdapterTest {
 
         var prompt = ArgumentCaptor.forClass(Prompt.class);
         verify(model).stream(prompt.capture());
+        assertThat(prompt.getValue().getSystemMessage().getText())
+                .isEqualTo(properties.requireKnowledgeAnswererPrompt());
         var options = (OllamaChatOptions) prompt.getValue().getOptions();
         assertThat(options.getModel()).isEqualTo(execution.getChatModel());
         assertThat(options.getToolCallbacks()).isEmpty();
@@ -607,6 +692,8 @@ class SpringAiAdvisorModelAdapterTest {
 
         var prompts = ArgumentCaptor.forClass(Prompt.class);
         verify(model).stream(prompts.capture());
+        assertThat(prompts.getValue().getSystemMessage().getText())
+                .startsWith(properties.requireAcademicAgentPrompt() + "\n");
         assertThat(prompts.getValue().getUserMessage().getText())
                 .contains("\"currentDate\":\"2026-11-26\"", "\"timeZone\":\"Asia/Ho_Chi_Minh\"");
         assertThat(prompts.getValue().getOptions())
@@ -747,26 +834,18 @@ class SpringAiAdvisorModelAdapterTest {
     }
 
     @Test
-    void ollamaUsesStructuredRoutingBeforeChatAndPreservesTheAssistantToolCallOnTheNextRound() {
+    void cloudRoutingHandsOffToOllamaAndPreservesTheAssistantToolCallOnTheNextRound() {
         String ollamaUrl = "http://ollama.test";
-        String displayMessage = "Mình sẽ xem kết quả học tập của bạn.";
+        String openingMessage = "Bạn muốn biết tình hình học tập hiện tại.";
+        String handoffMessage = "Mình sẽ xem kết quả học tập của bạn.";
         var requestBodies = new ArrayList<JsonNode>();
         var mapper = JsonMapper.builder().findAndAddModules().build();
-        var routerReply = mapper.createObjectNode().put("openingMessage", displayMessage);
+        var routerReply = mapper.createObjectNode().put("openingMessage", openingMessage);
         routerReply.putObject("routing").put("action", "RUN_AGENT").put("taskSummary", TASK_SUMMARY);
-        routerReply.put("handoffMessage", "");
+        routerReply.put("handoffMessage", handoffMessage);
+        streamRoutingResponse(textResponse(routerReply.toString()));
         var modelReplies = new ArrayDeque<>(
                 List.of(
-                        mapper.writeValueAsString(Map.of(
-                                        "model",
-                                        properties.getRoutingModel(),
-                                        "done",
-                                        true,
-                                        "done_reason",
-                                        "stop",
-                                        "message",
-                                        Map.of("role", "assistant", "content", routerReply.toString())))
-                                + "\n",
                         """
                 {"model":"qwen3:4b","done":false,"message":{"role":"assistant","content":"","thinking":"Phân tích "}}
                 {"model":"qwen3:4b","done":false,"message":{"role":"assistant","content":"","thinking":"hồ sơ."}}
@@ -798,25 +877,30 @@ class SpringAiAdvisorModelAdapterTest {
                         .build())
                 .options(configuredModelOptions)
                 .build());
-        var ollamaAdapter =
-                new SpringAiAdvisorModelAdapter(ollamaModel, tools, mapper, properties, modelCatalog, ragProperties);
+        var ollamaAdapter = new SpringAiAdvisorModelAdapter(
+                ollamaModel, tools, mapper, properties, modelCatalog, intentRoutingApiClient, ragProperties);
 
         var routing = ollamaAdapter.classify(execution, List.of());
         assertThat(routing.action()).isEqualTo(AdvisorChatAction.RUN_AGENT);
-        assertThat(intentPreviewFrames).singleElement().satisfies(preview -> assertThat(preview.data())
-                .isEqualTo(Map.of("displayMessage", displayMessage, "text", displayMessage, "replace", false)));
+        var previews = List.copyOf(intentPreviewFrames);
+        assertThat(previews)
+                .extracting(AdvisorEventResponse::data)
+                .containsExactly(
+                        Map.of("displayMessage", openingMessage, "text", openingMessage, "replace", false),
+                        Map.of("displayMessage", handoffMessage, "text", handoffMessage, "replace", false));
+        assertThat(intentClassifiedFrames).singleElement().satisfies(classified -> assertThat(classified.sequence())
+                .isGreaterThan(previews.getFirst().sequence())
+                .isLessThan(previews.getLast().sequence()));
         assertThat(ollamaAdapter.answer(execution, List.of(), routing.taskSummary()))
                 .isEqualTo("Đã tra cứu.");
         verify(tools).getAcademicProfile(execution);
-        assertThat(requestBodies).hasSize(3).allSatisfy(body -> {
+        assertThat(requestBodies).hasSize(2).allSatisfy(body -> {
             assertThat(body.path("stream").asBoolean()).isTrue();
             assertThat(body.path("options").path("num_ctx").asInt()).isEqualTo(16384);
         });
-        var routerRequest = requestBodies.getFirst();
-        assertThat(routerRequest.path("model").asString()).isEqualTo(properties.getRoutingModel());
-        assertThat(routerRequest.path("think").asBoolean()).isFalse();
-        assertThat(routerRequest.path("tools").size()).isZero();
-        var routingFormat = routerRequest.path("format");
+        var routingSchema = ArgumentCaptor.forClass(ObjectNode.class);
+        verify(intentRoutingApiClient).stream(any(), anyString(), anyString(), routingSchema.capture(), anyInt());
+        var routingFormat = routingSchema.getValue();
         var outerFields = new ArrayList<String>();
         routingFormat.path("required").forEach(field -> outerFields.add(field.asString()));
         assertThat(outerFields).containsExactly("openingMessage", "routing", "handoffMessage");
@@ -838,8 +922,9 @@ class SpringAiAdvisorModelAdapterTest {
                 "HYBRID", Set.of("action", "taskSummary", "searchQuery"),
                 "RAG_ONLY", Set.of("action", "searchQuery"),
                 "ASK_CLARIFICATION", Set.of("action", "clarifyingQuestion"),
-                "OUT_OF_SCOPE", Set.of("action"));
-        var maximumCharactersByField = Map.of("taskSummary", 800, "searchQuery", 2000, "clarifyingQuestion", 500);
+                "OUT_OF_SCOPE", Set.of("action", "outOfScopeMessage"));
+        var maximumCharactersByField =
+                Map.of("taskSummary", 800, "searchQuery", 2000, "clarifyingQuestion", 500, "outOfScopeMessage", 280);
         assertThat(routingBranches.isArray()).isTrue();
         assertThat(routingBranches.size()).isEqualTo(requiredFieldsByAction.size());
         var actions = new HashSet<String>();
@@ -861,12 +946,12 @@ class SpringAiAdvisorModelAdapterTest {
             }
         }
         assertThat(actions).isEqualTo(requiredFieldsByAction.keySet());
-        assertThat(requestBodies.subList(1, 3)).allSatisfy(body -> {
+        assertThat(requestBodies).allSatisfy(body -> {
             assertThat(body.path("model").asString()).isEqualTo(execution.getChatModel());
             assertThat(body.path("think").asBoolean()).isTrue();
             assertThat(body.path("format").isMissingNode()).isTrue();
         });
-        var firstAgentRequest = requestBodies.get(1);
+        var firstAgentRequest = requestBodies.getFirst();
         assertThat(firstAgentRequest.path("tools").size()).isPositive();
         assertThat(mapper.readTree(firstAgentRequest
                                 .path("messages")
@@ -886,7 +971,7 @@ class SpringAiAdvisorModelAdapterTest {
                         .asString())
                 .isEqualTo("getAcademicProfile");
         var prompts = ArgumentCaptor.forClass(Prompt.class);
-        verify(ollamaModel, times(3)).stream(prompts.capture());
+        verify(ollamaModel, times(2)).stream(prompts.capture());
         // Spring AI giữ thinking trong metadata, OllamaApi chỉ gửi content và tool call của AssistantMessage.
         var assistantMetadata =
                 prompts.getAllValues().getLast().getInstructions().get(2).getMetadata();
@@ -1273,7 +1358,7 @@ class SpringAiAdvisorModelAdapterTest {
 
     @Test
     void simulationCommentUsesItsOwnPromptWithoutToolsOrConversationHistory() {
-        properties.setSimulationCommentPrompt("Chỉ nhận xét định tính cho popup.");
+        properties.getPrompts().setWhatIfCommentator("Chỉ nhận xét định tính cho popup.");
         properties.setThinkDefault(true);
         when(model.call(any(Prompt.class)))
                 .thenReturn(new ChatResponse(List.of(new Generation(
@@ -1302,7 +1387,7 @@ class SpringAiAdvisorModelAdapterTest {
     @ParameterizedTest
     @ValueSource(strings = {"GPA sẽ là 9.99.", "<script>test</script>", "```json\n{}\n```", " "})
     void simulationCommentRejectsUnverifiedNumbersOrMarkup(String comment) {
-        properties.setSimulationCommentPrompt("Chỉ nhận xét định tính cho popup.");
+        properties.getPrompts().setWhatIfCommentator("Chỉ nhận xét định tính cho popup.");
         when(model.call(any(Prompt.class)))
                 .thenReturn(new ChatResponse(List.of(new Generation(new AssistantMessage(comment)))));
         assertThatThrownBy(() -> adapter.commentOnSimulation("{}")).isInstanceOf(AiAssistantException.class);
@@ -1310,7 +1395,7 @@ class SpringAiAdvisorModelAdapterTest {
 
     @Test
     void simulationStreamForwardsEachChunkBeforeTheModelFinishes() {
-        properties.setSimulationCommentPrompt("Chỉ nhận xét định tính cho popup.");
+        properties.getPrompts().setWhatIfCommentator("Chỉ nhận xét định tính cho popup.");
         properties.setThinkDefault(true);
         var upstream = Sinks.many().unicast().<ChatResponse>onBackpressureBuffer();
         when(model.stream(any(Prompt.class))).thenReturn(upstream.asFlux());
@@ -1338,7 +1423,7 @@ class SpringAiAdvisorModelAdapterTest {
 
     @Test
     void simulationStreamCapsTheOutputAndCancelsTheUpstreamWithoutSplittingACharacter() {
-        properties.setSimulationCommentPrompt("Chỉ nhận xét định tính cho popup.");
+        properties.getPrompts().setWhatIfCommentator("Chỉ nhận xét định tính cho popup.");
         properties.setMaximumSimulationCommentCharacters(100);
         String prefix = "a".repeat(99);
         var cancelled = new AtomicBoolean();

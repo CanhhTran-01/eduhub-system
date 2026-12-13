@@ -7,6 +7,8 @@ import static com.eduhub.advisor.application.service.AdvisorAcademicAnswerRender
 import static com.eduhub.advisor.application.service.AdvisorAcademicAnswerRenderer.renderGraduationGoal;
 import static com.eduhub.advisor.application.service.AdvisorAcademicAnswerRenderer.renderPrerequisiteImpact;
 import static com.eduhub.advisor.application.service.AdvisorChatExecution.DEADLINE_STOP_REASON;
+import static com.eduhub.advisor.application.service.AdvisorToolService.KNOWLEDGE_SEARCH_DISPLAY_MESSAGE;
+import static com.eduhub.advisor.application.service.AdvisorToolService.KNOWLEDGE_SEARCH_TOOL_NAME;
 
 import com.eduhub.academic.domain.enums.GpaGoalStatus;
 import com.eduhub.academic.domain.enums.GraduationGoalStatus;
@@ -20,6 +22,7 @@ import com.eduhub.advisor.application.port.AiAdvisorModelPort;
 import com.eduhub.advisor.application.port.KnowledgeChunkPort.RetrievedChunk;
 import com.eduhub.advisor.application.service.AdvisorChatExecution.AdvisorExecutionStoppedException;
 import com.eduhub.advisor.application.service.AdvisorChatExecution.ChatUsageSnapshot;
+import com.eduhub.advisor.application.service.AdvisorToolService.KnowledgePassage;
 import com.eduhub.advisor.application.validation.AiAssistantRequestValidator;
 import com.eduhub.advisor.domain.enums.AdvisorChatAction;
 import com.eduhub.advisor.domain.enums.AdvisorRequestState;
@@ -57,8 +60,6 @@ public class AiAdvisorChatService {
             "Xin chào! Hiện tôi hỗ trợ tra cứu quy chế, xem tổng quan học vụ, tìm phương án GPA kỳ hiện tại, "
                     + "phân tích tiên quyết, tính điểm thi tối thiểu từ TP1/TP2 bạn nhập, đánh giá học tập "
                     + "và phân tích mục tiêu GPA tốt nghiệp. Bạn cần hỗ trợ nội dung nào?";
-    private static final String OUT_OF_SCOPE_MESSAGE = "Hỏi câu khó thế, anh bị hiu mần nerf tri thức rồi "
-            + "không trả lời được mấy câu ngoài phạm vi như này đâu.";
     private final AiAccessService accessService;
     private final AiAssistantRequestValidator requestValidator;
     private final ChatHistoryService historyService;
@@ -216,12 +217,11 @@ public class AiAdvisorChatService {
             execution.publishIntentClassified(routing.action());
             switch (routing.action()) {
                 case ASK_CLARIFICATION -> completeAnswer(
-                        execution, new AnswerContent(routing.clarifyingQuestion(), true), List.of());
+                        execution, new AnswerContent(routing.directReplyText(), true), List.of());
                 case OUT_OF_SCOPE -> completeAnswer(
-                        execution, new AnswerContent(OUT_OF_SCOPE_MESSAGE, false), List.of());
+                        execution, new AnswerContent(routing.directReplyText(), false), List.of());
                 case RAG_ONLY -> {
-                    var passages = toolService.searchAcademicKnowledge(execution, routing.searchQuery());
-                    execution.checkCanContinue();
+                    var passages = searchAcademicKnowledgeWithProgress(execution, routing.searchQuery());
                     String modelAnswerText = passages.isEmpty()
                             ? ""
                             : modelPort.answerFromKnowledge(execution, routing.searchQuery(), passages);
@@ -234,8 +234,7 @@ public class AiAdvisorChatService {
                     completeVerifiedAnswer(execution, modelAnswerText);
                 }
                 case HYBRID -> {
-                    var passages = toolService.searchAcademicKnowledge(execution, routing.searchQuery());
-                    execution.checkCanContinue();
+                    var passages = searchAcademicKnowledgeWithProgress(execution, routing.searchQuery());
                     // Kết quả tra cứu rỗng vẫn được chuyển cho Agent để tiếp tục dùng các tool học vụ.
                     String modelAnswerText =
                             modelPort.answerWithToolsAndKnowledge(execution, history, routing.taskSummary(), passages);
@@ -250,9 +249,7 @@ public class AiAdvisorChatService {
 
             // 8. Xử lý lỗi phát sinh và đánh dấu execution thất bại.
         } catch (RuntimeException exception) {
-            int code = exception instanceof BaseException businessException
-                    ? businessException.getErrorCode().getCode()
-                    : ErrorCode.AI_SERVICE_UNAVAILABLE.getCode();
+            int code = resolveChatErrorCode(exception);
             execution.fail(code);
             if (execution.getStatus().state() == AdvisorRequestState.FAILED) {
                 var rootCause = NestedExceptionUtils.getMostSpecificCause(exception);
@@ -269,6 +266,28 @@ public class AiAdvisorChatService {
         } finally {
             finishWorkerExecution(execution);
         }
+    }
+
+    private List<KnowledgePassage> searchAcademicKnowledgeWithProgress(AdvisorChatExecution execution, String query) {
+        String toolCallId = UUID.randomUUID().toString();
+        execution.publishToolStarted(toolCallId, KNOWLEDGE_SEARCH_TOOL_NAME, KNOWLEDGE_SEARCH_DISPLAY_MESSAGE);
+        List<KnowledgePassage> passages;
+        try {
+            passages = toolService.searchAcademicKnowledge(execution, query);
+        } catch (AdvisorExecutionStoppedException stopped) {
+            throw stopped;
+        } catch (RuntimeException failure) {
+            execution.publishToolFailed(toolCallId, KNOWLEDGE_SEARCH_TOOL_NAME, resolveChatErrorCode(failure));
+            throw failure;
+        }
+        execution.publishToolCompleted(toolCallId, KNOWLEDGE_SEARCH_TOOL_NAME);
+        return passages;
+    }
+
+    private int resolveChatErrorCode(RuntimeException exception) {
+        return exception instanceof BaseException businessException
+                ? businessException.getErrorCode().getCode()
+                : ErrorCode.AI_SERVICE_UNAVAILABLE.getCode();
     }
 
     private void completeVerifiedAnswer(AdvisorChatExecution execution, String modelAnswerText) {

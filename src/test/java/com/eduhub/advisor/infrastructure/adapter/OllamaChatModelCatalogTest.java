@@ -80,19 +80,19 @@ class OllamaChatModelCatalogTest {
     }
 
     @Test
-    void routingAcceptsAnInstalledCompletionModelWithoutTools() {
+    void rejectsAnInstalledModelWithoutToolsAsAChatModel() {
         ollama.expect(requestTo(OLLAMA_URL + "/api/tags"))
                 .andRespond(withSuccess(
                         """
-                        {"models":[{"name":"local-router:latest"}]}
+                        {"models":[{"name":"completion-only:latest"}]}
                         """,
                         MediaType.APPLICATION_JSON));
         expectModelDetails(
-                "local-router:latest", """
+                "completion-only:latest", """
                 {"capabilities":["completion"]}
                 """);
 
-        assertThat(modelCatalog.findRoutingModel("local-router")).contains("local-router:latest");
+        assertThat(modelCatalog.findChatModel("completion-only")).isEmpty();
         ollama.verify();
     }
 

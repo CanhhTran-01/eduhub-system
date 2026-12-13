@@ -76,12 +76,12 @@ class AiConfigurationTest {
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = {"   "})
-    void advisorRejectsMissingSystemPromptBeforeCallingModel(String systemPrompt) {
+    void advisorRejectsMissingAcademicAgentPromptBeforeCallingModel(String academicAgentPrompt) {
         var properties = new AiAdvisorProperties();
-        properties.setSystemPrompt(systemPrompt);
-        assertThatThrownBy(properties::requireSystemPrompt)
+        properties.getPrompts().setAcademicAgent(academicAgentPrompt);
+        assertThatThrownBy(properties::requireAcademicAgentPrompt)
                 .isInstanceOf(AiAssistantConfigurationException.class)
-                .hasMessageContaining("eduhub.ai.advisor.system-prompt");
+                .hasMessageContaining("eduhub.ai.advisor.prompts.academic-agent");
     }
 
     @Test
@@ -131,25 +131,29 @@ class AiConfigurationTest {
         var advisor = Binder.get(environment)
                 .bind("eduhub.ai.advisor", AiAdvisorProperties.class)
                 .orElseThrow(() -> new IllegalStateException("Không bind được cấu hình eduhub.ai.advisor"));
-        assertThat(advisor.requireSystemPrompt()).contains("Vietnamese with diacritics");
+        assertThat(advisor.requireIntentRouterPrompt()).startsWith("Route the current EduHub question.");
+        assertThat(advisor.requireAcademicAgentPrompt()).startsWith("You are EduHub's academic advisor.");
+        assertThat(advisor.requireWhatIfCommentatorPrompt()).contains("What-If Simulator");
+        assertThat(advisor.requireKnowledgeAnswererPrompt()).contains("Use only the supplied passages");
         assertThat(advisor.getDefaultChatModel())
                 .isEqualTo("qwen3.5:4b")
                 .isEqualTo(new AiAdvisorProperties().getDefaultChatModel());
-        assertThat(advisor.getRoutingModel()).isEqualTo("lfm3:1.7b");
+        assertThat(advisor.getRoutingModel()).isEqualTo("deepseek/deepseek-flash");
         assertThat(advisor.isThinkDefault()).isFalse();
         assertThat(advisor.getExecutionTimeout()).isEqualTo(Duration.ofSeconds(899));
         assertThat(environment.getProperty("spring.ai.ollama.chat.model")).isEqualTo(advisor.getDefaultChatModel());
-        assertThat(advisor.requireSimulationCommentPrompt()).contains("What-If Simulator");
         try (var validatorFactory = Validation.buildDefaultValidatorFactory()) {
             assertThat(validatorFactory.getValidator().validate(properties)).isEmpty();
             assertThat(validatorFactory.getValidator().validate(advisor)).isEmpty();
         }
 
-        environment.setProperty("OLLAMA_ROUTING_MODEL", "qwen3:4b");
+        environment.setProperty("AI_ROUTING_MODEL", "gemini/gemini-2.5-flash-lite");
+        environment.setProperty("AI_ROUTING_API_KEY", "gemini-test");
         var advisorWithRoutingOverride = Binder.get(environment)
                 .bind("eduhub.ai.advisor", AiAdvisorProperties.class)
                 .orElseThrow(() -> new IllegalStateException("Không bind được model phân loại từ biến môi trường"));
-        assertThat(advisorWithRoutingOverride.getRoutingModel()).isEqualTo("qwen3:4b");
+        assertThat(advisorWithRoutingOverride.getRoutingModel()).isEqualTo("gemini/gemini-2.5-flash-lite");
+        assertThat(advisorWithRoutingOverride.getRoutingApiKey()).isEqualTo("gemini-test");
         assertThat(advisorWithRoutingOverride.getDefaultChatModel()).isEqualTo(advisor.getDefaultChatModel());
     }
 }

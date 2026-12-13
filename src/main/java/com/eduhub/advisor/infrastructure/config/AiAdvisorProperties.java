@@ -1,6 +1,7 @@
 package com.eduhub.advisor.infrastructure.config;
 
 import com.eduhub.advisor.application.exception.AiAssistantConfigurationException;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.time.Duration;
 import lombok.Getter;
@@ -22,31 +23,18 @@ public class AiAdvisorProperties {
     private String defaultChatModel = "qwen3.5:4b";
 
     @NotBlank
-    private String routingModel = "lfm3:1.7b";
+    private String routingModel = "deepseek/deepseek-flash";
+
+    private String routingApiKey;
 
     private boolean thinkDefault;
 
-    @NotBlank
-    private String systemPrompt;
-
-    private String simulationCommentPrompt;
+    @Valid
+    private final Prompts prompts = new Prompts();
 
     @Min(100)
     @Max(3000)
     private int maximumSimulationCommentCharacters = 1200;
-
-    public String requireSimulationCommentPrompt() {
-        if (simulationCommentPrompt == null || simulationCommentPrompt.isBlank())
-            throw new AiAssistantConfigurationException(
-                    "Thiếu hoặc trống cấu hình eduhub.ai.advisor.simulation-comment-prompt");
-        return simulationCommentPrompt;
-    }
-
-    public String requireSystemPrompt() {
-        if (systemPrompt == null || systemPrompt.isBlank())
-            throw new AiAssistantConfigurationException("Thiếu hoặc trống cấu hình eduhub.ai.advisor.system-prompt");
-        return systemPrompt;
-    }
 
     @Min(2)
     @Max(10)
@@ -81,6 +69,28 @@ public class AiAdvisorProperties {
     private Duration executionTimeout = MAXIMUM_EXECUTION_TIMEOUT;
     private Duration requestRetention = Duration.ofMinutes(10);
 
+    public String requireIntentRouterPrompt() {
+        return requirePrompt(prompts.intentRouter, "intent-router");
+    }
+
+    public String requireAcademicAgentPrompt() {
+        return requirePrompt(prompts.academicAgent, "academic-agent");
+    }
+
+    public String requireWhatIfCommentatorPrompt() {
+        return requirePrompt(prompts.whatIfCommentator, "what-if-commentator");
+    }
+
+    public String requireKnowledgeAnswererPrompt() {
+        return requirePrompt(prompts.knowledgeAnswerer, "knowledge-answerer");
+    }
+
+    private static String requirePrompt(String prompt, String role) {
+        if (prompt == null || prompt.isBlank())
+            throw new AiAssistantConfigurationException("Thiếu hoặc trống cấu hình eduhub.ai.advisor.prompts." + role);
+        return prompt;
+    }
+
     @AssertTrue(message = "Ngân sách Advisor, thời hạn và dung lượng lưu trạng thái phải hợp lệ")
     public boolean isResourceConfigurationValid() {
         // NOTE: Giữ kiểm tra chéo khi method được gọi trước Bean Validation hoặc biên @Min/@Max thay đổi.
@@ -92,5 +102,17 @@ public class AiAdvisorProperties {
                 && requestRetention.compareTo(Duration.ofHours(1)) <= 0
                 && maximumTrackedRequests >= maximumConcurrentRequests
                 && (long) maximumContextTokens + maximumOutputTokens <= maximumTotalTokens;
+    }
+
+    @Getter
+    @Setter
+    public static class Prompts {
+        private String intentRouter;
+
+        @NotBlank
+        private String academicAgent;
+
+        private String whatIfCommentator;
+        private String knowledgeAnswerer;
     }
 }

@@ -19,7 +19,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import tools.jackson.databind.JsonNode;
 
-/** Kiểm tra model Ollama cài local và khả năng cần cho từng bước của lượt chat. */
+/** Kiểm tra model Ollama cài local có thể trả lời và gọi công cụ học vụ. */
 @Component
 public class OllamaChatModelCatalog {
     private final RestClient ollamaRestClient;
@@ -43,11 +43,6 @@ public class OllamaChatModelCatalog {
 
     public Optional<ChatModelResponse> findChatModel(String requestedName) {
         return findInstalledModelName(requestedName).flatMap(this::inspectChatModel);
-    }
-
-    public Optional<String> findRoutingModel(String requestedName) {
-        return findInstalledModelName(requestedName)
-                .filter(name -> inspectLocalCompletionModel(name).isPresent());
     }
 
     private Optional<String> findInstalledModelName(String requestedName) {

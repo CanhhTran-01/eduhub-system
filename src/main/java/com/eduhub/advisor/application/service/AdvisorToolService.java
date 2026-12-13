@@ -29,6 +29,8 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class AdvisorToolService {
     public static final String ADVISOR_REQUEST_ID_LOG_KEY = "advisorRequestId";
+    public static final String KNOWLEDGE_SEARCH_TOOL_NAME = "searchAcademicKnowledge";
+    public static final String KNOWLEDGE_SEARCH_DISPLAY_MESSAGE = "Đang tra cứu tài liệu học vụ…";
 
     private final AiAccessService accessService;
     private final AcademicFacade.Advisor academicFacade;

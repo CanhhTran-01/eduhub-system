@@ -46,7 +46,7 @@ class AiGpaSimulationServiceTest {
 
     @BeforeEach
     void setup() {
-        properties.setSimulationCommentPrompt("Chỉ nhận xét định tính từ dữ liệu đã kiểm chứng.");
+        properties.getPrompts().setWhatIfCommentator("Chỉ nhận xét định tính từ dữ liệu đã kiểm chứng.");
         when(access.requireStudent(principal))
                 .thenReturn(UserInfoResponse.builder().id(7L).build());
         when(academic.previewMyGpa(principal, request)).thenReturn(preview(true));
