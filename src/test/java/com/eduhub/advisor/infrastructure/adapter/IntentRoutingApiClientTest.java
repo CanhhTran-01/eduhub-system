@@ -116,6 +116,8 @@ class IntentRoutingApiClientTest {
                         .at("/properties/routing/anyOf/0/properties/action/enum/0")
                         .asString())
                 .isEqualTo("OUT_OF_SCOPE");
+        assertThat(sentSchema.at("/properties/routing/anyOf/0/propertyOrdering"))
+                .isEqualTo(originalSchema.at("/properties/routing/oneOf/0/required"));
         assertThat(sentSchema.at("/properties/openingMessage/maxLength").isMissingNode())
                 .isTrue();
         assertThat(originalSchema.at("/properties/openingMessage/maxLength").asInt())
@@ -199,8 +201,10 @@ class IntentRoutingApiClientTest {
                 """
                 {"type":"object","properties":{
                   "openingMessage":{"type":"string","maxLength":160},
-                  "routing":{"oneOf":[{"type":"object","properties":{"action":{"type":"string","enum":["OUT_OF_SCOPE"]}},
-                    "required":["action"],"additionalProperties":false}]},
+                  "routing":{"oneOf":[{"type":"object","properties":{
+                    "action":{"type":"string","enum":["OUT_OF_SCOPE"]},
+                    "outOfScopeMessage":{"type":"string","minLength":1,"maxLength":280}},
+                    "required":["action","outOfScopeMessage"],"additionalProperties":false}]},
                   "handoffMessage":{"type":"string","maxLength":160}
                 },"required":["openingMessage","routing","handoffMessage"],"additionalProperties":false}
                 """,

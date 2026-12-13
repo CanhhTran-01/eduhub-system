@@ -85,6 +85,7 @@ class AiAdvisorChatServiceTest {
     List<Runnable> workers = new ArrayList<>();
     List<String> events = new ArrayList<>();
     List<Object> intentClassifiedNotices = new ArrayList<>();
+    List<Object> toolNotices = new ArrayList<>();
     Semaphore capacity = new Semaphore(settings.getMaximumConcurrentRequests());
     AiAdvisorChatService service;
 
@@ -172,8 +173,7 @@ class AiAdvisorChatServiceTest {
         var request = request();
         request.setMessage(question);
         when(model.answer(any(), anyList(), anyString())).thenAnswer(invocation -> {
-            assertThat(intentClassifiedNotices)
-                    .containsExactly(Map.of("displayMessage", "Đã xác định yêu cầu. Tiến hành xử lý tác vụ..."));
+            assertThat(intentClassifiedNotices).containsExactly(Map.of("displayMessage", "Đã xác định yêu cầu"));
             return "Xin chào";
         });
         var execution = start(request);
@@ -190,11 +190,17 @@ class AiAdvisorChatServiceTest {
     }
 
     @Test
-    void endsOutOfScopeRequestsWithTheFixedHistoryResponse() {
-        String expectedReply = "Hỏi câu khó thế, anh bị hiu mần nerf tri thức rồi "
-                + "không trả lời được mấy câu ngoài phạm vi như này đâu.";
-        when(model.classify(any(), anyList()))
-                .thenReturn(new ChatRoutingDecision(AdvisorChatAction.OUT_OF_SCOPE, null, null, null));
+    void savesTheOutOfScopeReplyStreamedByTheRouter() {
+        String replyOpening = "Chuyện về Messi nằm ngoài phạm vi tư vấn học vụ của mình,";
+        String replyContinuation = " còn nếu bạn quan tâm đến bóng đá ở trường thì mình có thể giúp bạn "
+                + "tìm thông tin về câu lạc bộ, lịch sinh hoạt hoặc cách đăng ký tham gia.";
+        String expectedReply = replyOpening + replyContinuation;
+        when(model.classify(any(), anyList())).thenAnswer(invocation -> {
+            AdvisorChatExecution execution = invocation.getArgument(0);
+            execution.publish("text.preview", Map.of("text", replyOpening, "replace", false));
+            execution.publish("text.preview", Map.of("text", replyContinuation, "replace", false));
+            return new ChatRoutingDecision(AdvisorChatAction.OUT_OF_SCOPE, null, null, expectedReply);
+        });
         var execution = start(request());
         workers.removeFirst().run();
 
@@ -204,7 +210,8 @@ class AiAdvisorChatServiceTest {
         verify(model).classify(execution, List.of());
         verifyNoMoreInteractions(model);
         verifyNoInteractions(toolService);
-        assertThat(events).containsExactly("agent.started", "text.delta", "agent.completed");
+        assertThat(events)
+                .containsExactly("agent.started", "text.preview", "text.preview", "text.delta", "agent.completed");
     }
 
     @Test
@@ -232,11 +239,16 @@ class AiAdvisorChatServiceTest {
                 21L, 3L, "Quy chế", null, "Nội dung", 10, 0.9, LocalDate.of(2026, 1, 1));
         var passages =
                 List.of(new KnowledgePassage("K21", 21L, "Quy chế", null, chunk.effectiveDate(), chunk.content()));
-        when(model.classify(any(), anyList()))
-                .thenReturn(new ChatRoutingDecision(AdvisorChatAction.RAG_ONLY, null, query, null));
+        when(model.classify(any(), anyList())).thenAnswer(invocation -> {
+            AdvisorChatExecution execution = invocation.getArgument(0);
+            execution.publish("agent.intent_preview", Map.of("text", "Mình sẽ giải thích theo từng trường hợp."));
+            execution.publishIntentClassified(AdvisorChatAction.RAG_ONLY);
+            execution.publish("agent.intent_preview", Map.of("text", "Mình sẽ đối chiếu với quy chế đào tạo."));
+            return new ChatRoutingDecision(AdvisorChatAction.RAG_ONLY, null, query, null);
+        });
         when(toolService.searchAcademicKnowledge(any(), eq(query))).thenAnswer(invocation -> {
-            assertThat(intentClassifiedNotices)
-                    .containsExactly(Map.of("displayMessage", "Đã xác định yêu cầu. Đang tra cứu tài liệu học vụ…"));
+            assertThat(intentClassifiedNotices).containsExactly(Map.of("displayMessage", "Đã xác định yêu cầu"));
+            assertThat(events).endsWith("agent.intent_classified", "agent.intent_preview", "tool.started");
             AdvisorChatExecution execution = invocation.getArgument(0);
             execution.recordKnowledgeChunks(List.of(chunk));
             return passages;
@@ -263,7 +275,24 @@ class AiAdvisorChatServiceTest {
         assertThat(execution.getStatus().toolCalls()).isZero();
         assertThat(events)
                 .containsExactly(
-                        "agent.started", "agent.intent_classified", "agent.verifying", "text.delta", "agent.completed");
+                        "agent.started",
+                        "agent.intent_preview",
+                        "agent.intent_classified",
+                        "agent.intent_preview",
+                        "tool.started",
+                        "tool.completed",
+                        "agent.verifying",
+                        "text.delta",
+                        "agent.completed");
+        String searchCallId = (String) ((Map<?, ?>) toolNotices.getFirst()).get("toolCallId");
+        assertThat(searchCallId).isNotBlank();
+        assertThat(toolNotices)
+                .containsExactly(
+                        Map.of(
+                                "toolCallId", searchCallId,
+                                "toolName", "searchAcademicKnowledge",
+                                "displayMessage", "Đang tra cứu tài liệu học vụ…"),
+                        Map.of("toolCallId", searchCallId, "toolName", "searchAcademicKnowledge"));
     }
 
     @Test
@@ -289,7 +318,31 @@ class AiAdvisorChatServiceTest {
                         startsWith("Không tìm thấy tài liệu học vụ phù hợp"));
         assertThat(events)
                 .containsExactly(
-                        "agent.started", "agent.intent_classified", "agent.verifying", "text.delta", "agent.completed");
+                        "agent.started",
+                        "agent.intent_classified",
+                        "tool.started",
+                        "tool.completed",
+                        "agent.verifying",
+                        "text.delta",
+                        "agent.completed");
+    }
+
+    @Test
+    void marksDirectKnowledgeSearchFailedBeforeEndingTheRequest() {
+        String query = "Quy chế học lại";
+        when(model.classify(any(), anyList()))
+                .thenReturn(new ChatRoutingDecision(AdvisorChatAction.RAG_ONLY, null, query, null));
+        when(toolService.searchAcademicKnowledge(any(), eq(query))).thenThrow(new IllegalStateException());
+        var execution = start(request());
+        workers.removeFirst().run();
+
+        assertThat(events)
+                .containsExactly(
+                        "agent.started", "agent.intent_classified", "tool.started", "tool.failed", "agent.error");
+        assertThat(execution.getStatus().state()).isEqualTo(AdvisorRequestState.FAILED);
+        assertThat(execution.getStatus().toolCalls()).isZero();
+        verify(model).classify(execution, List.of());
+        verifyNoMoreInteractions(model);
     }
 
     @ParameterizedTest
@@ -336,6 +389,8 @@ class AiAdvisorChatServiceTest {
         processingOrder.verify(toolService).searchAcademicKnowledge(execution, query);
         processingOrder.verify(model).answerWithToolsAndKnowledge(execution, List.of(), TASK_SUMMARY, passages);
         processingOrder.verifyNoMoreInteractions();
+        assertThat(events).startsWith("agent.started", "agent.intent_classified", "tool.started", "tool.completed");
+        assertThat(execution.getStatus().toolCalls()).isZero();
         var response = execution.getStatus().response();
         assertThat(response.getPayload().examScore()).isSameAs(examScore);
         String modelExplanation = "Điểm tổng kết được làm tròn theo quy chế.";
@@ -913,6 +968,7 @@ class AiAdvisorChatServiceTest {
                 (name, envelope) -> {
                     events.add(name);
                     if ("agent.intent_classified".equals(name)) intentClassifiedNotices.add(envelope.data());
+                    if (name.startsWith("tool.")) toolNotices.add(envelope.data());
                 },
                 () -> {});
         service.startChat(execution);

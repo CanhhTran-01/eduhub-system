@@ -135,7 +135,13 @@ public class IntentRoutingApiClient {
         // Mỗi nhánh có action riêng nên anyOf vẫn chọn đúng một kiểu đầu ra.
         routing.set("anyOf", branches);
         for (var branch : branches) {
-            removeStringLengthBounds((ObjectNode) branch.get("properties"));
+            var branchFields = (ObjectNode) branch.get("properties");
+            if (branchFields.has("outOfScopeMessage")) {
+                // Nhận action trước lời đáp để backend phát khi Gemini đang sinh văn bản.
+                ((ObjectNode) branch)
+                        .set("propertyOrdering", branch.path("required").deepCopy());
+            }
+            removeStringLengthBounds(branchFields);
         }
         return compatibleSchema;
     }

@@ -34,5 +34,5 @@ public interface AiAdvisorModelPort {
     }
 
     record ChatRoutingDecision(
-            AdvisorChatAction action, String taskSummary, String searchQuery, String clarifyingQuestion) {}
+            AdvisorChatAction action, String taskSummary, String searchQuery, String directReplyText) {}
 }

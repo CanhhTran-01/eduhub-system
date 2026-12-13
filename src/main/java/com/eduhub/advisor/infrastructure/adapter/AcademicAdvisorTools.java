@@ -24,7 +24,6 @@ import org.springframework.ai.tool.annotation.ToolParam;
 @RequiredArgsConstructor
 public final class AcademicAdvisorTools {
     static final String PROFILE_TOOL = "getAcademicProfile";
-    static final String KNOWLEDGE_TOOL = "searchAcademicKnowledge";
     static final String GPA_GOAL_TOOL = "solveGpaGoal";
     static final String PREREQUISITE_TOOL = "analyzePrerequisiteImpact";
     static final String EXAM_SCORE_TOOL = "solveExamScore";
@@ -151,7 +150,7 @@ public final class AcademicAdvisorTools {
     }
 
     @Tool(
-            name = KNOWLEDGE_TOOL,
+            name = AdvisorToolService.KNOWLEDGE_SEARCH_TOOL_NAME,
             description =
                     "Retrieve academic regulations, procedures, or general formulas with citation references. Reuse current-turn passages when sufficient.")
     public List<KnowledgePassage> searchAcademicKnowledge(

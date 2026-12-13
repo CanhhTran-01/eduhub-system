@@ -1,9 +1,10 @@
 package com.eduhub.advisor.infrastructure.adapter;
 
+import static com.eduhub.advisor.application.service.AdvisorToolService.KNOWLEDGE_SEARCH_DISPLAY_MESSAGE;
+import static com.eduhub.advisor.application.service.AdvisorToolService.KNOWLEDGE_SEARCH_TOOL_NAME;
 import static com.eduhub.advisor.infrastructure.adapter.AcademicAdvisorTools.EXAM_SCORE_TOOL;
 import static com.eduhub.advisor.infrastructure.adapter.AcademicAdvisorTools.GPA_GOAL_TOOL;
 import static com.eduhub.advisor.infrastructure.adapter.AcademicAdvisorTools.GRADUATION_TOOL;
-import static com.eduhub.advisor.infrastructure.adapter.AcademicAdvisorTools.KNOWLEDGE_TOOL;
 import static com.eduhub.advisor.infrastructure.adapter.AcademicAdvisorTools.PREREQUISITE_TOOL;
 import static com.eduhub.advisor.infrastructure.adapter.AcademicAdvisorTools.PROFILE_TOOL;
 import static com.eduhub.advisor.infrastructure.adapter.AcademicAdvisorTools.PROGRESS_TOOL;
@@ -84,6 +85,7 @@ public class SpringAiAdvisorModelAdapter implements AiAdvisorModelPort {
     private static final int MAXIMUM_TASK_SUMMARY_CHARACTERS = 800;
     private static final int MAXIMUM_SEARCH_QUERY_CHARACTERS = 2000;
     private static final int MAXIMUM_CLARIFICATION_CHARACTERS = 500;
+    private static final int MAXIMUM_OUT_OF_SCOPE_MESSAGE_CHARACTERS = 280;
     // Tính cả hai đoạn hiển thị, các trường định tuyến và tối đa hai escape Unicode cho một ký tự.
     private static final int MAXIMUM_ROUTING_PREVIEW_PREFIX_CHARACTERS = 128
             + 12
@@ -148,9 +150,10 @@ public class SpringAiAdvisorModelAdapter implements AiAdvisorModelPort {
                     {
                       "type": "object",
                       "properties": {
-                        "action": {"type": "string", "enum": ["OUT_OF_SCOPE"]}
+                        "action": {"type": "string", "enum": ["OUT_OF_SCOPE"]},
+                        "outOfScopeMessage": {"type": "string", "minLength": 1, "maxLength": %5$d}
                       },
-                      "required": ["action"],
+                      "required": ["action", "outOfScopeMessage"],
                       "additionalProperties": false
                     }
                   ]
@@ -165,7 +168,8 @@ public class SpringAiAdvisorModelAdapter implements AiAdvisorModelPort {
                             MAXIMUM_ROUTING_PREVIEW_CHARACTERS,
                             MAXIMUM_TASK_SUMMARY_CHARACTERS,
                             MAXIMUM_SEARCH_QUERY_CHARACTERS,
-                            MAXIMUM_CLARIFICATION_CHARACTERS);
+                            MAXIMUM_CLARIFICATION_CHARACTERS,
+                            MAXIMUM_OUT_OF_SCOPE_MESSAGE_CHARACTERS);
     private static final String HYBRID_ANSWER_GUIDANCE =
             """
             Use academic tools for the personal request. Reuse knowledgePassages and retrieve only missing evidence.
@@ -341,8 +345,28 @@ public class SpringAiAdvisorModelAdapter implements AiAdvisorModelPort {
                     null);
             case ASK_CLARIFICATION -> new ChatRoutingDecision(
                     action, null, null, readClarifyingQuestion(decision, originalQuestion, history));
-            case OUT_OF_SCOPE -> new ChatRoutingDecision(action, null, null, null);
+            case OUT_OF_SCOPE -> new ChatRoutingDecision(action, null, null, readOutOfScopeMessage(decision));
         };
+    }
+
+    private String readOutOfScopeMessage(JsonNode decision) {
+        var message = decision.path("outOfScopeMessage");
+        if (message.isMissingNode())
+            throw new RoutingResponseRejectedException("MISSING_REQUIRED_FIELD", "outOfScopeMessage");
+        if (!message.isString()) throw new RoutingResponseRejectedException("INVALID_FIELD_TYPE", "outOfScopeMessage");
+        String replyText = normalizeOutOfScopeMessage(message.asString());
+        if (replyText == null) throw new RoutingResponseRejectedException("INVALID_REPLY_TEXT", "outOfScopeMessage");
+        return replyText;
+    }
+
+    private static String normalizeOutOfScopeMessage(String message) {
+        if (message == null
+                || message.length() > MAXIMUM_OUT_OF_SCOPE_MESSAGE_CHARACTERS
+                || message.contains("```")
+                || message.contains("<")
+                || message.contains(">")) return null;
+        String replyText = AiContentPolicy.normalizeQuestion(AiContentPolicy.formatAnswerWithoutSourceMarkers(message));
+        return replyText.isBlank() ? null : replyText;
     }
 
     private AdvisorChatAction readRoutingAction(JsonNode decision) {
@@ -691,6 +715,7 @@ public class SpringAiAdvisorModelAdapter implements AiAdvisorModelPort {
         private final StringBuilder routingPrefix = new StringBuilder();
         private String publishedOpening = "";
         private String publishedHandoff = "";
+        private String publishedOutOfScopeReply = "";
         private AdvisorChatAction routingAction;
 
         private RoutingPreviewStream(AdvisorChatExecution execution) {
@@ -749,6 +774,9 @@ public class SpringAiAdvisorModelAdapter implements AiAdvisorModelPort {
 
         private void readStreamedRouting(JsonParser parser) {
             if (routingAction != null || parser.currentToken() != JsonToken.START_OBJECT) return;
+            // Lời đáp ngoài phạm vi có thể phát từng cụm ngay khi nhận diện được action.
+            // Parser chính vẫn đọc đủ object để xác nhận phân loại và kiểm tra khóa trùng.
+            publishOutOfScopePreview((int) parser.currentTokenLocation().getCharOffset());
             // Xác nhận object định tuyến đã đủ trước lời chuyển giao. Chỉ chạy nhánh sau khi kiểm tra toàn bộ JSON.
             var decision = objectMapper
                     .reader()
@@ -759,15 +787,44 @@ public class SpringAiAdvisorModelAdapter implements AiAdvisorModelPort {
             execution.publishIntentClassified(routingAction);
         }
 
-        private String publishMessage(int messageOffset, String publishedText) {
-            // Jackson tìm trường cấp ngoài cùng. Đọc phần chuỗi đã đến, kể cả khi còn thiếu dấu đóng.
+        private void publishOutOfScopePreview(int routingOffset) {
+            try (var parser = objectMapper.createParser(routingPrefix.substring(routingOffset))) {
+                parser.nextToken();
+                boolean isOutOfScope = false;
+                int messageOffset = -1;
+                while (parser.nextToken() == JsonToken.PROPERTY_NAME) {
+                    String propertyName = parser.currentName();
+                    var propertyToken = parser.nextToken();
+                    if ("action".equals(propertyName)) {
+                        if (propertyToken != JsonToken.VALUE_STRING
+                                || !AdvisorChatAction.OUT_OF_SCOPE.name().equals(parser.getString())) return;
+                        isOutOfScope = true;
+                    } else if ("outOfScopeMessage".equals(propertyName) && propertyToken == JsonToken.VALUE_STRING) {
+                        messageOffset = routingOffset
+                                + (int) parser.currentTokenLocation().getCharOffset();
+                    }
+                    if (isOutOfScope && messageOffset >= 0) {
+                        String replyText = normalizeOutOfScopeMessage(readMessagePrefix(messageOffset));
+                        if (replyText != null) {
+                            publishedOutOfScopeReply =
+                                    publishAnswerPreview(execution, replyText, publishedOutOfScopeReply);
+                        }
+                        return;
+                    }
+                    parser.skipChildren();
+                }
+            }
+        }
+
+        private String readMessagePrefix(int messageOffset) {
+            // Đọc phần chuỗi đã đến, kể cả khi còn thiếu dấu đóng.
             var previewMatch = JSON_STRING_PREFIX.matcher(routingPrefix).region(messageOffset, routingPrefix.length());
-            if (!previewMatch.lookingAt()) return publishedText;
+            if (!previewMatch.lookingAt()) return null;
             String decodedMessage;
             try {
                 decodedMessage = objectMapper.readValue("\"" + previewMatch.group(1) + "\"", String.class);
             } catch (JacksonException invalidPreview) {
-                return publishedText;
+                return null;
             }
             // Giữ từ còn dở để che mẫu nhạy cảm qua các chunk.
             int publishLength = decodedMessage.length();
@@ -776,8 +833,12 @@ public class SpringAiAdvisorModelAdapter implements AiAdvisorModelPort {
                     publishLength--;
                 }
             }
+            return decodedMessage.substring(0, publishLength);
+        }
+
+        private String publishMessage(int messageOffset, String publishedText) {
             String nextText = AiContentPolicy.normalizeAcademicComment(
-                    decodedMessage.substring(0, publishLength), MAXIMUM_ROUTING_PREVIEW_CHARACTERS);
+                    readMessagePrefix(messageOffset), MAXIMUM_ROUTING_PREVIEW_CHARACTERS);
             if (nextText == null || nextText.equals(publishedText)) return publishedText;
             // Khi che mẫu nhạy cảm làm thay đổi phần đã gửi, FE cần cập nhật cả đoạn đang sinh.
             boolean replace = !nextText.startsWith(publishedText);
@@ -786,6 +847,14 @@ public class SpringAiAdvisorModelAdapter implements AiAdvisorModelPort {
                     "agent.intent_preview", Map.of("displayMessage", nextText, "text", text, "replace", replace));
             return nextText;
         }
+    }
+
+    private static String publishAnswerPreview(AdvisorChatExecution execution, String draftText, String publishedText) {
+        if (draftText.equals(publishedText)) return publishedText;
+        boolean replace = !draftText.startsWith(publishedText);
+        String text = replace ? draftText : draftText.substring(publishedText.length());
+        execution.publish("text.preview", Map.of("text", text, "replace", replace));
+        return draftText;
     }
 
     private static final class ModelDraftStream {
@@ -821,11 +890,7 @@ public class SpringAiAdvisorModelAdapter implements AiAdvisorModelPort {
 
         private void publish(String modelAnswer) {
             String draftText = AiContentPolicy.formatAnswerWithoutSourceMarkers(modelAnswer);
-            if (draftText.equals(publishedText)) return;
-            boolean replace = !draftText.startsWith(publishedText);
-            String text = replace ? draftText : draftText.substring(publishedText.length());
-            execution.publish("text.preview", Map.of("text", text, "replace", replace));
-            publishedText = draftText;
+            publishedText = publishAnswerPreview(execution, draftText, publishedText);
         }
     }
 
@@ -882,7 +947,7 @@ public class SpringAiAdvisorModelAdapter implements AiAdvisorModelPort {
         for (var call : toolGeneration.getOutput().getToolCalls()) {
             if (!Set.of(
                             PROFILE_TOOL,
-                            KNOWLEDGE_TOOL,
+                            KNOWLEDGE_SEARCH_TOOL_NAME,
                             GPA_GOAL_TOOL,
                             PREREQUISITE_TOOL,
                             EXAM_SCORE_TOOL,
@@ -1063,7 +1128,7 @@ public class SpringAiAdvisorModelAdapter implements AiAdvisorModelPort {
                                         : 5000)) throw new IllegalArgumentException();
         var parsedArguments = objectMapper.readTree(arguments);
         if (!parsedArguments.isObject()) throw new IllegalArgumentException();
-        // PROFILE_TOOL không nhận tham số, KNOWLEDGE_TOOL yêu cầu query hợp lệ.
+        // PROFILE_TOOL không nhận tham số, KNOWLEDGE_SEARCH_TOOL_NAME yêu cầu query hợp lệ.
         if (PROFILE_TOOL.equals(toolName) || PROGRESS_TOOL.equals(toolName)) {
             if (!parsedArguments.isEmpty()) throw new IllegalArgumentException();
             return "{}";
@@ -1088,7 +1153,7 @@ public class SpringAiAdvisorModelAdapter implements AiAdvisorModelPort {
             case PREREQUISITE_TOOL -> "Đang phân tích tiên quyết và các môn bị ảnh hưởng…";
             case EXAM_SCORE_TOOL -> "Đang tính điểm thi tối thiểu theo TP1/TP2…";
             case GPA_GOAL_TOOL -> "Đang tìm phương án đạt mục tiêu GPA kỳ…";
-            case KNOWLEDGE_TOOL -> "Đang tra cứu tài liệu học vụ…";
+            case KNOWLEDGE_SEARCH_TOOL_NAME -> KNOWLEDGE_SEARCH_DISPLAY_MESSAGE;
             default -> "Đang tra cứu hồ sơ học vụ cá nhân…";
         };
     }

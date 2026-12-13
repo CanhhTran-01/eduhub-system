@@ -336,21 +336,69 @@ class SpringAiAdvisorModelAdapterTest {
         assertThat(intentPreviewFrames).isEmpty();
     }
 
+    @Test
+    void streamsTheOutOfScopeReplyBeforeTheRoutingJsonIsComplete() throws Exception {
+        var modelChunks = Sinks.many().unicast().<RoutingChunk>onBackpressureBuffer();
+        when(intentRoutingApiClient.stream(any(), anyString(), anyString(), any(), anyInt()))
+                .thenReturn(modelChunks.asFlux());
+        var decision = CompletableFuture.supplyAsync(() -> adapter.classify(execution, List.of()));
+        String replyOpening = "Chuyện này nằm ngoài phạm vi học vụ, bạn có thể hỏi về các câu lạc bộ";
+        try {
+            modelChunks.emitNext(
+                    routingText("{\"openingMessage\":\"\",\"routing\":{\"action\":\"OUT_OF_SCOPE\","
+                            + "\"outOfScopeMessage\":\"" + replyOpening + " th"),
+                    Sinks.EmitFailureHandler.FAIL_FAST);
+            var firstPreview = previewFrames.poll(3, TimeUnit.SECONDS);
+            assertThat(firstPreview).isNotNull();
+            assertThat(firstPreview.data()).isEqualTo(Map.of("text", replyOpening, "replace", false));
+            assertThat(decision).isNotDone();
+
+            modelChunks.emitNext(routingText("ể thao của trường qua sv@exam"), Sinks.EmitFailureHandler.FAIL_FAST);
+            var nextPreview = previewFrames.poll(3, TimeUnit.SECONDS);
+            assertThat(nextPreview).isNotNull();
+            assertThat(nextPreview.data()).isEqualTo(Map.of("text", " thể thao của trường qua", "replace", false));
+            assertThat(decision).isNotDone();
+
+            modelChunks.emitNext(
+                    routingText("ple.edu.vn.\"},\"handoffMessage\":\"\"}"), Sinks.EmitFailureHandler.FAIL_FAST);
+            var lastPreview = previewFrames.poll(3, TimeUnit.SECONDS);
+            assertThat(lastPreview).isNotNull();
+            assertThat(lastPreview.data()).isEqualTo(Map.of("text", " [đã ẩn email].", "replace", false));
+            assertThat(decision).isNotDone();
+        } finally {
+            modelChunks.tryEmitNext(routingFinished());
+            modelChunks.tryEmitComplete();
+        }
+        assertThat(decision.get(3, TimeUnit.SECONDS))
+                .isEqualTo(new ChatRoutingDecision(
+                        AdvisorChatAction.OUT_OF_SCOPE,
+                        null,
+                        null,
+                        replyOpening + " thể thao của trường qua [đã ẩn email]."));
+        assertThat(intentPreviewFrames).isEmpty();
+        assertThat(intentClassifiedFrames).isEmpty();
+        verifyNoInteractions(model, tools);
+        verify(intentRoutingApiClient).stream(any(), anyString(), anyString(), any(), anyInt());
+    }
+
     @ParameterizedTest
     @ValueSource(
             strings = {
                 "{\"action\":\"RUN_AGENT\",\"taskSummary\":\"Xem GPA\",\"extra\":{\"displayMessage\":\"Nội dung nội bộ.\"}}",
-                "{\"extra\":{\"action\":\"RUN_AGENT\",\"displayMessage\":\"Nội dung nội bộ.\"},\"action\":\"OUT_OF_SCOPE\"}",
-                "{\"displayMessage\":\"Nội dung nội bộ.\",\"action\":\"OUT_OF_SCOPE\"}",
-                "{\"action\":\"OUT_OF_SCOPE\",\"displayMessage\":\"Nội dung nội bộ.\"}",
+                "{\"extra\":{\"action\":\"RUN_AGENT\",\"displayMessage\":\"Nội dung nội bộ.\"},\"action\":\"OUT_OF_SCOPE\",\"outOfScopeMessage\":\"Mình hỗ trợ về học vụ.\"}",
+                "{\"displayMessage\":\"Nội dung nội bộ.\",\"action\":\"OUT_OF_SCOPE\",\"outOfScopeMessage\":\"Mình hỗ trợ về học vụ.\"}",
+                "{\"action\":\"OUT_OF_SCOPE\",\"displayMessage\":\"Nội dung nội bộ.\",\"outOfScopeMessage\":\"Mình hỗ trợ về học vụ.\"}",
                 "{\"action\":\"ASK_CLARIFICATION\",\"displayMessage\":\"Nội dung nội bộ.\"}",
                 "{\"routing\":{\"action\":\"RUN_AGENT\",\"openingMessage\":\"Nội dung nội bộ.\"}}",
-                "{\"openingMessage\":\"\",\"routing\":{\"action\":\"OUT_OF_SCOPE\"},\"handoffMessage\":\"Nội dung nội bộ.\"}"
+                "{\"routing\":{\"action\":\"RUN_AGENT\",\"outOfScopeMessage\":\"Nội dung nội bộ.\"}}",
+                "{\"openingMessage\":\"\",\"routing\":{\"action\":\"OUT_OF_SCOPE\",\"outOfScopeMessage\":\"Mình hỗ trợ về học vụ.\"},\"handoffMessage\":\"Nội dung nội bộ.\"}"
             })
-    void doesNotPublishTextOutsideTheSupportedIntentPreviewField(String routingJson) {
+    void doesNotPublishTextFromFieldsOutsideTheSelectedRoute(String routingJson) {
         streamRoutingResponse(textResponse(routingJson));
         adapter.classify(execution, List.of());
         assertThat(intentPreviewFrames).isEmpty();
+        assertThat(previewFrames)
+                .allSatisfy(frame -> assertThat(frame.toString()).doesNotContain("Nội dung nội bộ."));
     }
 
     @Test
@@ -375,6 +423,10 @@ class SpringAiAdvisorModelAdapterTest {
                 "{\"action\":3} | INVALID_FIELD_TYPE | action",
                 "{\"action\":\"OUT_OF_SCOPE\",\"action\":\"OUT_OF_SCOPE\"} | INVALID_JSON | null",
                 "{\"action\":\"OUT_OF_SCOPE\"} {} | INVALID_JSON | null",
+                "{\"routing\":{\"action\":\"OUT_OF_SCOPE\"}} | MISSING_REQUIRED_FIELD | outOfScopeMessage",
+                "{\"routing\":{\"action\":\"OUT_OF_SCOPE\",\"outOfScopeMessage\":42}} | INVALID_FIELD_TYPE | outOfScopeMessage",
+                "{\"routing\":{\"action\":\"OUT_OF_SCOPE\",\"outOfScopeMessage\":\"  \"}} | INVALID_REPLY_TEXT | outOfScopeMessage",
+                "{\"routing\":{\"action\":\"OUT_OF_SCOPE\",\"outOfScopeMessage\":\"<TEST_PROVIDER_TEXT>\"}} | INVALID_REPLY_TEXT | outOfScopeMessage",
                 "{\"action\":\"TEST_PROVIDER_TEXT\"} | UNKNOWN_ACTION | action"
             })
     void logsRoutingRejectionWithoutExposingModelText(
@@ -413,7 +465,7 @@ class SpringAiAdvisorModelAdapterTest {
     }
 
     @ParameterizedTest
-    @EnumSource(AdvisorChatAction.class)
+    @EnumSource(value = AdvisorChatAction.class, mode = EnumSource.Mode.EXCLUDE, names = "OUT_OF_SCOPE")
     void routesUsingTheActionWhenItsOptionalTextIsMissing(AdvisorChatAction action) {
         streamRoutingResponse(textResponse(
                 """
@@ -434,7 +486,7 @@ class SpringAiAdvisorModelAdapterTest {
                                     null,
                                     null,
                                     "Tôi chưa rõ ý định của bạn, bạn có thể đặt câu hỏi rõ hơn cho tôi được không ?");
-                            case OUT_OF_SCOPE -> new ChatRoutingDecision(action, null, null, null);
+                            case OUT_OF_SCOPE -> throw new AssertionError("OUT_OF_SCOPE yêu cầu lời đáp");
                         });
     }
 
@@ -528,7 +580,7 @@ class SpringAiAdvisorModelAdapterTest {
 
         var decision = adapter.classify(execution, List.of());
 
-        assertThat(decision.clarifyingQuestion()).isEqualTo(expectedQuestion);
+        assertThat(decision.directReplyText()).isEqualTo(expectedQuestion);
     }
 
     @ParameterizedTest
@@ -545,7 +597,7 @@ class SpringAiAdvisorModelAdapterTest {
         var decision = adapter.classify(observedExecution, List.of());
 
         assertThat(decision.action()).isEqualTo(AdvisorChatAction.ASK_CLARIFICATION);
-        assertThat(decision.clarifyingQuestion())
+        assertThat(decision.directReplyText())
                 .isEqualTo("Tôi chưa rõ ý định của bạn, bạn có thể đặt câu hỏi rõ hơn cho tôi được không ?");
     }
 
@@ -589,7 +641,7 @@ class SpringAiAdvisorModelAdapterTest {
         var decision = adapter.classify(execution, history);
 
         assertThat(decision.action()).isEqualTo(AdvisorChatAction.ASK_CLARIFICATION);
-        assertThat(decision.clarifyingQuestion())
+        assertThat(decision.directReplyText())
                 .isEqualTo(
                         "Bạn có thể nêu rõ nội dung muốn tra cứu hoặc việc muốn mình thực hiện trong một câu không?");
     }
@@ -870,8 +922,9 @@ class SpringAiAdvisorModelAdapterTest {
                 "HYBRID", Set.of("action", "taskSummary", "searchQuery"),
                 "RAG_ONLY", Set.of("action", "searchQuery"),
                 "ASK_CLARIFICATION", Set.of("action", "clarifyingQuestion"),
-                "OUT_OF_SCOPE", Set.of("action"));
-        var maximumCharactersByField = Map.of("taskSummary", 800, "searchQuery", 2000, "clarifyingQuestion", 500);
+                "OUT_OF_SCOPE", Set.of("action", "outOfScopeMessage"));
+        var maximumCharactersByField =
+                Map.of("taskSummary", 800, "searchQuery", 2000, "clarifyingQuestion", 500, "outOfScopeMessage", 280);
         assertThat(routingBranches.isArray()).isTrue();
         assertThat(routingBranches.size()).isEqualTo(requiredFieldsByAction.size());
         var actions = new HashSet<String>();
