@@ -1,0 +1,428 @@
+.student-registration {
+  --registration-accent: #941b2e;
+  --registration-muted: #566475;
+  --registration-line: #dce3ea;
+  --registration-gap: clamp(14px, 2vw, 20px);
+  display: grid;
+  gap: var(--registration-gap);
+  color: #263449;
+}
+
+.student-portal #student-content .registration-panel {
+  margin: 0;
+  padding: clamp(16px, 2vw, 24px);
+  border-color: var(--registration-line);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.student-portal #student-content .student-registration h1 {
+  margin: 0 0 3px;
+  font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+  line-height: 1.3;
+}
+
+.registration-overview,
+.registration-columns {
+  display: grid;
+  gap: var(--registration-gap);
+}
+
+.registration-overview {
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+}
+
+.registration-columns {
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  align-items: start;
+}
+
+.registration-muted,
+.registration-dates dt,
+.registration-credit-count span,
+.registration-note,
+.registration-detail {
+  color: var(--registration-muted);
+}
+
+.registration-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px clamp(16px, 2vw, 28px);
+  margin: 12px 0 0;
+}
+
+.registration-dates dt {
+  font-size: 0.8rem;
+}
+
+.registration-dates dd {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.registration-breadcrumb-action {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+.registration-breadcrumb-action:empty {
+  display: none;
+}
+
+.registration-plan-launch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #851a36;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.registration-plan-launch:hover {
+  text-decoration: underline;
+}
+
+.registration-plan-short-label {
+  display: none;
+}
+
+@media (max-width: 540px) {
+  #student-content[data-page="register"] .academic-breadcrumb {
+    gap: 8px;
+  }
+
+  .registration-plan-label {
+    display: none;
+  }
+
+  .registration-plan-short-label {
+    display: inline;
+  }
+}
+
+.registration-credit-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.registration-credit-count {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.registration-credit-count strong {
+  color: var(--registration-accent);
+  font-size: 1.7rem;
+  line-height: 1.25;
+}
+
+.registration-credit-count span,
+.registration-note,
+.registration-preview,
+.registration-credit-status,
+.registration-warnings {
+  font-size: 0.875rem;
+}
+
+.registration-progress {
+  position: relative;
+  overflow: hidden;
+  margin-top: 8px;
+  border-radius: 999px;
+}
+
+.registration-progress progress {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border: 0;
+  background: #f1e5e9;
+}
+
+.registration-progress progress::-webkit-progress-bar {
+  background: #f1e5e9;
+}
+
+.registration-progress progress::-webkit-progress-value {
+  background: var(--registration-accent);
+  border-radius: 999px;
+}
+
+.registration-progress progress::-moz-progress-bar {
+  background: var(--registration-accent);
+  border-radius: 999px;
+}
+
+.registration-progress-minimum {
+  position: absolute;
+  inset-block: 0;
+  width: 2px;
+  background: #263449;
+  transform: translateX(-100%);
+}
+
+.registration-credit-status {
+  max-width: 65%;
+  padding: 4px 9px;
+  border-radius: 8px;
+  line-height: 1.4;
+  color: #714714;
+  background: #fff3da;
+}
+
+.registration-credit-status[data-met="true"] {
+  color: #17613e;
+  background: #e6f4eb;
+}
+
+.registration-preview {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: #284e75;
+  background: #eaf2fa;
+}
+
+.registration-warnings {
+  margin: 10px 0 0;
+  padding: 8px 12px 8px 28px;
+  border-radius: 8px;
+  color: #714714;
+  background: #fff3da;
+}
+
+.registration-conflict p {
+  margin-top: 4px;
+}
+
+.registration-picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 12px;
+}
+
+.registration-picks label {
+  min-width: 0;
+  color: var(--registration-muted);
+  font-size: 0.85rem;
+}
+
+.student-portal #student-content .registration-picks select {
+  width: 100%;
+  max-width: none;
+  margin-top: 4px;
+  border-radius: 8px;
+}
+
+.registration-note {
+  margin: 12px 0 0;
+}
+
+.registration-note strong {
+  color: #263449;
+}
+
+.registration-subject-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 8px;
+  white-space: nowrap;
+}
+
+.registration-subject-summary strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.registration-prerequisite {
+  margin-inline-start: 2px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: #fff3da;
+  color: #714714;
+  font-size: 0.8rem;
+}
+
+.registration-prerequisite[data-met="true"] {
+  background: #e6f4eb;
+  color: #17613e;
+}
+
+.registration-class-list,
+.registration-enrollments {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.registration-class,
+.registration-enrollment {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.registration-class {
+  align-items: center;
+  padding-block: 12px;
+}
+
+.registration-class:first-child {
+  padding-top: 6px;
+}
+
+.registration-class:last-child {
+  padding-bottom: 0;
+}
+
+.registration-class + .registration-class {
+  border-top: 1px solid var(--registration-line);
+}
+
+.registration-class h3,
+.registration-enrollment h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.registration-detail {
+  font-size: 0.83rem;
+}
+
+.registration-class-seats {
+  margin: 0.3rem 0 0;
+}
+
+.registration-seat-count {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e6f4eb;
+  color: #17613e;
+  font-size: 0.8rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+
+.registration-seat-count[data-availability="limited"] {
+  background: #fff3da;
+  color: #714714;
+}
+
+.registration-seat-count[data-availability="full"] {
+  background: #fbe9ed;
+  color: #8b1d36;
+}
+
+.student-portal .registration-class .btn {
+  flex: none;
+  border-radius: 8px;
+  white-space: normal;
+}
+
+.student-portal .registration-class .btn:disabled {
+  color: var(--registration-muted);
+  border-color: var(--registration-line);
+  background: #f5f6f8;
+  cursor: not-allowed;
+}
+
+.registration-enrollments {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 12px;
+}
+
+.registration-enrollment {
+  align-items: flex-start;
+  padding: 12px 14px;
+  border: 1px solid var(--registration-line);
+  border-radius: 8px;
+}
+
+.registration-drop {
+  flex: none;
+  min-height: 36px;
+  margin: -6px -8px 0 0;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--registration-accent);
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: underline;
+}
+
+.registration-drop:hover:not(:disabled) {
+  background: #fbf1f2;
+}
+
+.registration-drop:disabled {
+  color: var(--registration-muted);
+  text-decoration: none;
+  cursor: not-allowed;
+}
+
+.registration-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--registration-line);
+  font-weight: 600;
+}
+
+.student-portal #student-content .registration-empty {
+  padding-block: clamp(32px, 5vw, 56px);
+  text-align: center;
+}
+
+.registration-empty h2 {
+  font-size: 1.12rem;
+}
+
+.registration-empty a {
+  color: var(--registration-accent);
+  text-decoration: underline;
+}
+
+.student-portal #student-content .registration-refresh [role="alert"] {
+  margin-top: 0;
+}
+
+.student-registration [role="alert"] + .btn {
+  margin-top: 8px;
+}
+
+@media (max-width: 760px) {
+  .registration-overview,
+  .registration-columns,
+  .registration-picks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .registration-class {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

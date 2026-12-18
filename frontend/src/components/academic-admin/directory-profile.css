@@ -1,0 +1,262 @@
+.academic-portal .portal-dialog.directory-profile-dialog {
+  --profile-gutter: clamp(0.9rem, 3vw, 1.65rem);
+  width: min(52rem, calc(100% - 1rem));
+  border-color: #e5d9e0;
+  border-radius: 18px;
+  box-shadow: 0 24px 72px #37253438;
+}
+
+.admin-dialog-backdrop .directory-demo-dialog {
+  width: min(49rem, 100%);
+  border-radius: 16px;
+}
+
+.admin-dialog-backdrop .directory-demo-dialog > h2 {
+  margin-bottom: 0.9rem;
+}
+
+.admin-dialog-backdrop .directory-demo-dialog .close-dialog {
+  padding: 0.45rem;
+  border-radius: 7px;
+  background: #fbf0f5;
+  color: #75263e;
+}
+
+.directory-profile-dialog::backdrop {
+  background: rgb(34 24 36 / 50%);
+}
+
+.directory-profile-dialog .portal-dialog-heading {
+  align-items: center;
+  padding: 0.95rem var(--profile-gutter);
+  border-color: #eadde4;
+  background: #fbf6f8;
+}
+
+.directory-profile-dialog .portal-dialog-heading h2 {
+  margin: 0;
+  padding: 0;
+  font-size: clamp(1.15rem, 2.5vw, 1.42rem);
+  line-height: 1.4;
+}
+
+.academic-portal .directory-profile-dialog .portal-dialog-close {
+  border-color: #e5d7de;
+  border-radius: 8px;
+  color: #75263e;
+}
+
+.directory-profile-dialog .portal-dialog-body {
+  padding: 1rem var(--profile-gutter);
+  scrollbar-gutter: stable;
+}
+
+.directory-profile-dialog :is(.skeleton-table-head, .skeleton-table-row) {
+  min-width: 0;
+}
+
+.directory-profile,
+.directory-profile-dialog .student-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.directory-profile-identity {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid #ebdce5;
+  border-radius: 12px;
+  background: #f8eff4;
+}
+
+.directory-profile-icon {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border-radius: 10px;
+  background: #fff;
+  color: #8b2445;
+}
+
+.directory-profile-identity h3 {
+  margin: 0;
+  color: #4f182a;
+  font-size: clamp(1.02rem, 2.8vw, 1.32rem);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.directory-profile-identity p {
+  margin-top: 0.2rem;
+  color: #645462;
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+
+.directory-profile-identity p strong {
+  margin-inline-start: 0.25rem;
+  color: #502438;
+  font-variant-numeric: tabular-nums;
+}
+
+.directory-profile-section {
+  min-width: 0;
+}
+
+.directory-profile-section h4,
+.directory-profile-dialog .academic-edit-section > legend {
+  margin: 0 0 0.45rem;
+  padding: 0;
+  color: #692238;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.directory-profile-section .academic-detail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  overflow: hidden;
+  margin: 0;
+  border: 1px solid #e8e2e7;
+  border-radius: 9px;
+  background: #e8e2e7;
+}
+
+.directory-profile-section .academic-detail > div {
+  flex: 1 1 max(12rem, 30%);
+  min-width: 0;
+  padding: 0.58rem 0.75rem;
+  border: 0;
+  background: #fcfafb;
+}
+
+.directory-profile-section .academic-detail dt {
+  color: #605663;
+  font-size: 0.75rem;
+}
+
+.directory-profile-section .academic-detail dd {
+  margin: 0.1rem 0 0;
+  color: #332933;
+  font-size: 0.88rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.directory-profile-subjects {
+  padding: 0.85rem;
+  border: 1px solid #e8dce4;
+  border-radius: 12px;
+  background: #fbf7f9;
+}
+
+.directory-profile-subjects h4 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.directory-profile-subjects h4 span {
+  margin-inline-start: auto;
+  color: #685966;
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+
+.directory-profile-subjects p {
+  color: #605663;
+  font-size: 0.85rem;
+}
+
+.directory-profile-subject-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.5rem;
+  margin: 0.65rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.directory-profile-subject-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  gap: 0.15rem 0.6rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #e8dfe5;
+  border-radius: 7px;
+  background: #fff;
+  font-size: 0.84rem;
+  overflow-wrap: anywhere;
+}
+
+.directory-profile-subject-list li strong {
+  grid-column: 1 / -1;
+  color: #3d303a;
+}
+
+.directory-profile-subject-list li span,
+.directory-profile-subject-list li small {
+  margin: 0;
+  color: #665461;
+  font-size: 0.74rem;
+}
+
+.directory-profile-dialog .academic-fields {
+  gap: 0.65rem 0.95rem;
+}
+
+.directory-profile-dialog .academic-fields .field-error:empty {
+  display: none;
+}
+
+.directory-profile-dialog .academic-field-wide {
+  grid-column: 1 / -1;
+}
+
+.directory-profile-dialog .student-form .dialog-actions {
+  position: sticky;
+  z-index: 1;
+  bottom: -1rem;
+  margin: 0 calc(-1 * var(--profile-gutter)) -1rem;
+  padding: 0.8rem var(--profile-gutter);
+  border-top: 1px solid #e9dfe5;
+  background: #fff;
+}
+
+@media (max-width: 480px) {
+  .directory-profile-identity {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .directory-profile-identity > .status-badge {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .directory-profile > *,
+  .directory-profile-dialog .academic-edit-section,
+  .directory-profile-dialog .teaching-picker {
+    animation: portal-rise-in 240ms var(--motion-ease) both;
+  }
+
+  .directory-profile > :nth-child(2),
+  .directory-profile-dialog .academic-edit-section:nth-child(2) {
+    animation-delay: 45ms;
+  }
+
+  .directory-profile > :nth-child(n + 3),
+  .directory-profile-dialog .academic-edit-section:nth-child(n + 3),
+  .directory-profile-dialog .teaching-picker {
+    animation-delay: 85ms;
+  }
+}

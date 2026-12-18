@@ -1,0 +1,99 @@
+.academic-edit-section {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+dialog.live-dialog.academic-create-dialog {
+  --create-gutter: clamp(16px, 3vw, 28px);
+  box-sizing: border-box;
+  width: min(46rem, calc(100vw - 24px));
+  max-height: 90dvh;
+  padding: 0 var(--create-gutter);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.academic-create-dialog > h2 {
+  margin: 0 calc(-1 * var(--create-gutter)) 18px;
+  padding: 16px var(--create-gutter);
+  border-bottom: 1px solid #ead7de;
+  background: #faf1f4;
+  color: #651832;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.academic-create-dialog .academic-edit-section > legend {
+  margin-bottom: 10px;
+  padding: 0;
+  color: #651832;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.academic-create-dialog .academic-edit-section + .academic-edit-section {
+  padding-top: 10px;
+  border-top: 1px solid #ebe4e8;
+}
+
+.academic-create-dialog
+  .academic-edit-section
+  + .academic-edit-section
+  > legend {
+  padding-right: 10px;
+  margin-bottom: 0;
+}
+
+.academic-create-dialog .academic-fields {
+  gap: 12px 16px;
+}
+
+.academic-create-dialog .academic-fields > label {
+  min-width: 0;
+  margin: 0;
+}
+
+.academic-create-dialog .academic-fields > label:has(input[name="roomNumber"]) small {
+  white-space: nowrap;
+}
+
+.academic-create-dialog .academic-field-wide {
+  grid-column: 1 / -1;
+}
+
+.academic-create-dialog .academic-required {
+  color: #8b1838;
+  font-weight: 700;
+}
+
+.academic-create-dialog .academic-fields .field-error:empty {
+  display: none;
+}
+
+.academic-create-dialog .student-class-picker {
+  margin: 0;
+}
+
+.academic-create-dialog .dialog-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: 2px calc(-1 * var(--create-gutter)) 0;
+  padding: 12px var(--create-gutter);
+  border-top: 1px solid #e9e1e5;
+  background: #fff;
+}
+
+@media (max-width: 540px) {
+  .academic-create-dialog .academic-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .academic-create-dialog
+    .academic-fields
+    > label:has(input[name="roomNumber"]) small {
+    white-space: normal;
+  }
+}

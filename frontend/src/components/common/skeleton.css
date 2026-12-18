@@ -1,0 +1,131 @@
+.skeleton {
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--skeleton-width, 100%);
+  max-width: 100%;
+  height: var(--skeleton-height, 16px);
+  overflow: hidden;
+  border-radius: var(--skeleton-radius, 5px);
+  background: #e9edf2;
+}
+
+.skeleton::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, #fff9 48%, transparent 76%);
+  content: "";
+  transform: translateX(-100%);
+  animation: skeleton-sweep 1.6s ease-in-out infinite;
+}
+
+.skeleton-lines {
+  display: grid;
+  gap: 10px;
+  min-width: min(150px, 100%);
+}
+
+.loading-status {
+  display: grid;
+  gap: 12px;
+  padding: 14px 0;
+  color: #657080;
+}
+
+.loading-status-label { font-size: 12px; }
+
+.skeleton-table,
+.skeleton-list,
+.skeleton-form {
+  overflow: hidden;
+  border: 1px solid #e3e7ed;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.skeleton-table-head,
+.skeleton-table-row {
+  display: grid;
+  grid-template-columns: repeat(var(--skeleton-columns, 5), minmax(0, 1fr));
+  gap: 18px;
+  align-items: center;
+  padding: 15px 18px;
+}
+
+.skeleton-table-head {
+  background: #f7f8fa;
+  border-bottom: 1px solid #e5e8ed;
+}
+
+.skeleton-table-row {
+  min-height: 54px;
+  border-bottom: 1px solid #eef0f3;
+}
+
+.skeleton-table-row:nth-child(odd),
+.skeleton-list-item:nth-child(even) { background: #fcfdfe; }
+
+.skeleton-table-row:last-child,
+.skeleton-list-item:last-child { border-bottom: 0; }
+
+.skeleton-table-row:nth-child(3n + 1) .skeleton::after,
+.skeleton-list-item:nth-child(3n + 1) .skeleton::after { animation-delay: -0.25s; }
+
+.skeleton-table-row:nth-child(3n + 2) .skeleton::after,
+.skeleton-list-item:nth-child(3n + 2) .skeleton::after { animation-delay: -0.5s; }
+
+.skeleton-list-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 74px;
+  padding: 13px 17px;
+  border-bottom: 1px solid #eef0f3;
+}
+
+.skeleton-list-copy {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 9px;
+}
+
+.skeleton-form { display: grid; gap: 18px; padding: 22px; }
+.skeleton-form-row { display: grid; gap: 8px; }
+
+.skeleton-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: 12px; }
+.skeleton-metric { display: grid; gap: 12px; padding: 18px; border: 1px solid #e3e7ed; border-radius: 8px; background: #fff; }
+.skeleton-chat { display: grid; gap: 22px; padding: 14px 0; }
+.skeleton-chat-row { display: flex; align-items: flex-start; gap: 10px; width: min(78%, 520px); }
+.skeleton-chat-row.is-outgoing { justify-self: end; justify-content: flex-end; width: min(65%, 420px); }
+.skeleton-chat-bubble { display: grid; flex: 1; gap: 10px; padding: 15px; border: 1px solid #e8e9ed; border-radius: 12px; background: #f8f9fb; }
+.skeleton-chat-row.is-outgoing .skeleton-chat-bubble { background: #f9eef2; border-color: #f0e0e6; }
+
+.page-skeleton { padding: 4px 0 34px; }
+.page-skeleton-heading { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin: 12px 0 26px; }
+.page-skeleton-heading > div { display: grid; gap: 12px; }
+.page-skeleton-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+.page-skeleton-card { display: grid; gap: 11px; padding: 17px 19px; border: 1px solid #e3e7ed; border-radius: 8px; background: #fff; }
+.page-skeleton-panel { padding: 24px 28px 28px; border: 1px solid #e0e4ea; border-radius: 8px; background: #fff; }
+.page-skeleton-panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 22px; }
+
+@keyframes skeleton-sweep {
+  to { transform: translateX(100%); }
+}
+
+@media (max-width: 760px) {
+  .page-skeleton-heading { align-items: flex-start; flex-direction: column; }
+  .page-skeleton-cards { grid-template-columns: 1fr; }
+  .page-skeleton-panel { padding: 18px; }
+  .skeleton-table { overflow-x: auto; }
+  .skeleton-table-head,
+  .skeleton-table-row { min-width: 620px; }
+}
+
+@media (max-width: 440px) {
+  .skeleton-list-trailing { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after { animation: none; background: none; }
+}

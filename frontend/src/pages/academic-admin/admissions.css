@@ -1,0 +1,15 @@
+.admission-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 18px 0;
+}
+.admission-stats > div {
+  display: flex;
+  flex-direction: column;
+  background: #eef6ff;
+  border: 1px solid #d5e7fc;
+  padding: 14px 22px;
+  border-radius: 10px;
+  gap: 6px;
+}

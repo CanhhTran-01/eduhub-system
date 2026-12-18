@@ -1,0 +1,427 @@
+.admission-workspace {
+  --admission-accent: #941b2e;
+  --admission-line: #dce0e5;
+  --admission-muted: #566477;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.academic-portal .admission-heading {
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  margin: 0;
+}
+
+.admission-heading > div:first-child p {
+  margin: 0.25rem 0 0;
+  color: var(--admission-muted);
+  font-size: 0.9rem;
+}
+
+.academic-portal .admission-heading .admission-capacity {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.admission-capacity > span {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 7.7rem;
+  padding: 0.42rem 0.65rem;
+  border: 1px solid #e6dce0;
+  border-radius: 5px;
+  background: #fff;
+  line-height: 1.25;
+}
+.admission-capacity small {
+  color: var(--admission-muted);
+  font-size: 0.72rem;
+}
+.admission-capacity strong {
+  color: var(--admission-accent);
+  font-size: 0.85rem;
+}
+
+.admission-scope,
+.admission-overview,
+.admission-start {
+  padding: clamp(0.9rem, 2vw, 1.35rem);
+  border: 1px solid var(--admission-line);
+  border-radius: 5px;
+  background: #fff;
+}
+
+.admission-scope {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.admission-cohort-actions {
+  grid-column: 1 / -1;
+}
+
+.admission-scope-error {
+  grid-column: 1 / -1;
+  color: #8a2033;
+}
+
+.admission-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--admission-muted);
+}
+
+.admission-overview-heading,
+.admission-actions,
+.admission-delivery-tools,
+.admission-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.admission-overview-heading {
+  justify-content: space-between;
+}
+
+.admission-overview-heading h2 {
+  color: #5e1827;
+  font-size: 1.15rem;
+}
+
+.admission-metrics {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0.85rem 0;
+  border: 1px solid var(--admission-line);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--admission-line);
+}
+
+.admission-metrics > div {
+  padding: 0.45rem 0.75rem;
+  background: #f7f8fa;
+}
+
+.admission-metrics dt {
+  color: var(--admission-muted);
+  font-size: 0.8rem;
+}
+
+.admission-metrics dd {
+  margin: 0;
+  color: #631a2c;
+  font-size: 1.45rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.admission-plan-tools:not(:empty) {
+  justify-content: flex-end;
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--admission-line);
+}
+
+.admission-scenarios {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--admission-line);
+}
+.admission-scenarios-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+.admission-scenarios-heading h3 {
+  margin: 0;
+  color: #631a2c;
+  font-size: 1rem;
+}
+.admission-scenarios-heading p {
+  margin: 0.25rem 0 0;
+  color: var(--admission-muted);
+  font-size: 0.82rem;
+}
+.admission-scenarios-heading > span {
+  color: var(--admission-accent);
+  font-size: 0.8rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.admission-scenario-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.65rem;
+}
+.admission-scenario {
+  display: grid;
+  align-content: start;
+  gap: 0.7rem;
+  min-height: 115px;
+  padding: 0.8rem;
+  border: 1px solid var(--admission-line);
+  border-radius: 5px;
+  background: #fafbfc;
+  color: #364255;
+  text-align: left;
+  cursor: pointer;
+}
+.admission-scenario:hover,
+.admission-scenario.is-selected {
+  border-color: #b88591;
+  background: #fff7f8;
+}
+.admission-scenario.is-selected {
+  box-shadow: 0 0 0 2px #941b2e22;
+}
+.admission-scenario-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+.admission-scenario-top strong {
+  color: #631a2c;
+  font-size: 1.08rem;
+}
+.admission-scenario-badge {
+  padding: 0.25rem 0.45rem;
+  border-radius: 3px;
+  background: #f4e3e7;
+  color: #861d34;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.admission-scenario-sizes {
+  color: #566477;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+.admission-scenario-sizes b {
+  color: #313c4d;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.admission-confirmation-result,
+.admission-error,
+.admission-warnings {
+  padding: 0.65rem 0.85rem;
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+.admission-confirmation-result {
+  background: #eff1f5;
+}
+
+.admission-error {
+  margin-bottom: 0.85rem;
+  background: #faedf0;
+  color: #8a2033;
+}
+
+.admission-error .btn {
+  margin-top: 0.45rem;
+}
+
+.admission-warnings {
+  padding-left: 2rem;
+  background: #fff7e8;
+  color: #684d1c;
+}
+
+.admission-dialog-fields {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.academic-portal .admission-data-dialog {
+  height: min(46rem, calc(100dvh - 1.5rem));
+}
+
+.admission-data-dialog .portal-dialog-body {
+  flex: 1;
+  scrollbar-gutter: stable;
+}
+
+.admission-list-skeleton > :first-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.admission-progress-skeleton > .skeleton + .skeleton {
+  margin-top: 0.65rem;
+}
+
+.admission-progress-skeleton .admission-metrics .skeleton + .skeleton {
+  margin-top: 0.35rem;
+}
+
+.admission-dialog-fields h3 {
+  margin: 0 0 0.65rem;
+}
+
+.admission-dialog-fields .table-scroll {
+  max-height: min(30rem, 49dvh);
+  overflow: auto;
+  border: 1px solid var(--admission-line);
+  border-radius: 4px;
+}
+
+.admission-dialog-fields .management-table {
+  width: 100%;
+  min-width: 46rem;
+}
+
+.academic-portal .admission-dialog-fields :is(th, td) {
+  padding: 0.55rem 0.75rem;
+}
+
+.admission-dialog-fields th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+}
+
+.admission-dialog-fields td {
+  overflow-wrap: anywhere;
+}
+
+.admission-dialog-fields td small {
+  overflow-wrap: anywhere;
+}
+
+.admission-dialog-fields .empty-state {
+  padding: 1rem;
+}
+
+.admission-tabs .btn[aria-pressed="true"] {
+  border-color: #cd929c;
+  background: #fbf1f2;
+  color: var(--admission-accent);
+}
+
+.admission-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin: 0.75rem 0;
+}
+
+.admission-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.admission-row-actions button {
+  padding: 0.2rem 0;
+  border: 0;
+  background: none;
+  color: var(--admission-accent);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.admission-dialog-actions,
+.admission-pagination {
+  justify-content: flex-end;
+  margin-top: 0.75rem;
+}
+
+.admission-pagination,
+.admission-note {
+  color: var(--admission-muted);
+  font-size: 0.875rem;
+}
+
+.admission-note {
+  margin: 0.5rem 0;
+}
+
+.admission-confirmation-classes {
+  margin: 0 0 0.5rem;
+  padding-inline-start: 1.25rem;
+}
+
+.admission-file {
+  margin-block: 0.75rem;
+}
+
+.admission-delivery-tools {
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  margin-block: 0.8rem;
+  overflow-x: auto;
+}
+
+.admission-delivery-tools label {
+  flex: none;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.academic-portal .admission-delivery-tools select {
+  width: 10.75rem;
+  min-height: 32px;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.academic-portal .admission-delivery-tools .btn {
+  flex: none;
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.admission-progress {
+  display: block;
+  width: 100%;
+  height: 0.6rem;
+  accent-color: var(--admission-accent);
+}
+
+@media (max-width: 700px) {
+  .admission-scope,
+  .admission-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admission-filters label:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .admission-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 440px) {
+  .admission-scope,
+  .admission-dialog-fields .academic-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

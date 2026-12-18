@@ -1,0 +1,105 @@
+.overview-info .badge {
+  font-size: 11px;
+}
+.metric-grid .card {
+  padding: 17px 15px;
+}
+.metric-grid .card > span {
+  color: #818892;
+  font-size: 12px;
+}
+.metric-grid .card .progress-track {
+  height: 7px;
+}
+.text-button {
+  background: none;
+  border: 0;
+  color: #2454d9;
+  padding: 9px;
+  font-size: 12px;
+}
+.overview-info {
+  display: grid;
+  grid-template-columns: 0.9fr 0.9fr 1.1fr 1.1fr 1.1fr 1.1fr;
+  gap: 25px;
+  font-size: 13px;
+}
+.overview-info > div > span:first-child {
+  display: block;
+  color: #828993;
+  margin-bottom: 5px;
+  font-size: 12px;
+}
+.overview-info b {
+  font-weight: 600;
+}
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.metric-grid strong {
+  display: block;
+  font-size: 27px;
+  margin: 4px 0 9px;
+  line-height: 1.1;
+}
+.bottom-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.simple-row {
+  border-top: 1px solid #eceef2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 10px;
+  font-size: 13px;
+}
+.simple-row > :first-child {
+  flex: 1;
+}
+@media (max-width: 1200px) {
+  .overview-info {
+    gap: 18px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 1000px) {
+  .overview-info {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .metric-grid {
+    gap: 13px;
+  }
+  .metric-grid strong {
+    font-size: 24px;
+  }
+}
+@media (max-width: 760px) {
+  .metric-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .metric-grid .card {
+    margin-bottom: 0;
+  }
+  .metric-grid {
+    margin-bottom: 16px;
+  }
+  .overview-info {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .metric-grid strong {
+    font-size: 23px;
+  }
+  .bottom-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .bottom-grid .badge {
+    font-size: 10px;
+  }
+}

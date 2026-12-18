@@ -1,0 +1,94 @@
+.academic-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.academic-fields label {
+  min-width: 0;
+}
+.academic-fields small {
+  display: block;
+  color: #64748b;
+  font-size: 12px;
+}
+.academic-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px;
+  flex-wrap: wrap;
+}
+.text-link {
+  background: none;
+  border: 0;
+  color: #1668a8;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  padding: 0;
+}
+.check-line {
+  display: flex !important;
+  align-items: center;
+  gap: 10px !important;
+  margin: 16px 0;
+}
+.check-line input {
+  width: auto !important;
+}
+.admissions-card {
+  padding: 24px;
+  margin-bottom: 20px;
+}
+.record-dialog,
+.dialog:has(.academic-fields),
+.dialog:has(.prerequisite-list) {
+  width: min(860px, 94vw);
+  max-width: 860px;
+}
+.dialog {
+  max-height: 88vh;
+  overflow: auto;
+}
+.page-title p {
+  color: #64748b;
+  font-size: 14px;
+  margin: 8px 0;
+}
+.management-actions {
+  flex-wrap: wrap;
+}
+.muted {
+  color: #64748b;
+  font-size: 13px;
+}
+.management-table small {
+  display: block;
+}
+.admin-filter {
+  gap: 14px;
+}
+.admin-filter input,
+.admin-filter select {
+  width: 100%;
+}
+@media (max-width: 700px) {
+  .academic-fields {
+    grid-template-columns: 1fr;
+  }
+  .admissions-card {
+    padding: 16px;
+  }
+  .page-title {
+    flex-wrap: wrap;
+  }
+  .academic-toolbar {
+    justify-content: flex-start;
+  }
+}
+
+.timetable-summary {
+  padding: 0 18px;
+  color: #52647b;
+}

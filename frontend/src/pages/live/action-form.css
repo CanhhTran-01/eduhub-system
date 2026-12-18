@@ -1,0 +1,20 @@
+.student-class-picker {
+  margin: 20px 0;
+  padding: 18px;
+  border: 1px solid #e1e5eb;
+  border-radius: 7px;
+  background: #fafbfc;
+}
+.student-class-picker h3 {
+  font-size: 14px;
+  margin: 0 0 12px;
+}
+.student-class-picker p {
+  font-size: 12px;
+  color: #677383;
+  margin-bottom: 14px;
+  line-height: 1.6;
+}
+.student-class-picker > .academic-fields {
+  margin-bottom: 14px;
+}

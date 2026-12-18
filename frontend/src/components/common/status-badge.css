@@ -1,0 +1,85 @@
+.status-badge {
+  --status-fill: #eef1f5;
+  --status-ink: #48556a;
+  --status-line: #d7dee7;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.42em;
+  inline-size: max-content;
+  padding: 0.24em 0.65em;
+  border: 1px solid var(--status-line);
+  border-radius: 999px;
+  background: var(--status-fill);
+  color: var(--status-ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.4;
+  vertical-align: middle;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.status-badge::before {
+  content: "";
+  flex: none;
+  inline-size: 0.46em;
+  block-size: 0.46em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.status-badge[data-tone="success"] {
+  --status-fill: #e3f5ec;
+  --status-ink: #145c41;
+  --status-line: #abdcc5;
+}
+
+.status-badge[data-tone="info"] {
+  --status-fill: #e9f2ff;
+  --status-ink: #254e88;
+  --status-line: #b9d1f5;
+}
+
+.status-badge[data-tone="warning"] {
+  --status-fill: #fff2d7;
+  --status-ink: #734708;
+  --status-line: #e9ca87;
+}
+
+.status-badge[data-tone="danger"] {
+  --status-fill: #fcebf0;
+  --status-ink: #951e3c;
+  --status-line: #edbdca;
+}
+
+:where(html[data-theme="dark"]) .status-badge {
+  --status-fill: #333d4d;
+  --status-ink: #e4eaf3;
+  --status-line: #526078;
+}
+
+:where(html[data-theme="dark"]) .status-badge[data-tone="success"] {
+  --status-fill: #203e32;
+  --status-ink: #b9edcf;
+  --status-line: #426b56;
+}
+
+:where(html[data-theme="dark"]) .status-badge[data-tone="info"] {
+  --status-fill: #273e60;
+  --status-ink: #cde2ff;
+  --status-line: #49678d;
+}
+
+:where(html[data-theme="dark"]) .status-badge[data-tone="warning"] {
+  --status-fill: #4b371e;
+  --status-ink: #ffe0ab;
+  --status-line: #765b36;
+}
+
+:where(html[data-theme="dark"]) .status-badge[data-tone="danger"] {
+  --status-fill: #4c2936;
+  --status-ink: #ffd0df;
+  --status-line: #7a4a5b;
+}

@@ -1,0 +1,695 @@
+<a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+<div class="utility">
+  <div class="container utility-inner">
+    <span>Cổng thông tin học tập</span>
+    <div>
+      <a href="#support">Hướng dẫn sử dụng</a><span class="utility-sep">|</span
+      ><a href="#contact">Liên hệ</a
+      ><span class="utility-status">Cùng bạn trên hành trình học tập</span>
+    </div>
+  </div>
+</div>
+<header class="masthead">
+  <div class="container masthead-inner">
+    <a
+      class="identity"
+      href="#"
+      aria-label="Trang chủ cổng thông tin đào tạo EduHub"
+    >
+      <img
+        class="academy-logo"
+        src="__HOME_LOGO__"
+        alt=""
+        width="84"
+        height="86"
+      />
+      <div>
+        <p class="academy-title">EduHub</p>
+        <p class="portal-name">Cổng thông tin đào tạo</p>
+        <p class="academy-english">Học vụ · Lịch học · Kết quả học tập</p>
+      </div>
+    </a>
+    <div id="portal-account-root"></div>
+    <button class="header-access" type="button" data-login>
+      Đăng nhập <span data-icon="arrow-up-right"></span>
+    </button>
+  </div>
+</header>
+<nav class="main-nav" aria-label="Điều hướng chính">
+  <div class="container nav-inner">
+    <button
+      id="menu-toggle"
+      class="menu-toggle"
+      aria-expanded="false"
+      aria-controls="nav-links"
+    >
+      Danh mục <span data-icon="menu"></span>
+    </button>
+    <div id="nav-links" class="nav-links">
+      <a class="active" href="#" aria-current="page">Trang chủ</a>
+      <a href="#audiences">Dành cho bạn</a>
+      <a href="#features">Tính năng nổi bật</a>
+      <a href="#support">Hỗ trợ</a>
+    </div>
+    <span class="nav-caption">Học tập chủ động. Kết nối dễ dàng.</span>
+  </div>
+</nav>
+<main id="main" class="container">
+  <section class="welcome-section" aria-labelledby="welcome-heading">
+    <div class="welcome-grid">
+      <div class="welcome-copy">
+        <p class="welcome-eyebrow">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          Dành cho sinh viên, giảng viên &amp; nhà trường
+        </p>
+        <h1 id="welcome-heading">
+          Một cổng kết nối.<br />
+          <span>Trọn hành trình học tập.</span>
+        </h1>
+        <p class="welcome-description">
+          Đăng ký học phần, theo dõi lịch học, tra cứu kết quả và hỏi đáp cùng
+          trợ lý AI. EduHub kết nối việc học, giảng dạy và quản lý đào tạo trong
+          một không gian.
+        </p>
+        <div class="welcome-actions">
+          <button type="button" class="primary welcome-primary" data-login>
+            Bắt đầu với EduHub <span data-icon="arrow-right"></span>
+          </button>
+          <a class="welcome-explore" href="#features">
+            Khám phá tính năng <span data-icon="arrow-up-right"></span>
+          </a>
+        </div>
+        <div class="welcome-audiences" aria-label="Khám phá theo vai trò">
+          <span>Không gian của bạn</span>
+          <button type="button" data-audience-target="student">
+            Sinh viên
+          </button>
+          <button type="button" data-audience-target="lecturer">
+            Giảng viên
+          </button>
+          <button type="button" data-audience-target="academic-admin">
+            Nhà trường
+          </button>
+        </div>
+      </div>
+      <section
+        class="event-banner"
+        id="hero-carousel"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Tính năng nổi bật của EduHub"
+      >
+        <div class="stage">
+          <div class="slides" id="slides"></div>
+          <button
+            type="button"
+            class="slide-btn slide-nav prev"
+            id="slide-prev"
+            aria-label="Ảnh trước"
+          >
+            <span data-icon="chevron-left"></span>
+          </button>
+          <button
+            type="button"
+            class="slide-btn slide-nav next"
+            id="slide-next"
+            aria-label="Ảnh sau"
+          >
+            <span data-icon="chevron-right"></span>
+          </button>
+          <div
+            class="slide-dots"
+            id="slide-dots"
+            role="group"
+            aria-label="Chọn ảnh banner"
+          ></div>
+          <div class="slide-progress" aria-hidden="true">
+            <span id="slide-progress-fill"></span>
+          </div>
+          <button
+            type="button"
+            class="slide-btn slide-pause"
+            id="slide-toggle"
+            aria-label="Tạm dừng tự động chuyển ảnh"
+          ></button>
+        </div>
+        <div class="slide-bar">
+          <div class="slide-text" id="slide-text">
+            <span class="slide-cat" id="slide-cat"></span
+            ><button type="button" class="slide-title" id="event-detail">
+              <span id="slide-title"></span
+              ><span data-icon="arrow-right"></span>
+            </button>
+          </div>
+          <span class="slide-count" id="slide-count" aria-hidden="true"></span>
+        </div>
+      </section>
+    </div>
+    <div class="welcome-benefits">
+      <div>
+        <span data-icon="book-open"></span
+        ><span>Học tập <strong>có kế hoạch</strong></span>
+      </div>
+      <div>
+        <span data-icon="layers"></span
+        ><span>Thông tin <strong>tập trung</strong></span>
+      </div>
+      <div>
+        <span data-icon="sparkles"></span
+        ><span>Hỗ trợ <strong>cùng trợ lý AI</strong></span>
+      </div>
+    </div>
+  </section>
+
+  <div class="audience-access-grid">
+    <section
+      id="audiences"
+      class="audience-section"
+      aria-labelledby="audience-heading"
+      data-reveal
+    >
+      <p class="section-eyebrow">EDUHUB DÀNH CHO AI?</p>
+      <h2 class="display-heading" id="audience-heading">
+        Đúng vai trò. Đúng điều bạn cần.
+      </h2>
+      <p class="section-description">
+        Chọn vai trò để khám phá không gian dành cho bạn.
+      </p>
+      <div
+        class="audience-tabs"
+        role="tablist"
+        aria-label="Vai trò sử dụng EduHub"
+      >
+        <button
+          type="button"
+          id="audience-student"
+          role="tab"
+          aria-selected="true"
+          aria-controls="audience-student-panel"
+          data-audience="student"
+        >
+          <span data-icon="graduation-cap"></span>Sinh viên
+        </button>
+        <button
+          type="button"
+          id="audience-lecturer"
+          role="tab"
+          aria-selected="false"
+          aria-controls="audience-lecturer-panel"
+          data-audience="lecturer"
+          tabindex="-1"
+        >
+          <span data-icon="book-open"></span>Giảng viên
+        </button>
+        <button
+          type="button"
+          id="audience-academic-admin"
+          role="tab"
+          aria-selected="false"
+          aria-controls="audience-academic-admin-panel"
+          data-audience="academic-admin"
+          tabindex="-1"
+        >
+          <span data-icon="users"></span>Quản lý học vụ
+        </button>
+        <button
+          type="button"
+          id="audience-system-admin"
+          role="tab"
+          aria-selected="false"
+          aria-controls="audience-system-admin-panel"
+          data-audience="system-admin"
+          tabindex="-1"
+        >
+          <span data-icon="shield"></span>Quản trị hệ thống
+        </button>
+      </div>
+      <div
+        class="audience-panel"
+        id="audience-student-panel"
+        role="tabpanel"
+        aria-labelledby="audience-student"
+        tabindex="0"
+      >
+        <div class="audience-intro">
+          <span class="audience-label">DÀNH CHO SINH VIÊN</span>
+          <h3>Chủ động từng bước<br />trên hành trình học tập.</h3>
+          <p>
+            Từ kế hoạch học kỳ đến mục tiêu GPA, những điều bạn cần đều ở gần
+            hơn.
+          </p>
+        </div>
+        <ul class="audience-tasks">
+          <li>
+            <span data-icon="check-circle"></span
+            ><span>Đăng ký lớp học phần, kiểm tra điều kiện và tín chỉ.</span>
+          </li>
+          <li>
+            <span data-icon="check-circle"></span
+            ><span>Xem lịch học, điểm số và tiến độ tích lũy.</span>
+          </li>
+          <li>
+            <span data-icon="check-circle"></span
+            ><span>Hỏi trợ lý AI về quy chế và mục tiêu học tập.</span>
+          </li>
+        </ul>
+      </div>
+      <div
+        class="audience-panel"
+        id="audience-lecturer-panel"
+        role="tabpanel"
+        aria-labelledby="audience-lecturer"
+        tabindex="0"
+        hidden
+      >
+        <div class="audience-intro">
+          <span class="audience-label">DÀNH CHO GIẢNG VIÊN</span>
+          <h3>Tập trung giảng dạy.<br />Theo sát từng lớp học.</h3>
+          <p>
+            Sắp xếp công việc giảng dạy và theo dõi kết quả sinh viên trong cùng
+            một nơi.
+          </p>
+        </div>
+        <ul class="audience-tasks">
+          <li>
+            <span data-icon="check-circle"></span
+            ><span
+              >Tra cứu lớp học phần được phân công và danh sách sinh viên.</span
+            >
+          </li>
+          <li>
+            <span data-icon="check-circle"></span
+            ><span>Theo dõi lịch giảng dạy theo tuần và phòng học.</span>
+          </li>
+          <li>
+            <span data-icon="check-circle"></span
+            ><span>Nhập, kiểm tra và quản lý điểm quá trình.</span>
+          </li>
+        </ul>
+      </div>
+      <div
+        class="audience-panel"
+        id="audience-academic-admin-panel"
+        role="tabpanel"
+        aria-labelledby="audience-academic-admin"
+        tabindex="0"
+        hidden
+      >
+        <div class="audience-intro">
+          <span class="audience-label">DÀNH CHO BỘ PHẬN HỌC VỤ</span>
+          <h3>Kết nối dữ liệu.<br />Điều phối đào tạo.</h3>
+          <p>
+            Theo dõi hồ sơ và tổ chức học kỳ để công việc học vụ liền mạch hơn.
+          </p>
+        </div>
+        <ul class="audience-tasks">
+          <li>
+            <span data-icon="check-circle"></span
+            ><span>Tiếp nhận nhập học, quản lý sinh viên và giảng viên.</span>
+          </li>
+          <li>
+            <span data-icon="check-circle"></span
+            ><span>Tổ chức học phần, mở lớp, phòng học và thời khóa biểu.</span>
+          </li>
+          <li>
+            <span data-icon="check-circle"></span
+            ><span>Quản lý điểm thi và nguồn tri thức cho trợ lý AI.</span>
+          </li>
+        </ul>
+      </div>
+      <div
+        class="audience-panel"
+        id="audience-system-admin-panel"
+        role="tabpanel"
+        aria-labelledby="audience-system-admin"
+        tabindex="0"
+        hidden
+      >
+        <div class="audience-intro">
+          <span class="audience-label">DÀNH CHO QUẢN TRỊ HỆ THỐNG</span>
+          <h3>Quản lý tài khoản.<br />Vận hành thuận tiện.</h3>
+          <p>
+            Một khu vực riêng cho tài khoản người dùng và các tham số vận hành.
+          </p>
+        </div>
+        <ul class="audience-tasks">
+          <li>
+            <span data-icon="check-circle"></span
+            ><span>Tra cứu tài khoản theo vai trò và trạng thái.</span>
+          </li>
+          <li>
+            <span data-icon="check-circle"></span
+            ><span>Khóa, mở khóa và hỗ trợ đặt lại mật khẩu.</span>
+          </li>
+          <li>
+            <span data-icon="check-circle"></span
+            ><span>Tra cứu và cập nhật tham số hệ thống.</span>
+          </li>
+        </ul>
+      </div>
+      <p class="audience-footnote">
+        <span data-icon="log-in"></span>Đăng nhập bằng tài khoản nhà trường cấp
+        để vào không gian của bạn.
+      </p>
+    </section>
+    <section
+      class="access-panel"
+      id="access"
+      aria-labelledby="access-heading"
+      data-reveal
+    >
+      <div id="portal-login-root"></div>
+      <div class="access-caption">
+        <span data-icon="shield"></span>Một tài khoản, kết nối mọi tiện ích học
+        vụ.
+      </div>
+    </section>
+  </div>
+
+  <section
+    class="features-section"
+    id="features"
+    aria-labelledby="features-heading"
+    data-reveal
+  >
+    <div class="feature-section-heading">
+      <div>
+        <p class="section-eyebrow">MỌI ĐIỀU BẠN CẦN, Ở CÙNG MỘT NƠI</p>
+        <h2 class="display-heading" id="features-heading">
+          Bớt thao tác. Thêm chủ động.
+        </h2>
+      </div>
+      <p class="section-description">
+        Những tiện ích đồng hành cùng việc học,<br />giảng dạy và quản lý mỗi
+        ngày.
+      </p>
+    </div>
+    <div class="feature-grid">
+      <article class="feature-card">
+        <div class="feature-card-top">
+          <span class="feature-icon" data-icon="book-open"></span
+          ><span class="feature-number">01 / HỌC PHẦN</span>
+        </div>
+        <h3>Kế hoạch học tập trong tay</h3>
+        <p>
+          Tìm lớp học phần, kiểm tra điều kiện tiên quyết và lựa chọn lịch học
+          phù hợp với bạn.
+        </p>
+        <button
+          type="button"
+          class="feature-link"
+          data-feature="registration"
+          aria-label="Tìm hiểu về đăng ký học phần"
+        >
+          Khám phá đăng ký học phần <span data-icon="arrow-up-right"></span>
+        </button>
+      </article>
+      <article class="feature-card">
+        <div class="feature-card-top">
+          <span class="feature-icon" data-icon="calendar"></span
+          ><span class="feature-number">02 / LỊCH HỌC</span>
+        </div>
+        <h3>Nắm rõ lịch trình mỗi tuần</h3>
+        <p>
+          Xem thời khóa biểu, giờ học và phòng học. Sinh viên và giảng viên đều
+          có lịch riêng của mình.
+        </p>
+        <button
+          type="button"
+          class="feature-link"
+          data-feature="schedule"
+          aria-label="Tìm hiểu về thời khóa biểu"
+        >
+          Khám phá thời khóa biểu <span data-icon="arrow-up-right"></span>
+        </button>
+      </article>
+      <article class="feature-card">
+        <div class="feature-card-top">
+          <span class="feature-icon" data-icon="chart"></span
+          ><span class="feature-number">03 / KẾT QUẢ</span>
+        </div>
+        <h3>Hiểu rõ tiến độ của bạn</h3>
+        <p>
+          Tra cứu điểm, theo dõi tín chỉ tích lũy và đặt mục tiêu GPA để lên kế
+          hoạch cho chặng tiếp theo.
+        </p>
+        <button
+          type="button"
+          class="feature-link"
+          data-feature="academics"
+          aria-label="Tìm hiểu về kết quả học tập"
+        >
+          Khám phá học vụ cá nhân <span data-icon="arrow-up-right"></span>
+        </button>
+      </article>
+      <article class="advisor-feature">
+        <div class="advisor-feature-copy">
+          <span class="advisor-eyebrow"
+            ><span data-icon="sparkles"></span>TRỢ LÝ HỌC TẬP AI</span
+          >
+          <h3>Có thắc mắc?<br />Cùng EduHub tìm lời giải.</h3>
+          <p>
+            Hỏi đáp quy chế, tìm phương án GPA và khám phá các tình huống học
+            tập của chính bạn.
+          </p>
+          <button
+            type="button"
+            class="advisor-feature-link"
+            data-feature="advisor"
+          >
+            Tìm hiểu trợ lý AI <span data-icon="arrow-right"></span>
+          </button>
+        </div>
+        <div class="advisor-preview">
+          <div class="advisor-preview-heading">
+            <span class="advisor-avatar" data-icon="sparkles"></span
+            ><span>EduHub AI<small>Đồng hành cùng sinh viên</small></span>
+          </div>
+          <p class="advisor-question" id="advisor-question" aria-live="polite">
+            Làm sao để đạt mục tiêu GPA học kỳ của mình?
+          </p>
+          <div
+            class="advisor-topics"
+            role="group"
+            aria-label="Khám phá câu hỏi gợi ý cho trợ lý AI"
+          >
+            <button type="button" data-advisor-topic="gpa" aria-pressed="true">
+              Mục tiêu GPA
+            </button>
+            <button
+              type="button"
+              data-advisor-topic="exam"
+              aria-pressed="false"
+            >
+              Điểm thi
+            </button>
+            <button
+              type="button"
+              data-advisor-topic="regulations"
+              aria-pressed="false"
+            >
+              Quy chế
+            </button>
+          </div>
+          <p class="advisor-preview-note">
+            Câu hỏi gợi ý · Đăng nhập để trò chuyện
+          </p>
+        </div>
+      </article>
+      <article class="feature-card management-feature">
+        <div class="feature-card-top">
+          <span class="feature-icon" data-icon="users"></span
+          ><span class="feature-number">04 / QUẢN LÝ</span>
+        </div>
+        <h3>Học vụ liền mạch hơn</h3>
+        <p>
+          Kết nối hồ sơ sinh viên, giảng viên, lớp học phần và kế hoạch đào tạo
+          để điều phối thuận tiện.
+        </p>
+        <button
+          type="button"
+          class="feature-link"
+          data-feature="management"
+          aria-label="Tìm hiểu về quản lý đào tạo"
+        >
+          Khám phá quản lý đào tạo <span data-icon="arrow-up-right"></span>
+        </button>
+      </article>
+    </div>
+  </section>
+
+  <section
+    class="getting-started"
+    aria-labelledby="getting-started-heading"
+    data-reveal
+  >
+    <div class="getting-started-heading">
+      <span class="section-eyebrow">BẮT ĐẦU THẬT ĐƠN GIẢN</span>
+      <h2 id="getting-started-heading">Sẵn sàng cho ngày học mới?</h2>
+      <button type="button" data-login>
+        Vào EduHub <span data-icon="arrow-right"></span>
+      </button>
+    </div>
+    <ol class="getting-started-steps">
+      <li>
+        <span class="step-number">01</span>
+        <div>
+          <h3>Đăng nhập tài khoản</h3>
+          <p>Sử dụng tài khoản do nhà trường cấp.</p>
+        </div>
+      </li>
+      <li>
+        <span class="step-number">02</span>
+        <div>
+          <h3>Mở không gian của bạn</h3>
+          <p>Các tiện ích được sắp xếp theo vai trò.</p>
+        </div>
+      </li>
+      <li>
+        <span class="step-number">03</span>
+        <div>
+          <h3>Bắt nhịp công việc</h3>
+          <p>Học tập, giảng dạy và quản lý tại một nơi.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section
+    id="documents"
+    class="document-section"
+    data-reveal
+    aria-labelledby="document-heading"
+  >
+    <div class="section-heading">
+      <h2 id="document-heading">Văn bản và biểu mẫu</h2>
+    </div>
+    <ul class="document-list">
+      <li>
+        <button data-document="regulations">
+          <span data-icon="file-text"></span
+          ><span
+            >Quy chế đào tạo đại học<small
+              >Các nội dung cần tra cứu</small
+            ></span
+          ><span data-icon="chevron-right"></span>
+        </button>
+      </li>
+      <li>
+        <button data-document="certificate">
+          <span data-icon="file-text"></span
+          ><span
+            >Đề nghị xác nhận sinh viên<small
+              >Hướng dẫn thực hiện thủ tục</small
+            ></span
+          ><span data-icon="chevron-right"></span>
+        </button>
+      </li>
+      <li>
+        <button data-document="transcript">
+          <span data-icon="file-text"></span
+          ><span
+            >Đề nghị cấp bảng điểm<small
+              >Hướng dẫn thực hiện thủ tục</small
+            ></span
+          ><span data-icon="chevron-right"></span>
+        </button>
+      </li>
+    </ul>
+  </section>
+  <section
+    class="support-section"
+    id="support"
+    aria-labelledby="support-heading"
+    data-reveal
+  >
+    <div class="support-intro">
+      <span class="support-symbol" data-icon="headphones"></span>
+      <p class="section-eyebrow">LUÔN CÓ HƯỚNG DẪN CHO BẠN</p>
+      <h2 class="display-heading" id="support-heading">
+        Cần một chút<br />hỗ trợ để bắt đầu?
+      </h2>
+      <p class="section-description">
+        Tìm câu trả lời nhanh cho những điều bạn đang băn khoăn.
+      </p>
+      <button type="button" class="support-contact" data-help="contact">
+        Hướng dẫn liên hệ hỗ trợ <span data-icon="arrow-up-right"></span>
+      </button>
+    </div>
+    <div class="support-list">
+      <details open>
+        <summary>EduHub dành cho những ai?</summary>
+        <p>
+          EduHub có không gian dành cho sinh viên, giảng viên, bộ phận học vụ và
+          quản trị hệ thống. Đăng nhập bằng tài khoản nhà trường cấp để truy cập
+          các tiện ích theo vai trò của bạn.
+        </p>
+      </details>
+      <details>
+        <summary>Tôi cần làm gì khi quên mật khẩu?</summary>
+        <p>
+          Chọn “Quên mật khẩu?” tại khối đăng nhập để xem hướng dẫn. Chuẩn bị mã
+          tài khoản và email đã đăng ký khi liên hệ quản trị viên của nhà
+          trường.
+        </p>
+      </details>
+      <details>
+        <summary>Làm thế nào để đăng ký học phần?</summary>
+        <p>
+          Đăng nhập, chọn Đăng ký học phần, kiểm tra kế hoạch mở lớp và điều
+          kiện tiên quyết trước khi chọn lớp. Kiểm tra tổng tín chỉ, lịch học và
+          thời hạn đăng ký, sau đó gửi và xem kết quả đăng ký của bạn.
+        </p>
+      </details>
+      <details>
+        <summary>Trợ lý AI có thể giúp tôi những gì?</summary>
+        <p>
+          Với tài khoản sinh viên, bạn có thể hỏi về quy chế học vụ, xem tổng
+          quan học tập, tìm phương án GPA, phân tích điều kiện tiên quyết và
+          tính điểm thi cần đạt. Kết quả phụ thuộc thông tin học tập và nguồn
+          tài liệu hiện có; trợ lý không thay đổi điểm hay đăng ký học phần thay
+          bạn.
+        </p>
+      </details>
+    </div>
+  </section>
+</main>
+<footer id="contact">
+  <div class="container footer-main">
+    <div class="footer-identity">
+      <p class="footer-school">EduHub</p>
+      <strong>Cổng thông tin đào tạo</strong>
+      <p>Kết nối sinh viên, giảng viên và nhà trường.</p>
+    </div>
+    <div>
+      <h2>Khám phá EduHub</h2>
+      <a href="#audiences">Không gian dành cho bạn</a
+      ><a href="#features">Tính năng nổi bật</a
+      ><a href="#documents">Quy chế và biểu mẫu</a>
+    </div>
+    <div>
+      <h2>Hỗ trợ người dùng</h2>
+      <a href="#support">Hướng dẫn sử dụng</a
+      ><button data-help="password">Hỗ trợ tài khoản</button
+      ><button data-help="contact">Liên hệ bộ phận đào tạo</button>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="container">
+      <span>© 2026 · EduHub</span
+      ><span>Đồng hành cùng việc học và giảng dạy</span>
+    </div>
+  </div>
+</footer>
+<dialog id="detail-dialog" aria-labelledby="dialog-title">
+  <div class="dialog-header">
+    <span id="dialog-category"></span
+    ><button id="dialog-close" aria-label="Đóng cửa sổ">
+      <span data-icon="x"></span>
+    </button>
+  </div>
+  <div class="dialog-body">
+    <h2 id="dialog-title"></h2>
+    <div id="dialog-content"></div>
+  </div>
+</dialog>

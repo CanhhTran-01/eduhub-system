@@ -1,0 +1,180 @@
+:root {
+  --font-app: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif;
+  font-family: var(--font-app);
+  color: #202733;
+  background: #f4f5fa;
+  font-size: 14px;
+  font-synthesis: none;
+  scrollbar-gutter: stable;
+  --blue: #2454d9;
+  --line: #e6e7eb;
+  --muted: #737c8a;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+:where(pre, code, kbd, samp) {
+  font-family: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+button:focus-visible {
+  outline: 3px solid #8fa9ff;
+  outline-offset: 2px;
+}
+button,
+input,
+select {
+  border-radius: 6px;
+}
+button {
+  color: inherit;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 25px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+h2 {
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+input,
+select {
+  background: #fff;
+  border: 1px solid #dcdfe5;
+  padding: 10px 12px;
+  color: #303641;
+  min-width: 0;
+  width: 100%;
+  outline: none;
+}
+input:focus,
+select:focus {
+  border-color: #2454d9;
+  box-shadow: 0 0 0 2px #2454d91a;
+}
+input:disabled,
+input:read-only {
+  background: #f7f8fa;
+  color: #717987;
+}
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #424b58;
+  font-size: 12px;
+}
+small {
+  font-size: 12px;
+  line-height: 1.25;
+  color: var(--muted);
+  display: block;
+  margin-top: 4px;
+}
+main {
+  padding: 27px 32px 16px;
+  max-width: 1600px;
+  margin: auto;
+  min-height: calc(100vh - 72px);
+}
+.green {
+  background: #dffbea;
+  color: #338153;
+}
+.red {
+  background: #ffeaec;
+  color: #c14148;
+}
+.yellow {
+  background: #fff4ca;
+  color: #9d742d;
+}
+.blue {
+  background: #edf5ff;
+  color: #356cb3;
+}
+.gray {
+  background: #f1f2f5;
+  color: #758090;
+}
+.table-scroll {
+  overflow: auto;
+}
+table {
+  border-collapse: collapse;
+  text-align: left;
+  width: 100%;
+  font-size: 13px;
+  line-height: 1.2;
+}
+th {
+  background: #f8f9fb;
+  color: #78818e;
+  font-weight: 600;
+  padding: 13px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-size: 12px;
+}
+td {
+  padding: 12px;
+  border-bottom: 1px solid #e8eaf0;
+  vertical-align: middle;
+}
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+td b {
+  font-weight: 600;
+}
+td small {
+  margin-top: 5px;
+}
+.nowrap {
+  white-space: nowrap;
+}
+.course-0 {
+  background: #e0ecff;
+  color: #2d65a0;
+}
+.course-1 {
+  background: #dff6e9;
+  color: #347b52;
+}
+.course-2 {
+  background: #fff1cb;
+  color: #9d7c2c;
+}
+.course-3 {
+  background: #eee3fd;
+  color: #8261a9;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}

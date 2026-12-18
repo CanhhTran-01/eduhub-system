@@ -1,0 +1,63 @@
+.academic-portal .portal-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(38rem, calc(100% - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #dce0e5;
+  border-radius: 8px;
+  color: #252b37;
+  box-shadow: 0 16px 65px #17243932;
+}
+
+.academic-portal .portal-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.academic-portal .portal-dialog-wide {
+  width: min(76rem, calc(100% - 1.5rem));
+}
+
+.portal-dialog::backdrop {
+  background: rgb(23 29 43 / 45%);
+}
+
+.portal-dialog-heading {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem clamp(0.8rem, 2vw, 1.5rem);
+  border-bottom: 1px solid #dce0e5;
+}
+
+.portal-dialog-heading h2 {
+  color: #751324;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.portal-dialog-heading p {
+  margin-top: 3px;
+  color: #657080;
+  font-size: 0.85rem;
+}
+
+.academic-portal .portal-dialog-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.35rem;
+  min-height: 2.35rem;
+  padding: 0;
+}
+
+.portal-dialog-body {
+  min-height: 0;
+  padding: 1rem clamp(0.8rem, 2vw, 1.5rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+}

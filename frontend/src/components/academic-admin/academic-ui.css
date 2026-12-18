@@ -1,0 +1,70 @@
+.academic-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px;
+  flex-wrap: wrap;
+}
+.academic-pagination > div {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.academic-detail {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.academic-detail div {
+  border-bottom: 1px solid #e2e8f0;
+  padding: 8px 0;
+}
+.academic-detail dt {
+  font-size: 12px;
+  color: #64748b;
+}
+.academic-detail dd {
+  margin: 5px 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .academic-detail {
+    grid-template-columns: 1fr;
+  }
+  .academic-pagination {
+    align-items: flex-start;
+  }
+  .academic-pagination > div {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+.student-form .notice {
+  margin: 0;
+  font-size: 12px;
+}
+.student-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.student-form .form-row {
+  margin: 0;
+}
+.student-form .form-error-summary {
+  margin: 14px 0;
+  padding: 12px 16px;
+  border-left: 3px solid #ab3444;
+  background: #fff4f4;
+  color: #7c2432;
+  border-radius: 5px;
+}
+.student-form .form-error-summary ul {
+  margin: 7px 0 0;
+  padding-left: 20px;
+  line-height: 1.6;
+}

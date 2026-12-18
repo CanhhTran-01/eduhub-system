@@ -1,0 +1,2504 @@
+/* EduHub – Cổng thông tin đào tạo */
+.eduhub-home {
+  --brand: #941b2e;
+  --brand-deep: #701324;
+  --crimson: #941b2e;
+  --gold: #b58b3a;
+  --ink: #332a31;
+  --muted: #716571;
+  --line: #e7dfe3;
+  --paper: #f8f5f6;
+  --white: #fff;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --t: 0.2s var(--ease);
+}
+.eduhub-home * {
+  box-sizing: border-box;
+}
+.eduhub-home {
+  scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+}
+.eduhub-home {
+  margin: 0;
+  background: #fff;
+  color: var(--ink);
+  font: 16px/1.65 var(--font-app);
+  -webkit-font-smoothing: antialiased;
+}
+.eduhub-home button,
+.eduhub-home input,
+.eduhub-home select {
+  font: inherit;
+}
+.eduhub-home button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  color: inherit;
+  padding: 0;
+}
+.eduhub-home a {
+  color: inherit;
+  text-decoration: none;
+}
+.eduhub-home h1,
+.eduhub-home h2,
+.eduhub-home h3,
+.eduhub-home p,
+.eduhub-home figure {
+  margin: 0;
+}
+.eduhub-home ul,
+.eduhub-home ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.eduhub-home a,
+.eduhub-home button,
+.eduhub-home summary {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--t),
+    background-color var(--t),
+    border-color var(--t),
+    box-shadow var(--t);
+}
+.eduhub-home :focus-visible {
+  outline: 3px solid #ad3548;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+.eduhub-home input,
+.eduhub-home select {
+  height: 46px;
+  width: 100%;
+  padding: 0 14px;
+  border: 1px solid #b9c1d1;
+  border-radius: 3px;
+  background: #fff;
+  color: var(--ink);
+  transition:
+    border-color var(--t),
+    box-shadow var(--t);
+}
+.eduhub-home input:hover,
+.eduhub-home select:hover {
+  border-color: #8791a8;
+}
+.eduhub-home input:focus,
+.eduhub-home select:focus {
+  outline: 0;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px #941b2e26;
+}
+.eduhub-home input::placeholder {
+  color: #7b8498;
+}
+.eduhub-home .container {
+  width: min(calc(1440px / var(--home-zoom, 1)), calc(100% - max(32px, 8%)));
+  margin-inline: auto;
+}
+.eduhub-home .icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+.eduhub-home .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+.eduhub-home .skip-link {
+  position: absolute;
+  top: -70px;
+  left: 20px;
+  background: #fff;
+  padding: 12px 16px;
+  z-index: 20;
+  font-weight: 600;
+}
+.eduhub-home .skip-link:focus {
+  top: 8px;
+}
+
+/* Thanh tiện ích */
+.eduhub-home .utility {
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+}
+.eduhub-home .utility-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 40px;
+}
+.eduhub-home .utility-inner > div {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.eduhub-home .utility a:hover {
+  color: var(--crimson);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.eduhub-home .utility-sep {
+  color: #b4bccb;
+}
+.eduhub-home .utility-status {
+  padding-left: 18px;
+  border-left: 1px solid var(--line);
+  color: var(--brand);
+  font-weight: 600;
+}
+
+/* Nhận diện + tra cứu */
+.eduhub-home .masthead {
+  background: #fff;
+}
+.eduhub-home .masthead-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+  padding-block: 22px;
+}
+.eduhub-home .identity {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  min-width: 0;
+}
+.eduhub-home .academy-logo {
+  width: 84px;
+  height: 86px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.eduhub-home .academy-title {
+  font-family: "Be Vietnam Pro ExtraBold", var(--font-app);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  color: var(--crimson);
+}
+.eduhub-home .portal-name {
+  font-family: var(--font-app);
+  font-size: 34px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--brand);
+  margin: 2px 0 4px;
+}
+.eduhub-home .academy-english {
+  font-size: 14px;
+  color: var(--muted);
+}
+.eduhub-home .header-access {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  min-height: 46px;
+  padding: 10px 20px;
+  border: 1px solid #dec4cb;
+  border-radius: 10px;
+  color: var(--brand);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.eduhub-home .header-access:hover {
+  background: #fbf1f3;
+  border-color: var(--brand);
+}
+.eduhub-home .nav-caption {
+  align-self: center;
+  color: #efd5dc;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* Điều hướng (dính đầu trang) */
+.eduhub-home .main-nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--brand);
+  border-top: 3px solid var(--gold);
+  box-shadow: 0 4px 14px #7013242e;
+}
+.eduhub-home .nav-inner {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+}
+.eduhub-home .nav-links {
+  display: flex;
+  gap: 6px;
+}
+.eduhub-home .nav-links > a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  padding: 0 18px;
+  font-size: 16px;
+  font-weight: 500;
+  color: #f6e3e7;
+  white-space: nowrap;
+}
+.eduhub-home .nav-links > a:after {
+  content: "";
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 0;
+  height: 3px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.28s var(--ease);
+}
+.eduhub-home .nav-links > a:hover,
+.eduhub-home .nav-links > a.active {
+  color: #fff;
+}
+.eduhub-home .nav-links > a.active {
+  font-weight: 600;
+}
+.eduhub-home .nav-links > a:hover:after,
+.eduhub-home .nav-links > a.active:after {
+  transform: scaleX(1);
+}
+.eduhub-home .nav-login {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  align-self: center;
+  height: 40px;
+  padding: 0 18px;
+  border: 1.5px solid #ffffff66;
+  border-radius: 3px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+}
+.eduhub-home .nav-login:hover {
+  background: #fff;
+  border-color: #fff;
+  color: var(--brand);
+}
+.eduhub-home .nav-login .icon {
+  transition: transform var(--t);
+}
+.eduhub-home .nav-login:hover .icon {
+  transform: translateX(3px);
+}
+.eduhub-home .menu-toggle {
+  display: none;
+}
+
+/* Banner + đăng nhập */
+.eduhub-home .event-banner {
+  grid-area: banner;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 18px 50px -22px #70132450;
+}
+.eduhub-home .slides {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  aspect-ratio: 2/1;
+  overflow: hidden;
+  background: var(--brand-deep);
+  touch-action: pan-y;
+}
+/* Incoming frame fades over a fully opaque outgoing frame, avoiding a dark flash. */
+.eduhub-home .slide {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  z-index: 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(var(--slide-enter, 12px), 0, 0);
+  transition:
+    opacity 0.95s cubic-bezier(0.2, 0.65, 0.3, 1),
+    transform 1.15s cubic-bezier(0.2, 0.65, 0.3, 1),
+    visibility 0s 0.95s;
+  pointer-events: none;
+  overflow: hidden;
+}
+.eduhub-home .slide.is-active {
+  z-index: 2;
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(0, 0, 0);
+  transition-delay: 0s;
+}
+.eduhub-home .slide.is-leaving {
+  z-index: 1;
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(0, 0, 0);
+  transition: none;
+}
+.eduhub-home .slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.eduhub-home .slide-overlay {
+  position: absolute;
+  z-index: 1;
+  top: 17%;
+  left: 8%;
+  display: grid;
+  gap: 9px;
+  width: 43%;
+  max-height: 68%;
+  color: #fff8f0;
+  pointer-events: none;
+}
+.eduhub-home .slide-overlay span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #f5d8c8;
+  font-size: clamp(12px, 1.6vw, 19px);
+  font-weight: 650;
+}
+.eduhub-home .slide-overlay span::before {
+  width: 38px;
+  height: 3px;
+  background: currentColor;
+  content: "";
+}
+.eduhub-home .slide-overlay strong {
+  font-size: clamp(25px, 3.25vw, 46px);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+.eduhub-home .slide-overlay small {
+  color: #f5d8c8;
+  font-size: clamp(12px, 1.35vw, 18px);
+  font-weight: 550;
+}
+.eduhub-home .slide.is-photo.is-active img,
+.eduhub-home .slide.is-photo.is-leaving img {
+  animation: banner-drift 8s linear both;
+  transform-origin: var(--image-origin, 50% 50%);
+}
+.eduhub-home .event-banner.is-paused .slide img {
+  animation-play-state: paused;
+}
+@keyframes banner-drift {
+  from {
+    transform: scale(1.012);
+  }
+  to {
+    transform: scale(1.042);
+  }
+}
+.eduhub-home .stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.eduhub-home .slide-btn {
+  position: absolute;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #70132499;
+  border: 1px solid #ffffff55;
+  color: #fff;
+  backdrop-filter: blur(4px);
+  opacity: 0.85;
+  transition:
+    opacity var(--t),
+    background-color var(--t);
+}
+.eduhub-home .slide-btn:hover {
+  background: var(--crimson);
+  opacity: 1;
+}
+.eduhub-home .slide-nav {
+  top: 50%;
+  transform: translateY(-50%);
+}
+.eduhub-home .prev {
+  left: 14px;
+}
+.eduhub-home .next {
+  right: 14px;
+}
+.eduhub-home .slide-pause {
+  bottom: 14px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+}
+.eduhub-home .slide-dots {
+  position: absolute;
+  z-index: 4;
+  bottom: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 3px 6px;
+  border: 1px solid #ffffff26;
+  border-radius: 99px;
+  background: #70132488;
+  backdrop-filter: blur(8px);
+}
+.eduhub-home .slide-dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 22px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #fff;
+}
+.eduhub-home .slide-dot:before {
+  content: "";
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 8px;
+  background: #ffffff8c;
+  transition:
+    width 0.35s var(--ease),
+    background-color 0.35s var(--ease);
+}
+.eduhub-home .slide-dot.is-current:before {
+  width: 19px;
+  background: #f2d38c;
+}
+.eduhub-home .slide-dot:hover:before {
+  background: #fff;
+}
+.eduhub-home .slide-dot:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -1px;
+  border-radius: 3px;
+}
+.eduhub-home .slide-progress {
+  position: absolute;
+  z-index: 5;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: #ffffff20;
+  overflow: hidden;
+  pointer-events: none;
+}
+.eduhub-home .slide-progress > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: linear-gradient(90deg, #b58b3a, #f0d28b);
+  will-change: transform;
+}
+.eduhub-home .slide-title > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.eduhub-home .slide-title > .icon {
+  flex-shrink: 0;
+}
+.eduhub-home .slide-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+}
+.eduhub-home .slide-measure {
+  min-height: 0 !important;
+  height: auto !important;
+  position: fixed !important;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+@media (max-width: 700px) {
+  .eduhub-home .slide-overlay {
+    top: 13%;
+    left: 7%;
+    width: 52%;
+    max-height: 70%;
+    gap: 7px;
+  }
+  .eduhub-home .slide-overlay span::before { width: 24px; height: 2px; }
+  .eduhub-home .slide-overlay strong { font-size: clamp(21px, 6vw, 31px); }
+  .eduhub-home .slide-overlay small { font-size: 11px; }
+  .eduhub-home .slide-dots {
+    bottom: 12px;
+    padding: 2px 5px;
+  }
+  .eduhub-home .slide-dot {
+    width: 23px;
+    height: 22px;
+  }
+  .eduhub-home .slide-pause {
+    bottom: 11px;
+    right: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eduhub-home .slide {
+    transform: none;
+    transition: none;
+  }
+  .eduhub-home .slide img {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+@media (hover: hover) {
+  .eduhub-home .slide-btn {
+    opacity: 0;
+  }
+  .eduhub-home .stage:hover .slide-btn,
+  .eduhub-home .stage:has(:focus-visible) .slide-btn {
+    opacity: 1;
+  }
+}
+.eduhub-home .slide-count {
+  flex-shrink: 0;
+  font-size: 14px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.eduhub-home .slide-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 14px 20px;
+  border-top: 3px solid var(--gold);
+  background: #fff;
+}
+.eduhub-home .slide-text {
+  min-width: 0;
+}
+.eduhub-home .slide-cat {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--crimson);
+}
+.eduhub-home .slide-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  font-family: var(--font-app);
+  font-size: 18px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--brand);
+}
+.eduhub-home .slide-title:hover {
+  color: var(--crimson);
+}
+.eduhub-home .slide-title .icon {
+  transition: transform var(--t);
+}
+.eduhub-home .slide-title:hover .icon {
+  transform: translateX(4px);
+}
+
+.eduhub-home .role-tabs {
+  display: flex;
+  gap: 28px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 20px;
+}
+.eduhub-home .role-tabs button {
+  position: relative;
+  padding: 0 0 11px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.eduhub-home .role-tabs button:hover {
+  color: var(--brand);
+}
+.eduhub-home .role-tabs button:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  background: var(--brand);
+  transform: scaleX(0);
+  transition: transform 0.25s var(--ease);
+}
+.eduhub-home .role-tabs button[aria-selected="true"] {
+  color: var(--brand);
+  font-weight: 700;
+}
+.eduhub-home .role-tabs button[aria-selected="true"]:after {
+  transform: scaleX(1);
+}
+.eduhub-home .primary {
+  background: var(--brand);
+  color: #fff;
+  border: 1px solid var(--brand);
+  border-radius: 3px;
+  font-weight: 600;
+  padding: 11px 22px;
+}
+.eduhub-home .primary:hover {
+  background: var(--brand-deep);
+  color: #fff;
+}
+.eduhub-home .primary:active {
+  transform: translateY(1px);
+}
+
+/* Tiêu đề khối */
+.eduhub-home .section-heading {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 12px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+}
+.eduhub-home .section-heading:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 64px;
+  height: 3px;
+  background: var(--crimson);
+}
+.eduhub-home .section-heading h2 {
+  font-family: var(--font-app);
+  font-size: 24px;
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--brand);
+}
+.eduhub-home .section-note,
+.eduhub-home .year-note {
+  font-size: 14px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.eduhub-home .content-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2.3fr) minmax(330px, 1fr);
+  gap: 40px;
+  margin-top: 64px;
+}
+
+/* Thông báo */
+.eduhub-home .notice-panel {
+  border: 1px solid var(--line);
+  background: #fff;
+}
+.eduhub-home .notice-tabs {
+  display: flex;
+  overflow-x: auto;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.eduhub-home .notice-tabs > button {
+  flex-shrink: 0;
+  padding: 15px 24px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #44506a;
+  white-space: nowrap;
+}
+.eduhub-home .notice-tabs > button:not([aria-selected="true"]):hover {
+  background: #f7ecef;
+  color: var(--brand);
+}
+.eduhub-home .notice-tabs > button[aria-selected="true"] {
+  background: var(--brand);
+  color: #fff;
+  font-weight: 600;
+}
+.eduhub-home .notice-tools {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 22px;
+}
+.eduhub-home .notice-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+.eduhub-home .notice-search > .icon,
+.eduhub-home .notice-search > span {
+  position: absolute;
+  left: 14px;
+  color: #6b7488;
+  pointer-events: none;
+  display: flex;
+}
+.eduhub-home .notice-search input {
+  padding-left: 44px;
+  padding-right: 44px;
+}
+.eduhub-home .notice-search kbd {
+  position: absolute;
+  right: 12px;
+  font: 13px var(--font-app);
+  color: #6b7488;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 0 7px;
+  background: var(--paper);
+}
+.eduhub-home .semester-select {
+  flex: 0 0 220px;
+}
+.eduhub-home .semester-select select {
+  padding-right: 10px;
+}
+.eduhub-home .table-labels {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 22px;
+  padding: 10px 0;
+  border-bottom: 2px solid var(--line);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.eduhub-home .notice-list {
+  padding: 0 22px;
+}
+.eduhub-home .notice-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  padding: 20px 0 20px 14px;
+  margin-left: -14px;
+  border-bottom: 1px solid #e5e8ef;
+  box-shadow: inset 3px 0 0 transparent;
+  transition:
+    box-shadow var(--t),
+    background-color var(--t);
+  animation: fade 0.35s var(--ease) both;
+}
+.eduhub-home .notice-item:nth-child(2) {
+  animation-delay: 0.04s;
+}
+.eduhub-home .notice-item:nth-child(3) {
+  animation-delay: 0.08s;
+}
+.eduhub-home .notice-item:nth-child(4) {
+  animation-delay: 0.12s;
+}
+.eduhub-home .notice-item:nth-child(5) {
+  animation-delay: 0.16s;
+}
+.eduhub-home .notice-item:nth-child(6) {
+  animation-delay: 0.2s;
+}
+.eduhub-home .notice-item:last-child {
+  border-bottom: 0;
+}
+.eduhub-home .notice-item:hover,
+.eduhub-home .notice-item:focus-within {
+  box-shadow: inset 3px 0 0 var(--crimson);
+  background: linear-gradient(90deg, #f4f5f9, #fff 80%);
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.eduhub-home .notice-item-main {
+  flex: 1;
+  min-width: 0;
+}
+.eduhub-home .notice-title {
+  display: inline;
+  text-align: left;
+  font-size: 17px;
+  line-height: 1.6;
+  font-weight: 600;
+  color: #26324d;
+}
+.eduhub-home .notice-title:hover {
+  color: var(--crimson);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.eduhub-home .notice-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.eduhub-home .notice-meta .category-label {
+  color: var(--brand);
+  font-weight: 600;
+}
+.eduhub-home .notice-meta .meta-sep {
+  color: #b7bdca;
+}
+.eduhub-home .notice-date {
+  min-width: 92px;
+  padding-top: 4px;
+  text-align: right;
+  font-size: 14px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.eduhub-home .important-tag,
+.eduhub-home .new-tag {
+  display: inline-block;
+  font-size: 12.5px;
+  line-height: 1.4;
+  font-weight: 600;
+  vertical-align: 2px;
+  white-space: nowrap;
+}
+.eduhub-home .important-tag {
+  margin-right: 10px;
+  padding: 1px 9px;
+  color: #fff;
+  background: var(--crimson);
+  border-radius: 2px;
+}
+.eduhub-home .new-tag {
+  margin-left: 10px;
+  padding: 1px 8px;
+  color: var(--crimson);
+  border: 1px solid var(--crimson);
+  border-radius: 2px;
+}
+.eduhub-home .notice-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 22px;
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+.eduhub-home .notice-bottom p {
+  font-size: 14px;
+  color: var(--muted);
+}
+.eduhub-home .pagination {
+  display: flex;
+  gap: 6px;
+}
+.eduhub-home .pagination button {
+  display: grid;
+  place-items: center;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: #fff;
+  font-size: 15px;
+  color: #44506a;
+}
+.eduhub-home .pagination button:hover:not(:disabled) {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+.eduhub-home .pagination button[aria-current="page"] {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+.eduhub-home .pagination button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.eduhub-home .empty-state {
+  padding: 56px 20px;
+  text-align: center;
+  font-size: 16px;
+  color: var(--muted);
+}
+.eduhub-home .empty-state button {
+  display: block;
+  margin: 14px auto 0;
+  color: var(--brand);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Cột bên */
+.eduhub-home .plan-panel {
+  border: 1px solid var(--line);
+  background: #fff;
+}
+.eduhub-home .plan-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--brand);
+}
+.eduhub-home .plan-header span {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.eduhub-home .plan-list {
+  padding: 0 20px;
+}
+.eduhub-home .plan-list > li {
+  display: flex;
+  gap: 18px;
+  padding: 20px 0;
+  border-bottom: 1px solid #e5e8ef;
+}
+.eduhub-home .plan-list > li:last-child {
+  border-bottom: 0;
+}
+.eduhub-home .plan-date {
+  flex: 0 0 74px;
+  padding-right: 16px;
+  border-right: 2px solid var(--gold);
+  line-height: 1.2;
+  color: var(--crimson);
+}
+.eduhub-home .plan-date strong {
+  display: block;
+  font-family: var(--font-app);
+  font-size: 22px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.eduhub-home .plan-date span {
+  display: block;
+  margin-top: 5px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.eduhub-home .plan-list button {
+  text-align: left;
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 600;
+  color: #26324d;
+}
+.eduhub-home .plan-list button:hover {
+  color: var(--crimson);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.eduhub-home .plan-list small {
+  display: block;
+  margin-top: 5px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.eduhub-home .panel-footer-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 15px 20px;
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--brand);
+}
+.eduhub-home .panel-footer-link:hover {
+  background: var(--brand);
+  color: #fff;
+}
+.eduhub-home .panel-footer-link .icon {
+  transition: transform var(--t);
+}
+.eduhub-home .panel-footer-link:hover .icon {
+  transform: translateX(4px);
+}
+.eduhub-home .document-section {
+  margin-top: 64px;
+}
+.eduhub-home .document-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+@media (max-width: 760px) {
+  .eduhub-home .document-list {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+.eduhub-home .document-list li {
+  border-bottom: 1px solid #e5e8ef;
+}
+.eduhub-home .document-list button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 16px 4px;
+  text-align: left;
+}
+.eduhub-home .document-list button > span:first-child {
+  color: var(--brand);
+  display: flex;
+}
+.eduhub-home .document-list button > span:nth-child(2) {
+  flex: 1;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #26324d;
+}
+.eduhub-home .document-list button > span:last-child {
+  display: flex;
+  color: #8b95a8;
+  transition:
+    transform var(--t),
+    color var(--t);
+}
+.eduhub-home .document-list button:hover > span:nth-child(2) {
+  color: var(--crimson);
+}
+.eduhub-home .document-list button:hover > span:last-child {
+  transform: translateX(4px);
+  color: var(--crimson);
+}
+.eduhub-home .document-list small {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* Giới thiệu cổng đào tạo và hỗ trợ */
+.eduhub-home .support-section {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: 80px;
+  margin-top: 64px;
+  padding: 56px 0 72px;
+  border-top: 1px solid var(--line);
+}
+.eduhub-home .support-contact {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+  min-height: 44px;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--crimson);
+}
+.eduhub-home .support-symbol {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 22px;
+  border-radius: 16px;
+  color: var(--brand);
+  background: #f8e9ed;
+}
+.eduhub-home .support-symbol .icon {
+  width: 26px;
+  height: 26px;
+}
+.eduhub-home .support-list details {
+  border-bottom: 1px solid #e5e8ef;
+}
+.eduhub-home .support-list summary {
+  position: relative;
+  list-style: none;
+  cursor: pointer;
+  padding: 18px 36px 18px 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #26324d;
+}
+.eduhub-home .support-list summary::-webkit-details-marker {
+  display: none;
+}
+.eduhub-home .support-list summary:after {
+  content: "";
+  position: absolute;
+  right: 6px;
+  top: 25px;
+  width: 9px;
+  height: 9px;
+  border: solid var(--brand);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  transition: transform 0.25s var(--ease);
+}
+.eduhub-home .support-list details[open] summary:after {
+  transform: rotate(-135deg);
+  top: 29px;
+}
+.eduhub-home .support-list summary:hover {
+  color: var(--crimson);
+}
+.eduhub-home .support-list details p {
+  padding: 0 36px 20px 0;
+  font-size: 16px;
+  line-height: 1.75;
+  color: #44506a;
+}
+.eduhub-home .support-list details[open] p {
+  animation: fade 0.3s var(--ease);
+}
+
+/* Giới thiệu ngay đầu trang: giữ banner luân phiên và làm rõ đối tượng sử dụng. */
+.eduhub-home .welcome-section {
+  position: relative;
+  isolation: isolate;
+  margin-top: 28px;
+  padding: clamp(24px, 3vw, 48px) clamp(22px, 3vw, 48px) 0;
+  border: 1px solid #eee3df;
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 85% 0, #f1e0da 0, transparent 54%), #fcf8f3;
+}
+.eduhub-home .welcome-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  grid-template-areas: "intro banner";
+  align-items: center;
+  gap: clamp(24px, 3.2vw, 54px);
+}
+.eduhub-home .welcome-copy {
+  grid-area: intro;
+  padding-block: 8px 14px;
+}
+.eduhub-home .welcome-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 22px;
+  color: var(--brand);
+  font-size: 13px;
+  font-weight: 600;
+}
+.eduhub-home .eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--brand);
+  box-shadow: 0 0 0 5px #941b2e0b;
+}
+.eduhub-home .welcome-copy h1 {
+  color: #432530;
+  font: 600 clamp(34px, 3.25vw, 54px) / 1.3 var(--font-app);
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.eduhub-home .welcome-copy h1 > span {
+  color: var(--brand);
+}
+.eduhub-home .welcome-description {
+  max-width: 560px;
+  margin-top: 20px;
+  color: #77636c;
+  font-size: 16px;
+  line-height: 1.85;
+}
+.eduhub-home .welcome-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-top: 28px;
+}
+.eduhub-home .welcome-primary,
+.eduhub-home .welcome-explore {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 50px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.eduhub-home .welcome-primary {
+  box-shadow: 0 8px 18px -10px #941b2e77;
+}
+.eduhub-home .welcome-explore {
+  color: #5b434d;
+}
+.eduhub-home .welcome-explore:hover {
+  color: var(--brand);
+}
+.eduhub-home .welcome-audiences {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-top: 24px;
+  font-size: 12px;
+}
+.eduhub-home .welcome-audiences > span {
+  margin-right: 4px;
+  color: #88727a;
+}
+.eduhub-home .welcome-audiences button {
+  min-height: 34px;
+  padding: 3px 10px;
+  border: 1px solid #e9d9d7;
+  border-radius: 6px;
+  background: #fff9;
+  color: #79505e;
+}
+.eduhub-home .welcome-audiences button:hover {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+.eduhub-home .welcome-benefits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 34px;
+  padding-block: 20px;
+  border-top: 1px solid #e8dcd5;
+}
+.eduhub-home .welcome-benefits > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #79626a;
+  font-size: 13px;
+}
+.eduhub-home .welcome-benefits > div + div {
+  border-left: 1px solid #e8dcd5;
+}
+.eduhub-home .welcome-benefits [data-icon] {
+  color: #a56f3f;
+}
+.eduhub-home .welcome-benefits strong {
+  color: #644551;
+  font-weight: 600;
+}
+
+/* Khám phá vai trò chỉ đổi nội dung giới thiệu, không thay đổi quyền đăng nhập. */
+.eduhub-home .audience-access-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
+  grid-template-areas: "audience access";
+  align-items: start;
+  gap: 40px;
+  margin-top: 64px;
+}
+.eduhub-home .audience-section {
+  grid-area: audience;
+  min-width: 0;
+}
+.eduhub-home .section-eyebrow {
+  display: block;
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.6;
+}
+.eduhub-home .display-heading {
+  margin-top: 10px;
+  color: #482934;
+  font: 600 clamp(25px, 2.35vw, 36px) / 1.4 var(--font-app);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.eduhub-home .section-description {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.8;
+}
+.eduhub-home .audience-tabs {
+  display: flex;
+  gap: 4px;
+  margin-top: 24px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f8f5f6;
+}
+.eduhub-home .audience-tabs button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #786573;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.eduhub-home .audience-tabs button:hover {
+  color: var(--brand);
+  background: #f1e6e9;
+}
+.eduhub-home .audience-tabs button[aria-selected="true"] {
+  color: var(--brand);
+  background: #fff;
+  border-color: #e8d5da;
+  box-shadow: 0 2px 6px #70132409;
+  font-weight: 600;
+}
+.eduhub-home .audience-tabs .icon {
+  width: 17px;
+  height: 17px;
+}
+.eduhub-home .audience-panel {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  align-items: start;
+  gap: 28px;
+  min-height: 235px;
+  padding: 28px;
+  margin-top: 16px;
+  border: 1px solid #eadddf;
+  border-radius: 14px;
+  background: linear-gradient(120deg, #fdf9f5, #fff 85%);
+}
+.eduhub-home .audience-panel[hidden] {
+  display: none;
+}
+.eduhub-home .audience-label {
+  display: block;
+  margin-bottom: 12px;
+  color: #9b6b55;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+}
+.eduhub-home .audience-intro h3 {
+  color: #58333f;
+  font: 600 23px / 1.5 var(--font-app);
+  letter-spacing: -0.03em;
+}
+.eduhub-home .audience-intro > p {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+.eduhub-home .audience-tasks {
+  display: grid;
+  gap: 18px;
+  padding-top: 4px;
+}
+.eduhub-home .audience-tasks li {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  color: #634c59;
+  font-size: 14px;
+  line-height: 1.75;
+}
+.eduhub-home .audience-tasks [data-icon] {
+  display: flex;
+  flex: none;
+  margin-top: 4px;
+  color: var(--brand);
+}
+.eduhub-home .audience-footnote {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  color: #887480;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.eduhub-home .audience-footnote > span {
+  display: flex;
+  flex: none;
+}
+
+/* Các thẻ nêu lợi ích và mở hướng dẫn của đúng tính năng hiện có. */
+.eduhub-home .features-section {
+  margin-top: 72px;
+}
+.eduhub-home .feature-section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+.eduhub-home .feature-section-heading > .section-description {
+  margin: 0 0 3px;
+}
+.eduhub-home .feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.eduhub-home .feature-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 28px;
+  border: 1px solid #e9dfe2;
+  border-radius: 16px;
+  background: #fff;
+}
+.eduhub-home .feature-card:hover,
+.eduhub-home .feature-card:focus-within {
+  border-color: #c993a2;
+  box-shadow: 0 14px 32px -20px #70132444;
+}
+.eduhub-home .feature-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.eduhub-home .feature-icon {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border: 1px solid #f0dade;
+  border-radius: 14px;
+  background: #fbf0f2;
+  color: var(--brand);
+}
+.eduhub-home .feature-icon .icon {
+  width: 25px;
+  height: 25px;
+}
+.eduhub-home .feature-number {
+  color: #a58a94;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+.eduhub-home .feature-card h3 {
+  color: #54313e;
+  font: 600 22px / 1.45 var(--font-app);
+  letter-spacing: -0.03em;
+}
+.eduhub-home .feature-card > p {
+  margin-top: 12px;
+  margin-bottom: 24px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.85;
+}
+.eduhub-home .feature-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid #f0e8eb;
+  color: var(--brand);
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+}
+.eduhub-home .feature-link:hover {
+  color: var(--brand-deep);
+}
+.eduhub-home .management-feature {
+  background: #fcf8f2;
+  border-color: #ecdfcc;
+}
+.eduhub-home .management-feature .feature-icon {
+  background: #f7ecda;
+  border-color: #eeddbf;
+  color: #976c2d;
+}
+.eduhub-home .advisor-feature {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-column: span 2;
+  grid-template-columns: 1.05fr 1fr;
+  align-items: center;
+  gap: 32px;
+  overflow: clip;
+  padding: 32px;
+  border: 1px solid #782137;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at 90% 0, #a34558, transparent 65%), #731b30;
+  color: #fff4ec;
+}
+.eduhub-home .advisor-feature::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 360px;
+  height: 360px;
+  left: -150px;
+  bottom: -270px;
+  border: 1px solid #e7c1ab44;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 36px #e7c1ab08,
+    0 0 0 72px #e7c1ab06;
+}
+.eduhub-home .advisor-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #f0cf9c;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+}
+.eduhub-home .advisor-feature h3 {
+  margin-top: 18px;
+  font: 500 clamp(23px, 2vw, 30px) / 1.45 var(--font-app);
+  letter-spacing: -0.035em;
+}
+.eduhub-home .advisor-feature-copy > p {
+  margin-top: 14px;
+  color: #e6c6cc;
+  font-size: 14px;
+  line-height: 1.85;
+}
+.eduhub-home .advisor-feature-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 44px;
+  margin-top: 18px;
+  color: #ffe9c9;
+  font-size: 14px;
+  font-weight: 600;
+}
+.eduhub-home .advisor-feature-link:hover {
+  color: #fff;
+}
+.eduhub-home .advisor-preview {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #fff8;
+  border-radius: 14px;
+  background: #fffaf5;
+  box-shadow: 0 14px 24px #3f0d2228;
+  color: #633e4d;
+  transform: rotate(-1deg);
+}
+.eduhub-home .advisor-preview-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.eduhub-home .advisor-avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: var(--brand);
+  background: #f5e4e8;
+}
+.eduhub-home .advisor-preview-heading small {
+  display: block;
+  margin-top: 2px;
+  color: #967b87;
+  font-size: 11px;
+  font-weight: 400;
+}
+.eduhub-home .advisor-question {
+  display: flex;
+  align-items: center;
+  min-height: 110px;
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid #eedddc;
+  border-radius: 12px 12px 3px 12px;
+  background: #f8efed;
+  color: #714453;
+  font-size: 15px;
+  line-height: 1.8;
+}
+.eduhub-home .advisor-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 16px;
+}
+.eduhub-home .advisor-topics button {
+  min-height: 34px;
+  padding: 5px 9px;
+  border: 1px solid #e6d3d8;
+  border-radius: 99px;
+  background: #fff;
+  color: #88616e;
+  font-size: 11px;
+}
+.eduhub-home .advisor-topics button:hover,
+.eduhub-home .advisor-topics button[aria-pressed="true"] {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: #fff;
+}
+.eduhub-home .advisor-preview-note {
+  margin-top: 14px;
+  color: #9a7a87;
+  font-size: 11px;
+}
+
+/* Hướng dẫn ngắn trước khi đi vào thông tin học vụ chi tiết. */
+.eduhub-home .getting-started {
+  margin-top: 40px;
+  padding: 30px 32px;
+  border: 1px solid #e9dfe3;
+  border-radius: 16px;
+  background: #faf7f8;
+}
+.eduhub-home .getting-started-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+}
+.eduhub-home .getting-started-heading h2 {
+  color: #593744;
+  font: 600 22px / 1.4 var(--font-app);
+}
+.eduhub-home .getting-started-heading > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  margin-left: auto;
+  color: var(--brand);
+  font-size: 14px;
+  font-weight: 600;
+}
+.eduhub-home .getting-started-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.eduhub-home .getting-started-steps li {
+  display: flex;
+  align-items: start;
+  gap: 14px;
+}
+.eduhub-home .step-number {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #e5d0d7;
+  border-radius: 50%;
+  background: #fff;
+  color: #a9677c;
+  font: 500 16px var(--font-app);
+}
+.eduhub-home .getting-started-steps h3 {
+  margin: 0;
+  color: #634451;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+.eduhub-home .getting-started-steps p {
+  margin-top: 5px;
+  color: #8c7784;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.eduhub-home .notice-panel,
+.eduhub-home .plan-panel {
+  overflow: hidden;
+  border-radius: 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .eduhub-home .welcome-copy {
+    animation: fade 650ms var(--ease) both;
+  }
+  .eduhub-home.home-motion-ready [data-reveal] {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 650ms var(--ease),
+      transform 650ms var(--ease);
+  }
+  .eduhub-home.home-motion-ready [data-reveal].is-revealed {
+    opacity: 1;
+    transform: none;
+  }
+  .eduhub-home .audience-panel:not([hidden]) {
+    animation: fade 300ms var(--ease);
+  }
+  .eduhub-home .feature-card {
+    transition:
+      transform 250ms var(--ease),
+      box-shadow var(--t),
+      border-color var(--t);
+  }
+  .eduhub-home .feature-card:hover,
+  .eduhub-home .feature-card:focus-within {
+    transform: translateY(-5px);
+  }
+  .eduhub-home
+    :is(
+      .welcome-actions,
+      .feature-link,
+      .advisor-feature-link,
+      .support-contact,
+      .getting-started-heading
+    )
+    .icon {
+    transition: transform var(--t);
+  }
+  .eduhub-home
+    :is(
+      .welcome-primary,
+      .welcome-explore,
+      .feature-link,
+      .advisor-feature-link,
+      .support-contact,
+      .getting-started-heading > button
+    ):hover
+    .icon {
+    transform: translateX(3px);
+  }
+}
+
+/* Chân trang */
+.eduhub-home footer {
+  background: var(--brand);
+  color: #efd8de;
+  border-top: 4px solid var(--gold);
+}
+.eduhub-home .footer-main {
+  display: grid;
+  grid-template-columns: 1.8fr 1fr 1fr;
+  gap: 64px;
+  padding-block: 44px;
+}
+.eduhub-home .footer-school {
+  font-family: var(--font-app);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #fff;
+}
+.eduhub-home .footer-identity > strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 16px;
+  font-weight: 500;
+  color: #faedf0;
+}
+.eduhub-home .footer-identity > p:not(.footer-school) {
+  margin-top: 10px;
+  font-size: 15px;
+  color: #e4bfc8;
+}
+.eduhub-home .footer-wordmark {
+  display: block;
+  width: 260px;
+  height: 27px;
+  margin-top: 18px;
+  object-fit: cover;
+  object-position: top;
+}
+.eduhub-home .footer-main h2 {
+  font-family: var(--font-app);
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #ffffff26;
+}
+.eduhub-home .footer-main a,
+.eduhub-home .footer-main button {
+  display: block;
+  margin-top: 10px;
+  padding: 0;
+  text-align: left;
+  font-size: 15px;
+  color: #edcfd6;
+}
+.eduhub-home .footer-main a:hover,
+.eduhub-home .footer-main button:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.eduhub-home .footer-bottom {
+  background: var(--brand-deep);
+  font-size: 14px;
+  color: #dfb6c0;
+}
+.eduhub-home .footer-bottom > .container {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding-block: 16px;
+}
+
+/* Hộp nội dung */
+.eduhub-home dialog {
+  width: min(720px, calc(100% - 32px));
+  max-height: 88vh;
+  padding: 0;
+  border: 0;
+  border-top: 4px solid var(--brand);
+  border-radius: 3px;
+  color: var(--ink);
+  box-shadow: 0 24px 80px #7013244d;
+}
+.eduhub-home dialog[open]::backdrop {
+  background: #70132499;
+}
+.eduhub-home .dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 28px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--brand);
+}
+.eduhub-home .dialog-header button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: #4a566e;
+}
+.eduhub-home .dialog-header button:hover {
+  background: #f2e5e9;
+  color: var(--crimson);
+}
+.eduhub-home .dialog-body {
+  padding: 30px 32px 32px;
+}
+.eduhub-home .dialog-body > h2 {
+  font-family: var(--font-app);
+  font-size: 26px;
+  line-height: 1.4;
+  color: var(--brand);
+  margin-bottom: 18px;
+}
+.eduhub-home .dialog-body p {
+  font-size: 17px;
+  line-height: 1.85;
+  color: #38435c;
+  margin-bottom: 14px;
+}
+.eduhub-home .dialog-body ul,
+.eduhub-home .dialog-body ol {
+  padding-left: 24px;
+  margin-bottom: 16px;
+  font-size: 17px;
+  line-height: 1.85;
+  color: #38435c;
+}
+.eduhub-home .dialog-body ul {
+  list-style: disc;
+}
+.eduhub-home .dialog-body ol {
+  list-style: decimal;
+}
+.eduhub-home .dialog-body .sample-note {
+  margin-top: 24px;
+  padding: 14px 18px;
+  background: var(--paper);
+  border-left: 3px solid var(--gold);
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+.eduhub-home .dialog-body img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 16px;
+}
+.eduhub-home .dialog-body .primary {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 16px;
+}
+.eduhub-home .dialog-body .article-date {
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  color: var(--muted);
+}
+.eduhub-home .dialog-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 14px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.eduhub-home .dialog-body th,
+.eduhub-home .dialog-body td {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+.eduhub-home .dialog-body th {
+  background: var(--paper);
+  color: var(--brand);
+}
+
+/* Responsive */
+@media (max-width: 1180px) {
+  .eduhub-home .portal-name {
+    font-size: 28px;
+  }
+  .eduhub-home .nav-links > a {
+    font-size: 15px;
+    padding: 0 12px;
+  }
+  .eduhub-home .nav-links > a:after {
+    left: 12px;
+    right: 12px;
+  }
+  .eduhub-home .nav-caption {
+    display: none;
+  }
+  .eduhub-home .audience-access-grid {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 24px;
+  }
+  .eduhub-home .audience-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .eduhub-home .audience-panel {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .eduhub-home .content-grid {
+    grid-template-columns: minmax(0, 1.8fr) 320px;
+    gap: 28px;
+  }
+
+  .eduhub-home .support-section {
+    gap: 36px;
+  }
+  .eduhub-home .advisor-feature {
+    gap: 22px;
+    padding: 26px;
+  }
+}
+@media (max-width: 900px) {
+  .eduhub-home .welcome-grid {
+    grid-template-columns: 1fr;
+    grid-template-areas: "intro" "banner";
+    gap: 28px;
+  }
+  .eduhub-home .welcome-copy h1 {
+    font-size: clamp(32px, 5.2vw, 44px);
+  }
+  .eduhub-home .welcome-description {
+    max-width: 630px;
+  }
+  .eduhub-home .event-banner {
+    width: 100%;
+    max-width: 660px;
+    justify-self: center;
+  }
+  .eduhub-home .feature-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .eduhub-home .feature-card:nth-child(3) {
+    grid-column: 1;
+  }
+  .eduhub-home .advisor-feature {
+    grid-row: 3;
+  }
+  .eduhub-home .feature-section-heading {
+    align-items: start;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .eduhub-home .feature-section-heading br {
+    display: none;
+  }
+
+  .eduhub-home .content-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .eduhub-home .sidebar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    margin-top: 12px;
+  }
+  .eduhub-home .document-section {
+    margin-top: 44px;
+  }
+  .eduhub-home .support-section {
+    grid-template-columns: 0.9fr 1.1fr;
+  }
+  .eduhub-home .footer-main {
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 32px;
+  }
+}
+@media (max-width: 760px) {
+  .eduhub-home .audience-access-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "audience" "access";
+    gap: 28px;
+  }
+  .eduhub-home .getting-started-steps {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+}
+@media (max-width: 700px) {
+  .eduhub-home .utility-inner {
+    height: 36px;
+    font-size: 13px;
+  }
+  .eduhub-home .utility-inner a,
+  .eduhub-home .utility-sep {
+    display: none;
+  }
+  .eduhub-home .utility-status {
+    border: 0;
+    padding: 0;
+    font-size: 11px;
+  }
+  .eduhub-home .masthead-inner {
+    padding-block: 16px;
+  }
+  .eduhub-home .identity {
+    gap: 14px;
+  }
+  .eduhub-home .academy-logo {
+    width: 60px;
+    height: 62px;
+  }
+  .eduhub-home .academy-title {
+    font-size: 16px;
+  }
+  .eduhub-home .portal-name {
+    font-size: 20px;
+  }
+  .eduhub-home .academy-english {
+    font-size: 12px;
+  }
+}
+@media (max-width: 900px) {
+  .eduhub-home .nav-inner {
+    position: relative;
+    align-items: center;
+    min-height: 56px;
+  }
+  .eduhub-home .menu-toggle {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+  }
+  .eduhub-home .nav-links {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: -16px;
+    right: -16px;
+    flex-direction: column;
+    gap: 0;
+    padding: 6px 16px 14px;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 12px 20px #941b2e18;
+  }
+  .eduhub-home .nav-links.open {
+    display: flex;
+    animation: fade 0.22s var(--ease);
+  }
+  .eduhub-home .nav-links > a {
+    min-height: 50px;
+    padding: 0 8px;
+    color: #33405c;
+    border-bottom: 1px solid #edf0f5;
+  }
+  .eduhub-home .nav-links > a:hover,
+  .eduhub-home .nav-links > a.active {
+    color: var(--crimson);
+  }
+  .eduhub-home .nav-links > a:after {
+    top: 12px;
+    bottom: 12px;
+    left: 0;
+    right: auto;
+    width: 3px;
+    height: auto;
+    background: var(--crimson);
+    transform: scaleY(0);
+  }
+  .eduhub-home .nav-links > a:hover:after,
+  .eduhub-home .nav-links > a.active:after {
+    transform: scaleY(1);
+  }
+  .eduhub-home .nav-login {
+    height: 40px;
+    padding: 0 14px;
+  }
+}
+@media (max-width: 700px) {
+  .eduhub-home .masthead-inner {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .eduhub-home .header-access {
+    min-height: 40px;
+    gap: 10px;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  .eduhub-home .welcome-section {
+    margin-top: 20px;
+    padding: 24px 20px 0;
+    border-radius: 18px;
+  }
+  .eduhub-home .welcome-eyebrow {
+    font-size: 11px;
+    gap: 7px;
+    margin-bottom: 18px;
+  }
+  .eduhub-home .welcome-copy h1 {
+    font-size: clamp(29px, 6.7vw, 40px);
+  }
+  .eduhub-home .welcome-description {
+    font-size: 14px;
+  }
+  .eduhub-home .welcome-actions {
+    gap: 6px 20px;
+    margin-top: 22px;
+  }
+  .eduhub-home .welcome-audiences {
+    margin-top: 16px;
+  }
+  .eduhub-home .welcome-audiences > span {
+    flex-basis: 100%;
+    margin-bottom: 4px;
+  }
+  .eduhub-home .welcome-benefits {
+    margin-top: 24px;
+    padding-block: 18px;
+    gap: 8px;
+  }
+  .eduhub-home .welcome-benefits > div {
+    flex-direction: column;
+    text-align: center;
+    gap: 6px;
+    font-size: 11px;
+  }
+  .eduhub-home .welcome-benefits strong {
+    display: block;
+  }
+  .eduhub-home .audience-access-grid,
+  .eduhub-home .features-section {
+    margin-top: 44px;
+  }
+  .eduhub-home .audience-panel {
+    padding: 24px;
+  }
+  .eduhub-home .feature-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .eduhub-home .advisor-feature {
+    grid-column: auto;
+    grid-row: auto;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 28px 24px;
+    gap: 28px;
+  }
+  .eduhub-home .advisor-preview {
+    transform: none;
+  }
+  .eduhub-home .feature-card {
+    padding: 24px;
+  }
+  .eduhub-home .getting-started {
+    padding: 24px;
+    margin-top: 28px;
+  }
+  .eduhub-home .getting-started-heading {
+    align-items: start;
+    gap: 10px;
+  }
+  .eduhub-home .getting-started-heading .section-eyebrow {
+    width: 100%;
+  }
+  .eduhub-home .getting-started-heading > button {
+    margin-left: 0;
+  }
+  .eduhub-home .content-grid {
+    margin-top: 44px;
+  }
+  .eduhub-home .slide-bar {
+    padding: 12px 16px;
+  }
+  .eduhub-home .slide-title {
+    font-size: 16px;
+  }
+  .eduhub-home .slide-nav {
+    width: 38px;
+    height: 38px;
+  }
+  .eduhub-home .prev {
+    left: 8px;
+  }
+  .eduhub-home .next {
+    right: 8px;
+  }
+  .eduhub-home .section-heading h2 {
+    font-size: 21px;
+  }
+  .eduhub-home .section-note {
+    font-size: 13px;
+  }
+  .eduhub-home .notice-tools {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px;
+  }
+  .eduhub-home .semester-select {
+    flex: none;
+  }
+  .eduhub-home .notice-search kbd {
+    display: none;
+  }
+  .eduhub-home .table-labels {
+    margin-inline: 16px;
+  }
+  .eduhub-home .notice-list {
+    padding-inline: 16px;
+  }
+  .eduhub-home .notice-item {
+    display: block;
+    padding-left: 12px;
+    margin-left: -12px;
+  }
+  .eduhub-home .notice-title {
+    font-size: 16px;
+  }
+  .eduhub-home .notice-date {
+    display: block;
+    min-width: 0;
+    text-align: left;
+    padding-top: 6px;
+  }
+  .eduhub-home .notice-date:before {
+    content: "Ngày đăng: ";
+  }
+  .eduhub-home .notice-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 14px 16px;
+  }
+  .eduhub-home .sidebar {
+    grid-template-columns: 1fr;
+  }
+  .eduhub-home .support-section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    margin-top: 44px;
+    padding-block: 36px 44px;
+  }
+  .eduhub-home .footer-main {
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    padding-block: 32px;
+  }
+  .eduhub-home .footer-identity {
+    grid-column: 1/-1;
+  }
+  .eduhub-home .footer-bottom > .container {
+    display: block;
+  }
+  .eduhub-home .footer-bottom span {
+    display: block;
+    margin-top: 4px;
+  }
+  .eduhub-home .dialog-body {
+    padding: 22px 20px 24px;
+  }
+  .eduhub-home .dialog-body > h2 {
+    font-size: 22px;
+  }
+  .eduhub-home .dialog-body p,
+  .eduhub-home .dialog-body ul,
+  .eduhub-home .dialog-body ol {
+    font-size: 16px;
+  }
+  .eduhub-home .dialog-body table {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eduhub-home {
+    scroll-behavior: auto;
+  }
+  .eduhub-home *,
+  .eduhub-home *:before,
+  .eduhub-home *:after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media print {
+  .eduhub-home .utility,
+  .eduhub-home header,
+  .eduhub-home nav,
+  .eduhub-home .welcome-section,
+  .eduhub-home .audience-access-grid,
+  .eduhub-home .features-section,
+  .eduhub-home .getting-started,
+  .eduhub-home .sidebar,
+  .eduhub-home .support-section,
+  .eduhub-home footer,
+  .eduhub-home .notice-tools,
+  .eduhub-home .pagination {
+    display: none;
+  }
+  .eduhub-home .container {
+    width: 100%;
+  }
+  .eduhub-home dialog[open] {
+    position: static;
+    width: 100%;
+    max-height: none;
+    border: 0;
+    box-shadow: none;
+  }
+  .eduhub-home .dialog-header button {
+    display: none;
+  }
+  .eduhub-home .portal-body:has(dialog[open]) > main {
+    display: none;
+  }
+  .eduhub-home .content-grid {
+    display: block;
+  }
+}
+
+/* Màn hình rộng: thu nhỏ giao diện cho vừa mắt (tương đương zoom trình duyệt 90% / 80%).
+   Muốn chỉnh thì đổi hai số zoom dưới đây; muốn tắt thì xóa khối này. */
+@media screen and (min-width: 1200px) {
+  .eduhub-home {
+    --home-zoom: 0.9;
+    zoom: var(--home-zoom);
+  }
+  .eduhub-home dialog {
+    max-height: calc(88vh / var(--home-zoom));
+  }
+}
+@media screen and (min-width: 1600px) {
+  .eduhub-home {
+    --home-zoom: 0.8;
+  }
+}

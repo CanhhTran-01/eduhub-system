@@ -1,0 +1,44 @@
+.teaching-calendar {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(135px, 1fr));
+  overflow: auto;
+  min-height: 330px;
+}
+.teaching-calendar > div {
+  border: 1px solid #edf0f5;
+  border-right: 0;
+}
+.teaching-calendar > div:last-child {
+  border-right: 1px solid #edf0f5;
+}
+.teaching-calendar h2 {
+  font-size: 13px;
+  padding: 17px;
+  text-align: center;
+  background: #f7f9fc;
+}
+.teaching-calendar article {
+  background: #edf3ff;
+  border-left: 3px solid #4275e9;
+  margin: 10px 7px;
+  padding: 14px 10px;
+  border-radius: 6px;
+}
+.teaching-calendar article b {
+  font-size: 12px;
+  line-height: 1.7;
+}
+.teaching-calendar article p {
+  font-size: 10px;
+  color: #4f75ad;
+  margin: 8px 0;
+}
+.teaching-calendar article small {
+  font-size: 11px;
+}
+.no-lesson {
+  font-size: 10px;
+  text-align: center;
+  padding: 30px 5px;
+  color: #a0aabb;
+}

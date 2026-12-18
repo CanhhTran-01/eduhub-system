@@ -1,0 +1,22 @@
+.prerequisite-list input {
+  width: auto !important;
+}
+.prerequisite-list {
+  max-height: 280px;
+  overflow: auto;
+  border: 1px solid #dbe4ee;
+  border-radius: 10px;
+  margin-top: 14px;
+}
+.prerequisite-list label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-bottom: 1px solid #edf2f7;
+}
+.prerequisite-list small {
+  display: block;
+  color: #64748b;
+}

@@ -1,0 +1,34 @@
+.row-actions .btn {
+  font-size: 11px;
+  padding: 7px 9px;
+}
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+@media (max-width: 1200px) {
+  .row-actions .btn {
+    padding: 6px;
+    font-size: 10px;
+  }
+}
+.row-actions {
+  min-width: 132px;
+}
+.row-actions > summary {
+  list-style: none;
+  cursor: pointer;
+  text-align: center;
+}
+.row-actions[open] > summary {
+  margin-bottom: 8px;
+}
+.row-actions .management-actions {
+  display: grid;
+  gap: 6px;
+}
+.row-actions .btn {
+  width: 100%;
+  white-space: normal;
+}

@@ -1,0 +1,40 @@
+.semester-create-action {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  max-width: 100%;
+  margin-inline-start: auto;
+}
+.semester-create-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid #ead9de;
+  border-radius: 6px;
+  background: #fbf1f4;
+  color: #723b4a;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.semester-create-hint time {
+  color: #7b1831;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 480px) {
+  .semester-create-action {
+    column-gap: 0.5rem;
+  }
+  .semester-create-hint {
+    padding-inline: 0.5rem;
+    font-size: 0.8rem;
+  }
+  .academic-portal .semester-create-action > .btn {
+    padding-inline: 0.65rem;
+  }
+}

@@ -1,0 +1,76 @@
+.class-workflow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px 18px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.class-workflow .active {
+  background: #e9efff;
+  color: #174eab;
+  border-color: #9fb8ef;
+}
+
+.academic-portal .class-workflow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: -8px 0 22px;
+  padding: 0;
+  border: 0;
+}
+.academic-portal .class-workflow > button {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  column-gap: 10px;
+  align-items: center;
+  padding: 12px 14px;
+  border: 1px solid #dce0e5;
+  border-radius: 6px;
+  background: #fff;
+  color: #657080;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.academic-portal .class-workflow > button:hover {
+  border-color: #b76c7b;
+  background: #fffafa;
+}
+.academic-portal .class-workflow > button:focus-visible {
+  outline: 2px solid #941b2e;
+  outline-offset: 2px;
+}
+.academic-portal .class-workflow > button.active {
+  border-color: #d6a8b0;
+  background: #fff7f7;
+  color: #941b2e;
+}
+.academic-portal .class-workflow span {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #eef0f3;
+  color: #657080;
+  font-weight: 700;
+}
+.academic-portal .class-workflow .active span {
+  background: #941b2e;
+  color: #fff;
+}
+.academic-portal .class-workflow strong {
+  font-size: 13px;
+}
+.academic-portal .class-workflow small {
+  font-size: 11px;
+  color: #657080;
+}
+
+@media (max-width: 760px) {
+  .academic-portal .class-workflow {
+    grid-template-columns: 1fr;
+  }
+}

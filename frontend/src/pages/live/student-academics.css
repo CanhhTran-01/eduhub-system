@@ -1,0 +1,420 @@
+.student-academics {
+  --record-accent: #851a36;
+  --record-ink: #242a36;
+  --record-muted: #546073;
+  --record-line: #e5dfe2;
+  --record-gutter: clamp(16px, 3vw, 28px);
+  min-width: 0;
+  color: var(--record-ink);
+}
+
+.student-portal #student-content .student-academics h1 {
+  margin-bottom: 16px;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.personal-academic-overview {
+  --overview-text: #fff8f7;
+  --overview-muted: #f3d9de;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(33rem, 1.4fr);
+  align-items: center;
+  gap: 22px clamp(20px, 4vw, 52px);
+  padding: var(--record-gutter);
+  margin-bottom: 20px;
+  border-radius: 14px;
+  background: #691933;
+  color: var(--overview-text);
+}
+
+.personal-academic-identity h2 {
+  margin: 10px 0 6px;
+  color: var(--overview-text);
+  font-size: clamp(1.55rem, 3.2vw, 2.55rem);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+.personal-academic-identity span,
+.personal-academic-identity p,
+.personal-academic-metrics dt {
+  margin: 0;
+  color: var(--overview-muted);
+  font-size: 0.85rem;
+}
+
+.personal-academic-identity > span {
+  display: inline-block;
+  padding: 4px 9px;
+  border: 1px solid #b37889;
+  border-radius: 5px;
+}
+
+.personal-academic-identity p:empty {
+  display: none;
+}
+
+.personal-academic-metrics {
+  display: grid;
+  grid-template-columns: minmax(max-content, 1.25fr) minmax(9rem, 1fr);
+  gap: 10px;
+  margin: 0;
+}
+
+.personal-academic-metrics > div {
+  min-width: 0;
+  padding: clamp(10px, 2vw, 16px);
+  border: 1px solid #a7677a;
+  border-radius: 9px;
+  background: #7d2b46;
+}
+
+.personal-academic-metrics dd {
+  margin: 2px 0 0;
+  font-size: clamp(1.4rem, 3.5vw, 2.35rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.personal-academic-metrics small {
+  display: inline;
+  color: var(--overview-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.personal-academic-gpa-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 8px;
+  padding: 4px 8px;
+  border: 1px solid #a6636b;
+  border-radius: 6px;
+  background: #681f37;
+  color: #ffe7c7;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.personal-academic-gpa-note svg {
+  flex: none;
+}
+
+.personal-academic-credit-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 9px;
+  color: var(--overview-muted);
+  font-size: 0.75rem;
+}
+
+.personal-academic-credit-progress progress {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  height: 6px;
+  appearance: none;
+  border: 0;
+  border-radius: 99px;
+  background: #5e1b32;
+  color: #f4bd9a;
+}
+
+.personal-academic-credit-progress progress::-webkit-progress-bar {
+  border-radius: inherit;
+  background: #5e1b32;
+}
+
+.personal-academic-credit-progress progress::-webkit-progress-value {
+  border-radius: inherit;
+  background: #f4bd9a;
+}
+
+.personal-academic-credit-progress progress::-moz-progress-bar {
+  border-radius: 99px;
+  background: #f4bd9a;
+}
+
+.personal-academic-records {
+  min-width: 0;
+  padding: 0 var(--record-gutter) var(--record-gutter);
+  border: 1px solid var(--record-line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.personal-academic-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  min-height: 64px;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--record-line);
+}
+
+.personal-academic-view-switch,
+.personal-academic-result-actions,
+.personal-academic-semester-filter {
+  flex-direction: row;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.personal-academic-result-actions {
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  min-width: 0;
+}
+
+.personal-academic-view-switch {
+  flex-wrap: wrap;
+}
+
+.personal-academic-view-switch button {
+  padding: 8px 11px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--record-muted);
+  font-weight: 650;
+}
+
+.personal-academic-view-switch button:hover {
+  background: #f7f4f5;
+}
+
+.personal-academic-view-switch button[aria-pressed="true"] {
+  border-color: #e9d6dd;
+  background: #faf0f3;
+  color: var(--record-accent);
+}
+
+.personal-academic-semester-filter {
+  min-width: 0;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.personal-academic-semester-filter select {
+  min-width: 0;
+  width: min(16rem, 100%);
+}
+
+.student-academics :is(button, select):focus-visible {
+  outline: 2px solid var(--record-accent);
+  outline-offset: 3px;
+}
+
+.personal-academic-term {
+  min-width: 0;
+  margin-top: 16px;
+  border: 1px solid var(--record-line);
+  border-radius: 8px;
+}
+
+.personal-academic-term-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px 16px;
+  padding: 12px 14px;
+}
+
+.personal-academic-term-heading h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.personal-academic-term-heading p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  color: var(--record-muted);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.personal-academic-term-heading b {
+  color: var(--record-ink);
+}
+
+.personal-academic-term .table-scroll {
+  margin: 0;
+  border: 0;
+  border-radius: 0 0 8px 8px;
+  border-top: 1px solid var(--record-line);
+}
+
+.personal-academic-transcript table {
+  min-width: 54rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.personal-academic-transcript thead th {
+  background: #f7f6f9;
+  color: var(--record-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+
+.personal-academic-transcript tbody td {
+  padding-block: 0.95rem;
+  border-bottom: 0;
+}
+
+.personal-academic-transcript tbody tr:nth-child(even) {
+  background: #faf9fc;
+}
+
+.personal-academic-transcript :is(th, td):nth-child(n + 3) {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.personal-academic-transcript td:nth-child(n + 3) {
+  font-size: 0.95rem;
+}
+
+.personal-academic-transcript :is(th, td):nth-child(2) {
+  min-width: 10rem;
+}
+
+.personal-academic-transcript .transcript-score {
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.personal-academic-transcript .transcript-score:is([data-grade="A+"], [data-grade="A"]) {
+  --score-ink: #147a4a;
+}
+
+.personal-academic-transcript .transcript-score:is([data-grade="B+"], [data-grade="B"]) {
+  --score-ink: #245bb2;
+}
+
+.personal-academic-transcript .transcript-score:is([data-grade="C+"], [data-grade="C"]) {
+  --score-ink: #87600d;
+}
+
+.personal-academic-transcript .transcript-score:is([data-grade="D+"], [data-grade="D"]) {
+  --score-ink: #a54a1d;
+}
+
+.personal-academic-curriculum-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 24px;
+  margin: 20px 0 16px;
+}
+
+.personal-academic-curriculum-heading h2 {
+  margin: 0;
+  font-size: clamp(1.1rem, 2vw, 1.35rem);
+}
+
+.personal-academic-curriculum-heading p {
+  margin: 0;
+  color: var(--record-muted);
+  font-size: 0.85rem;
+}
+
+.personal-academic-curriculum-heading strong {
+  color: var(--record-accent);
+}
+
+.personal-academic-semester-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.personal-academic-semester-list button {
+  padding: 8px 14px;
+  border: 1px solid var(--record-line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--record-muted);
+  font-size: 0.82rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.personal-academic-semester-list button:hover {
+  border-color: var(--record-accent);
+  color: var(--record-accent);
+}
+
+.personal-academic-semester-list button[aria-pressed="true"] {
+  border-color: var(--record-accent);
+  background: var(--record-accent);
+  color: #fff;
+}
+
+.personal-academic-curriculum .personal-academic-term-heading {
+  background: #fcf6f7;
+  border-radius: 7px 7px 0 0;
+}
+
+.personal-academic-curriculum table {
+  min-width: 25rem;
+}
+
+.personal-academic-curriculum :is(th, td):nth-child(3) {
+  text-align: center;
+}
+
+@media (max-width: 840px) {
+  .personal-academic-overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 680px) {
+  .personal-academic-semester-filter {
+    width: 100%;
+  }
+  .personal-academic-result-actions {
+    width: 100%;
+  }
+  .personal-academic-semester-filter select {
+    flex: 1;
+  }
+}
+
+@media (max-width: 540px) {
+  .personal-academic-overview {
+    padding-inline: clamp(8px, 2.5vw, 14px);
+  }
+
+  .personal-academic-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 340px) {
+  .personal-academic-gpa-note {
+    padding-inline: 6px;
+    font-size: 0.8rem;
+  }
+
+  .personal-academic-gpa-note svg {
+    display: none;
+  }
+}

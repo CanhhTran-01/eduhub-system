@@ -1,0 +1,56 @@
+.transcript-score {
+  display: inline-block;
+  min-width: 2.6em;
+  padding: 0.12em 0.36em;
+  border-radius: 0.35em;
+  background-color: var(--score-background, transparent);
+  color: var(--score-ink, inherit);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.transcript-score[data-grade="A+"] {
+  --score-background: #d1fae5;
+  --score-ink: #065f46;
+}
+
+.transcript-score[data-grade="A"] {
+  --score-background: #ecfccb;
+  --score-ink: #3f6212;
+}
+
+.transcript-score[data-grade="B+"] {
+  --score-background: #cffafe;
+  --score-ink: #155e75;
+}
+
+.transcript-score[data-grade="B"] {
+  --score-background: #dbeafe;
+  --score-ink: #1e40af;
+}
+
+.transcript-score[data-grade="C+"] {
+  --score-background: #ede9fe;
+  --score-ink: #5b21b6;
+}
+
+.transcript-score[data-grade="C"] {
+  --score-background: #fae8ff;
+  --score-ink: #86198f;
+}
+
+.transcript-score[data-grade="D+"] {
+  --score-background: #fef3c7;
+  --score-ink: #854d0e;
+}
+
+.transcript-score[data-grade="D"] {
+  --score-background: #ffedd5;
+  --score-ink: #9a3412;
+}
+
+.transcript-score[data-grade="F"] {
+  --score-background: #fee2e2;
+  --score-ink: #991b1b;
+}

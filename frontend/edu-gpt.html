@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="vi" spellcheck="false">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>EduGPT</title>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="rail" aria-label="Công cụ">
+        <button
+          type="button"
+          data-act="history"
+          data-tip="Thu gọn lịch sử hội thoại"
+          aria-controls="history"
+          aria-expanded="true"
+          id="railHistory"
+          data-i="left"
+        ></button>
+        <button data-act="new" data-tip="Trò chuyện mới" data-i="new"></button>
+        <button
+          type="button"
+          data-act="search"
+          data-tip="Tìm kiếm hội thoại"
+          data-i="search"
+          aria-haspopup="dialog"
+          aria-controls="historySearchDialog"
+        ></button>
+        <div class="rail-rule"></div>
+        <button
+          data-act="overview"
+          data-tip="Hồ sơ học vụ"
+          data-i="cap"
+        ></button>
+        <button
+          data-act="edit"
+          data-tip="What-If Simulator"
+          data-i="sliders"
+        ></button>
+        <div class="spacer"></div>
+        <button
+          type="button"
+          data-act="student-academics"
+          data-tip="Về Học vụ cá nhân"
+          aria-label="Về Học vụ cá nhân"
+          data-i="arrowleft"
+        ></button>
+        <button
+          data-act="theme"
+          id="themeBtn"
+          data-tip="Chuyển sang Dark Mode"
+          data-i="moon"
+        ></button>
+      </aside>
+      <aside class="history" id="history">
+        <div
+          class="sidebar-resize"
+          role="separator"
+          tabindex="0"
+          aria-orientation="vertical"
+          aria-label="Chiều rộng lịch sử hội thoại"
+          aria-controls="history"
+        ></div>
+        <div class="history-inner">
+          <div class="brand">
+            <strong>EduGPT</strong>
+            <button
+              type="button"
+              class="history-collapse"
+              data-act="collapse-history"
+              data-i="left"
+              aria-controls="history"
+              aria-label="Thu gọn lịch sử hội thoại"
+              title="Thu gọn lịch sử hội thoại"
+            ></button>
+          </div>
+          <button
+            type="button"
+            class="history-search-trigger"
+            data-act="search"
+            aria-haspopup="dialog"
+            aria-controls="historySearchDialog"
+          >
+            <span data-i="search"></span>Tìm kiếm hội thoại
+          </button>
+          <div class="hist-scroll" id="histList"></div>
+          <div class="hist-foot">
+            <span id="historySemester">HỌC KỲ 1 · 2026–2027</span><br />Không
+            gian học tập cá nhân
+          </div>
+        </div>
+      </aside>
+      <main class="shell">
+        <header class="chat-header">
+          <h1 class="chat-session-title" id="chatSessionTitle" hidden></h1>
+          <div class="dashboard-heading">
+            <h2 class="dashboard-title" id="dashboardTitle" hidden>Bảng điều khiển</h2>
+            <button
+              type="button"
+              class="dashboard-toggle"
+              id="dashboardToggle"
+              data-act="side"
+              data-i="right"
+              aria-controls="side"
+              aria-expanded="false"
+              aria-label="Mở bảng điều khiển"
+              title="Mở bảng điều khiển"
+            ></button>
+          </div>
+        </header>
+        <div class="work">
+          <section class="chat">
+            <div class="messages" id="messages" tabindex="0" role="region" aria-label="Nội dung hội thoại">
+              <div class="thread" id="thread"></div>
+              <div class="advisor-scroll-anchor">
+                <button
+                  class="advisor-scroll-indicator"
+                  id="advisorScrollIndicator"
+                  type="button"
+                  hidden
+                  aria-label="Cuộn xuống phản hồi mới nhất"
+                  title="Cuộn xuống phản hồi mới nhất"
+                >
+                  <span class="advisor-scroll-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                  <svg class="advisor-scroll-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6" /></svg>
+                </button>
+              </div>
+            </div>
+            <div class="composer">
+              <div class="composer-inner">
+                <h2 class="welcome">Hôm nay bạn muốn tìm hiểu gì?</h2>
+                <div
+                  class="suggestions"
+                  id="followups"
+                  aria-label="Gợi ý hỏi tiếp"
+                ></div>
+                <form class="inputbox" id="chatForm">
+                  <textarea
+                    id="prompt"
+                    rows="1"
+                    maxlength="2000"
+                    placeholder="Hỏi EduGPT về học vụ…"
+                    aria-label="Nhập câu hỏi"
+                  ></textarea>
+                  <div class="advisor-chat-settings" id="advisorChatSettings" hidden>
+                    <button
+                      type="button"
+                      class="advisor-model-trigger"
+                      id="advisorModel"
+                      aria-controls="advisorModelPopover"
+                      aria-describedby="advisorModelStatus"
+                      aria-expanded="false"
+                    >
+                      <span id="advisorModelName">Chọn mô hình</span>
+                      <span data-i="chevdown"></span>
+                    </button>
+                    <div class="advisor-model-popover" id="advisorModelPopover" hidden>
+                      <div class="advisor-model-header">
+                        <strong id="advisorModelTitle">Mô hình</strong>
+                        <button
+                          type="button"
+                          class="advisor-model-reload"
+                          id="advisorModelReload"
+                          title="Tải lại danh sách mô hình"
+                          aria-label="Tải lại danh sách mô hình"
+                          data-i="refresh"
+                          disabled
+                        ></button>
+                      </div>
+                      <p class="advisor-model-status" id="advisorModelStatus" role="status" hidden></p>
+                      <div class="advisor-model-options" id="advisorModelOptions" role="group" aria-labelledby="advisorModelTitle"></div>
+                      <label class="advisor-thinking-toggle">
+                        <span>Chế độ Thinking</span>
+                        <input id="advisorThink" type="checkbox" role="switch" disabled />
+                      </label>
+                    </div>
+                  </div>
+                  <button
+                    type="submit"
+                    class="send"
+                    id="send"
+                    title="Gửi"
+                    aria-label="Gửi"
+                    data-i="send"
+                    disabled
+                  ></button>
+                </form>
+              </div>
+              <div class="composer-note">
+                EduGPT có thể mắc lỗi. Hãy đối chiếu thông tin quan trọng với
+                quy chế và hồ sơ.
+              </div>
+            </div>
+          </section>
+          <aside class="side closed" id="side" aria-labelledby="dashboardTitle" inert>
+            <div
+              class="sidebar-resize"
+              role="separator"
+              tabindex="0"
+              aria-orientation="vertical"
+              aria-label="Chiều rộng bảng điều khiển"
+              aria-controls="side"
+            ></div>
+            <div class="side-inner">
+              <section class="sidecard">
+                <div class="side-title">
+                  <span data-i="grid"></span> Tổng quan
+                </div>
+                <div class="pad">
+                  <div class="gpa-main">
+                    <div>
+                      <small>GPA tích lũy thực tế</small
+                      ><span class="muted" id="summaryCredits"
+                        >60 TC tính GPA</span
+                      >
+                    </div>
+                    <b id="summaryGpa">2.70</b>
+                  </div>
+                  <div class="mini-grid">
+                    <div class="mini">
+                      <label>Mục tiêu kỳ</label><strong id="term">3.50</strong
+                      ><span
+                        class="readonly"
+                        title="Chỉ đọc · chỉnh tại Profile cá nhân"
+                        data-i="lock"
+                      ></span>
+                    </div>
+                    <div class="mini">
+                      <label>Mục tiêu tốt nghiệp</label
+                      ><strong id="grad">3.20</strong
+                      ><span
+                        class="readonly"
+                        title="Chỉ đọc · chỉnh tại Profile cá nhân"
+                        data-i="lock"
+                      ></span>
+                    </div>
+                  </div>
+                  <div class="line" style="margin-top: 12px">
+                    <span class="muted">Tiến độ tín chỉ</span
+                    ><b id="summaryProgress" style="font-size: 12px">60/120</b>
+                  </div>
+                  <div class="bar" id="summaryBar">
+                    <i style="width: 50%"></i>
+                  </div>
+                  <small
+                    class="muted"
+                    id="summaryNotice"
+                    aria-live="polite"
+                    hidden
+                  ></small>
+                </div>
+              </section>
+              <section class="sidecard scenario-side">
+                <div class="side-title">
+                  <span data-i="target"></span> Kết quả mô phỏng
+                </div>
+                <div
+                  class="pad scenario-body"
+                  id="sideResult"
+                  aria-live="polite"
+                >
+                  <p class="scenario-empty" id="scenarioEmpty">
+                    Hỏi EduGPT cách đạt mục tiêu GPA. Phương án sẽ hiện ở đây.
+                  </p>
+                  <div
+                    class="scenario-loading"
+                    id="scenarioLoading"
+                    aria-hidden="true"
+                    hidden
+                  >
+                    <span class="advisor-skeleton-bar scenario-skeleton-tag"></span>
+                    <div class="scenario-skeleton-metrics">
+                      <div class="scenario-skeleton-metric">
+                        <span class="advisor-skeleton-bar"></span>
+                        <span class="advisor-skeleton-bar"></span>
+                      </div>
+                      <div class="scenario-skeleton-metric">
+                        <span class="advisor-skeleton-bar"></span>
+                        <span class="advisor-skeleton-bar"></span>
+                      </div>
+                    </div>
+                    <span class="advisor-skeleton-bar scenario-skeleton-badge"></span>
+                  </div>
+                  <div id="scenarioData" hidden>
+                    <div class="scenario-tag" id="scenarioTag">Giả định</div>
+                    <div class="line">
+                      <span>GPA kỳ dự kiến</span><b id="sideTerm">—</b>
+                    </div>
+                    <div class="line">
+                      <span>GPA tích lũy cuối kỳ</span><b id="sideCum">—</b>
+                    </div>
+                    <div class="scenario-status-row">
+                      <span class="status-badge" id="sideStatus"></span>
+                      <span class="status-badge" id="impact"></span>
+                    </div>
+                    <div class="long">
+                      <small>42 TC tiếp theo cần trung bình</small
+                      ><strong id="sideRemain">—</strong>
+                      <span style="font-size: 12px">/ 4.00</span
+                      ><small id="remainNote"></small>
+                    </div>
+                  </div>
+                </div>
+              </section>
+              <section class="sidecard">
+                <div class="side-title">
+                  <span data-i="bolt"></span> Công cụ nhanh
+                </div>
+                <div class="pad tool-grid">
+                  <button
+                    data-act="exam-guide"
+                    aria-haspopup="dialog"
+                    aria-controls="modal"
+                  >
+                    <span data-i="calc"></span>Tính nhanh điểm thi KTHP</button
+                  ><button data-goal-draft>
+                    <span data-i="target"></span>Tìm phương án đạt GPA</button
+                  ><button
+                    data-draft="Hãy phân tích tiên quyết của các môn trong kỳ này. Với từng môn, cho tôi biết môn tiên quyết là gì và nếu trượt thì ảnh hưởng môn nào tiếp theo."
+                  >
+                    <span data-i="network"></span>Phân tích tiên quyết</button
+                  ><button
+                    data-draft="Hãy phân tích mục tiêu GPA tốt nghiệp của tôi."
+                  >
+                    <span data-i="cap"></span>Mục tiêu tốt nghiệp</button
+                  ><button
+                    data-draft="Hãy đánh giá tình hình học tập hiện tại của tôi."
+                  >
+                    <span data-i="chart"></span>Đánh giá học tập
+                  </button>
+                </div>
+              </section>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+    <dialog id="modal" aria-labelledby="modalTitle">
+      <div id="modalFrame" class="modal-frame">
+        <div class="modal-head">
+          <b id="modalTitle"></b
+          ><button
+            class="iconbtn"
+            data-act="close"
+            data-i="x"
+            title="Đóng"
+          ></button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-foot" id="modalFoot"></div>
+      </div>
+      <aside id="robotDock" hidden></aside>
+    </dialog>
+    <dialog
+      id="historySearchDialog"
+      class="history-search-dialog"
+      aria-labelledby="historySearchTitle"
+    >
+      <div class="history-search-heading">
+        <h2 id="historySearchTitle">Tìm kiếm hội thoại</h2>
+        <button
+          type="button"
+          id="historySearchClose"
+          aria-label="Đóng tìm kiếm"
+        >
+          <kbd>Esc</kbd><span data-i="x"></span>
+        </button>
+      </div>
+      <div class="history-search-field">
+        <span data-i="search"></span>
+        <input
+          id="historySearchInput"
+          type="search"
+          maxlength="255"
+          placeholder="Tìm theo tiêu đề hội thoại…"
+          aria-label="Tìm theo tiêu đề hội thoại"
+          aria-controls="historySearchResults"
+          autocomplete="off"
+          autofocus
+        />
+      </div>
+      <details id="historySearchFilters" class="history-search-filters">
+        <summary>Lọc theo ngày bắt đầu</summary>
+        <div class="history-search-dates">
+          <label>Từ ngày<input type="date" id="historySearchFromDate" /></label>
+          <label
+            >Đến ngày<input
+              type="date"
+              id="historySearchToDate"
+              max="9998-12-31"
+          /></label>
+          <button type="button" id="historySearchResetDates">
+            Xóa bộ lọc ngày
+          </button>
+        </div>
+      </details>
+      <div class="history-search-label" id="historySearchLabel">
+        Hội thoại gần đây
+      </div>
+      <ul
+        class="history-search-results"
+        id="historySearchResults"
+        aria-labelledby="historySearchLabel"
+      ></ul>
+      <div
+        class="history-search-status"
+        id="historySearchStatus"
+        role="status"
+        aria-live="polite"
+      ></div>
+      <button
+        type="button"
+        class="btn history-search-more"
+        id="historySearchMore"
+        hidden
+      >
+        Xem thêm
+      </button>
+      <div class="history-search-footer">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> di chuyển</span
+        ><span><kbd>Enter</kbd> mở hội thoại</span>
+      </div>
+    </dialog>
+    <button
+      type="button"
+      class="toast"
+      id="toast"
+      hidden
+      aria-label="Đóng thông báo"
+    ></button>
+    <script type="module" src="./src/pages/student/advisor/main.ts"></script>
+  </body>
+</html>

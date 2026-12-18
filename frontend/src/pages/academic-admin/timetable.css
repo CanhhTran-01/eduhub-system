@@ -1,0 +1,54 @@
+.academic-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(150px, 1fr));
+  overflow: auto;
+  gap: 10px;
+}
+.academic-week section {
+  background: #f8fafc;
+  border-radius: 8px;
+  padding: 10px;
+}
+.academic-week h3 {
+  font-size: 14px;
+}
+.academic-week article {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #eaf3ff;
+  border-left: 3px solid #3b82f6;
+  padding: 12px;
+  margin: 10px 0;
+  font-size: 12px;
+}
+.academic-week article strong {
+  font-size: 14px;
+}
+.week-navigation label {
+  display: grid;
+  gap: 6px;
+  flex: 1;
+  max-width: 420px;
+  min-width: 220px;
+}
+.timetable-week {
+  padding: 0 18px 18px;
+  overflow-x: auto;
+  grid-template-columns: repeat(7, minmax(170px, 1fr));
+}
+.timetable-week h3 small {
+  display: block;
+  font-weight: 400;
+  margin-top: 4px;
+}
+.timetable-week article {
+  overflow-wrap: anywhere;
+}
+.schedule-changed {
+  color: #925b0e;
+}
+.timetable-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+}

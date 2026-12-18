@@ -1,0 +1,45 @@
+.management-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.teaching-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.teaching-card h2 {
+  font-size: 18px;
+  margin: 18px 0 12px;
+}
+.teaching-card p {
+  font-size: 12px;
+  color: #7b879a;
+}
+.teaching-card-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #e9edf4;
+}
+.teaching-card-bottom > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: #72819a;
+}
+@media (max-width: 1100px) {
+  .management-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .teaching-card-bottom {
+    flex-wrap: wrap;
+  }
+}

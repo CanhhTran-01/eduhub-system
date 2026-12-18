@@ -1,0 +1,24 @@
+.portal-toast,
+.toast {
+  --toast-surface: #302730;
+  --toast-accent: #afd4ff;
+  background: color-mix(in srgb, var(--toast-surface), var(--toast-accent) 8%);
+  color: #fff8fb;
+  border: 1px solid color-mix(in srgb, var(--toast-surface), var(--toast-accent) 48%);
+  border-inline-start: 3px solid var(--toast-accent);
+}
+
+.portal-toast-success,
+.toast[data-tone="success"] {
+  --toast-accent: #98edbc;
+}
+
+.portal-toast-error,
+.toast[data-tone="error"] {
+  --toast-accent: #ffafb9;
+}
+
+.portal-toast-warning,
+.toast[data-tone="warning"] {
+  --toast-accent: #ffda94;
+}

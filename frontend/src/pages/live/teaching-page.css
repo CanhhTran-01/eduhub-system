@@ -1,0 +1,288 @@
+.teaching-workspace {
+  --teaching-accent: #851a36;
+  --teaching-muted: #536176;
+  --teaching-line: #e5dfe3;
+  min-width: 0;
+}
+
+.teaching-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: #faf1f4;
+}
+
+.teaching-toolbar h2 {
+  margin: 0;
+  color: #591b2e;
+  font-size: 1.15rem;
+}
+
+.teaching-toolbar p {
+  margin: 4px 0 0;
+  color: var(--teaching-muted);
+  font-size: 0.85rem;
+}
+
+.teaching-toolbar label {
+  flex: 0 1 22rem;
+  min-width: 0;
+}
+
+.teaching-toolbar select {
+  width: 100%;
+}
+
+.teaching-workspace .table-scroll {
+  border: 1px solid var(--teaching-line);
+  border-radius: 8px;
+}
+
+.teaching-assignments .management-table {
+  min-width: 39rem;
+}
+
+.teaching-workspace .management-table tbody tr:hover {
+  background: #fcf8fa;
+}
+
+.teaching-assignments .management-table td {
+  padding-block: 0.65rem;
+}
+
+.teaching-class-code,
+.teaching-capacity {
+  color: var(--teaching-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.teaching-workspace .teaching-class-action {
+  min-height: 36px;
+  padding-block: 6px;
+  white-space: nowrap;
+}
+
+.teaching-workspace .teaching-class-action:not(:disabled) {
+  border-color: #e5c9d3;
+  color: var(--teaching-accent);
+}
+
+.teaching-workspace .teaching-class-action:not(:disabled):hover {
+  border-color: var(--teaching-accent);
+  background: #faf1f4;
+}
+
+.teaching-pagination,
+.teaching-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+  color: var(--teaching-muted);
+  font-size: 0.85rem;
+}
+
+.teaching-score-fields .management-table input[type="number"] {
+  width: 5.25rem;
+  min-width: 0;
+  min-height: 2.25rem;
+  padding: 0.35rem 0.5rem;
+  text-align: center;
+}
+
+.teaching-score-fields,
+.teaching-score-file-tools {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.teaching-score-actions,
+.teaching-score-file-tools,
+.teaching-score-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.55rem 0.75rem;
+}
+
+.teaching-score-tools {
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.teaching-score-actions {
+  margin-top: 0.75rem;
+  align-items: center;
+}
+
+.teaching-score-actions > span {
+  margin-right: auto;
+  color: var(--teaching-muted);
+  font-size: 0.85rem;
+}
+
+.teaching-score-fields .table-scroll {
+  max-height: min(30rem, 47dvh);
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+
+.teaching-score-fields .management-table {
+  min-width: 44rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.teaching-score-fields .management-table :is(th, td) {
+  padding: 0.45rem 0.75rem;
+}
+
+.teaching-score-fields .management-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #f5eef1;
+}
+
+.teaching-score-fields
+  .management-table
+  :is(th, td):nth-child(n + 3):nth-child(-n + 5) {
+  width: 7rem;
+  text-align: center;
+}
+
+.teaching-score-fields .management-table td:nth-child(5) {
+  color: var(--teaching-accent);
+  font-weight: 700;
+}
+
+.teaching-score-fields .management-table td:last-child input {
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0.35rem 0.5rem;
+}
+
+.teaching-score-import {
+  margin-bottom: 0.9rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--teaching-line);
+  border-radius: 8px;
+  background: #fcf8fa;
+}
+
+.teaching-score-file-tools label {
+  flex: 0 1 18rem;
+  min-width: 0;
+}
+
+.teaching-score-file-tools input[type="file"] {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.3rem;
+  border: 1px solid #d9cbd1;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--teaching-muted);
+  font-size: 0.8rem;
+}
+
+.teaching-score-file-tools input[type="file"]::file-selector-button {
+  margin-inline-end: 0.5rem;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid #ead5dd;
+  border-radius: 4px;
+  background: #faf1f4;
+  color: var(--teaching-accent);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.teaching-score-file-tools input[type="file"]:not(:disabled)::file-selector-button:hover {
+  border-color: var(--teaching-accent);
+  background: #f5e4ea;
+}
+
+.teaching-score-file-tools input[type="file"]:disabled::file-selector-button {
+  cursor: not-allowed;
+}
+
+.teaching-score-file-tools input[type="file"]:focus-visible {
+  outline: 2px solid var(--teaching-accent);
+  outline-offset: 2px;
+}
+
+.teaching-score-empty {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 8px;
+  background: #f4f5f7;
+  color: var(--teaching-muted);
+}
+
+.academic-portal .teaching-student-roster {
+  width: min(60rem, calc(100% - 1.5rem));
+}
+
+.teaching-roster-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+
+.teaching-roster-tools p {
+  margin: 2px 0 0;
+  color: var(--teaching-muted);
+  font-size: 0.85rem;
+}
+
+.teaching-student-roster .table-scroll {
+  max-height: min(30rem, 63dvh);
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+
+.teaching-student-roster .management-table {
+  min-width: 34rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.teaching-student-roster .management-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #f5eef1;
+}
+
+.teaching-student-roster .management-table :is(th, td) {
+  padding-block: 0.6rem;
+}
+
+.teaching-student-roster .management-table :is(th, td):nth-child(1) {
+  width: 8rem;
+}
+
+.teaching-student-roster
+  .management-table
+  :is(th, td):nth-child(n + 3):nth-child(-n + 5) {
+  width: 7rem;
+  text-align: center;
+}
+
+.teaching-student-roster .management-table td:nth-child(5) {
+  color: var(--teaching-accent);
+  font-weight: 700;
+}

@@ -1,0 +1,185 @@
+.registration-table .btn {
+  font-size: 12px;
+  padding: 8px 10px;
+}
+.selected-courses .btn {
+  padding: 7px 10px;
+  flex-shrink: 0;
+}
+.registration-table .condition-detail {
+  display: block;
+  white-space: normal;
+  min-width: 180px;
+  max-width: 280px;
+  line-height: 1.5;
+  margin-top: 6px;
+  color: #b42318;
+}
+.course-filters {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: end;
+  margin-bottom: 12px;
+}
+.course-filters label {
+  flex: 1;
+  min-width: 145px;
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+}
+.filter-count {
+  font-size: 12px;
+  color: #667085;
+  margin-bottom: 12px;
+}
+.registration-table tr.condition-row-warning td {
+  background: #fffae6;
+}
+.registration-table tr.condition-row-danger td {
+  background: #fff0f1;
+}
+.registration-table tr.condition-row-success td {
+  background: #effcf4;
+}
+.card.open-courses {
+  min-height: 620px;
+  margin: 0;
+}
+.registration-table {
+  font-size: 13px;
+}
+.registration-table th,
+.registration-table td {
+  padding: 11px 10px;
+}
+.registration-table th:nth-child(1) {
+  width: 12%;
+}
+.registration-table th:nth-child(2) {
+  width: 15%;
+}
+.registration-table th:nth-child(3) {
+  width: 5%;
+}
+.registration-table th:nth-child(4) {
+  width: 14%;
+}
+.registration-table th:nth-child(5) {
+  width: 12%;
+}
+.registration-table th:nth-child(6) {
+  width: 9%;
+}
+.registration-table th:nth-child(7) {
+  width: 22%;
+}
+.registration-table th:nth-child(8) {
+  width: 11%;
+}
+.registration-table .conflict-row {
+  background: #fff3f4;
+}
+.credit-value {
+  font-size: 26px;
+  font-weight: 700;
+  margin: 12px 0;
+}
+.credit-value span {
+  font-size: 13px;
+  color: #7b8492;
+  margin-left: 8px;
+  font-weight: 500;
+}
+.progress-track {
+  width: 100%;
+  height: 8px;
+  background: #e5e7eb;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.progress-track i {
+  display: block;
+  height: 100%;
+  background: #2857db;
+}
+.selected-courses {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.selected-courses li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 0;
+  border-bottom: 1px solid #e9ebf0;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.selected-courses li:last-child {
+  border-bottom: 0;
+  padding-bottom: 4px;
+}
+.selected-courses b {
+  font-weight: 600;
+}
+@media (min-width: 1500px) {
+  .registration-table {
+    font-size: 14px;
+  }
+  .registration-table td {
+    padding: 16px 12px;
+  }
+  .card.open-courses {
+    min-height: 650px;
+  }
+}
+@media (max-width: 1200px) {
+  .registration-table {
+    font-size: 12px;
+  }
+  .registration-table td,
+  .registration-table th {
+    padding: 10px 7px;
+  }
+  .registration-table .btn {
+    font-size: 11px;
+    padding: 8px;
+  }
+  .registration-table small {
+    font-size: 11px;
+  }
+  .selected-courses li {
+    font-size: 12px;
+  }
+  .credit-value {
+    font-size: 25px;
+  }
+  .credit-value span {
+    font-size: 11px;
+    margin-left: 5px;
+  }
+}
+@media (max-width: 1000px) {
+  .registration-table {
+    min-width: 680px;
+  }
+}
+@media (max-width: 760px) {
+  .card.open-courses {
+    min-height: 0;
+    margin-bottom: 2px;
+  }
+  .registration-table {
+    min-width: 720px;
+  }
+  .registration-table td {
+    padding: 13px 9px;
+  }
+  .selected-courses li {
+    font-size: 13px;
+  }
+}

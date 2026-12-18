@@ -1,0 +1,218 @@
+.academic-portal .registration-plan-dialog {
+  width: min(112rem, calc(100% - 1.5rem));
+  height: calc(100dvh - 1.5rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .registration-plan-dialog[open]:not([data-closing]) {
+    animation-name: portal-fade-in;
+  }
+
+  .registration-plan-dialog[data-closing] {
+    animation-name: portal-fade-out;
+  }
+}
+
+.registration-plan-dialog .portal-dialog-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.registration-plan-toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 10px;
+}
+
+.registration-plan-toolbar strong {
+  color: var(--registration-accent);
+  font-size: 1.18rem;
+}
+
+.registration-plan-summary {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+
+.registration-plan-toolbar .registration-muted {
+  font-size: 0.875rem;
+}
+
+.registration-plan-choices {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  max-height: clamp(6rem, 19dvh, 11rem);
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  overflow: auto;
+  border: 1px solid var(--registration-line);
+  border-radius: 8px;
+}
+
+.registration-plan-choices > :only-child {
+  grid-column: 1 / -1;
+}
+
+.registration-plan-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.registration-plan-group legend {
+  padding: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.registration-plan-subject {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 6px;
+  color: var(--registration-muted);
+  font-size: 0.875rem;
+}
+
+.registration-plan-class-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.registration-plan-class {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 7px;
+  border: 1px solid var(--registration-line);
+  border-radius: 5px;
+  color: #263449;
+  cursor: pointer;
+}
+
+.registration-plan-class:hover,
+.registration-plan-class:has(input:checked) {
+  border-color: #ecd6dd;
+  background: #fbf1f3;
+}
+
+.registration-plan-dialog .registration-plan-class input {
+  flex: none;
+  width: 0.95rem;
+  min-height: 0;
+  height: 0.95rem;
+  margin: 0;
+  accent-color: var(--registration-accent);
+}
+
+.registration-plan-class .registration-seat-count {
+  margin-inline-start: 0.4rem;
+}
+
+.registration-plan-calendar {
+  display: flex;
+  flex: 1;
+  min-height: 16rem;
+  min-width: 0;
+}
+
+.registration-plan-calendar .schedule-calendar {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0;
+}
+
+.registration-plan-calendar .schedule-toolbar {
+  flex: none;
+  margin-bottom: 8px;
+}
+
+.registration-plan-calendar .schedule-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.registration-plan-calendar .schedule-grid {
+  height: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.registration-plan-calendar .schedule-grid th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding: 0.55rem 0.35rem;
+  background: #e9f2f8;
+}
+
+.registration-plan-calendar .schedule-grid td {
+  height: 6.1rem;
+  padding: 0.3rem 0.4rem 0.45rem;
+}
+
+.registration-plan-calendar .schedule-date {
+  margin-bottom: 0.15rem;
+}
+
+.registration-plan-calendar .schedule-date > span {
+  min-height: 1.5rem;
+}
+
+.registration-plan-calendar .schedule-event {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  padding: 0.28rem 0.4rem;
+}
+
+.registration-plan-calendar .schedule-event-class-code {
+  justify-self: end;
+  font-size: 0.74rem;
+}
+
+.registration-plan-calendar .schedule-event > :is(strong, span:last-child) {
+  grid-column: 1 / -1;
+}
+
+.registration-plan-warnings {
+  flex: none;
+  max-height: 4.5rem;
+  overflow: auto;
+}
+
+@media (max-width: 740px) {
+  .registration-plan-choices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .registration-plan-calendar .schedule-toolbar {
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-content: initial;
+  }
+
+  .registration-plan-calendar .schedule-title {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .registration-plan-calendar .schedule-navigation {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}

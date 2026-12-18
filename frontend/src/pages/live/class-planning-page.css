@@ -1,0 +1,370 @@
+.semester-planning-page {
+  display: grid;
+  gap: 0.75rem;
+}
+.academic-body:has(.semester-planning-page) {
+  scrollbar-gutter: stable;
+}
+.semester-planning-page > .page-title.semester-planning-scope {
+  margin-bottom: 0;
+}
+.semester-planning-scope label {
+  display: grid;
+  gap: 0.3rem;
+  width: min(100%, 20rem);
+}
+.semester-planning-progress {
+  margin-bottom: 1rem;
+}
+.semester-planning-energy-track {
+  position: relative;
+  overflow: hidden;
+  height: 1.25rem;
+  border-radius: 999px;
+  background: #dee2e9;
+  box-shadow: inset 0 1px 2px #26364d18;
+}
+.semester-planning-energy-track::before,
+.semester-planning-energy-track::after {
+  position: absolute;
+  inset-block: 0;
+  width: 2px;
+  background: rgb(255 255 255 / 65%);
+  content: "";
+  transform: translateX(-50%);
+  z-index: 1;
+}
+.semester-planning-energy-track::before {
+  left: calc(100% / 3);
+}
+.semester-planning-energy-track::after {
+  left: calc(200% / 3);
+}
+.semester-planning-energy-fill {
+  --energy-stripe-size: 28px;
+  position: relative;
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(180deg, #c84a61, #ab2941 55%, #87182f);
+}
+.semester-planning-energy-fill[data-charging]::before,
+.semester-planning-energy-fill::after {
+  position: absolute;
+  content: "";
+  pointer-events: none;
+}
+.semester-planning-energy-fill[data-charging]::before {
+  inset: 0 calc(-1 * var(--energy-stripe-size)) 0 0;
+  background: linear-gradient(
+      45deg,
+      rgb(255 255 255 / 17%) 25%,
+      transparent 25% 50%,
+      rgb(255 255 255 / 17%) 50% 75%,
+      transparent 75%
+    )
+    left center / var(--energy-stripe-size) var(--energy-stripe-size) repeat;
+}
+.semester-planning-energy-fill::after {
+  inset: 0 -8rem 0 0;
+  background: radial-gradient(
+      ellipse 60% 78% at 50% 0%,
+      #ffffff48,
+      #ffffff12 68%,
+      transparent 92%
+    )
+    left top / 8rem 100% repeat-x;
+}
+.semester-planning-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0.65rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: #667080;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+}
+.semester-planning-step-number {
+  font-variant-numeric: tabular-nums;
+}
+.semester-planning-steps .is-passed {
+  color: #343d4c;
+}
+.semester-planning-steps [aria-current="step"] {
+  color: #941b2e;
+  font-weight: 700;
+}
+.semester-planning-note {
+  margin: 0 0 0.75rem;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid #941b2e;
+  background: #fbf6f7;
+  color: #566276;
+  font-size: 0.85rem;
+}
+.timetable-stage-actions,
+.timetable-plan-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.timetable-stage-actions:empty {
+  display: none;
+}
+.timetable-scheduling-actions {
+  gap: 0.85rem 1.25rem;
+  margin-top: 1.5rem;
+}
+.timetable-plan-status {
+  margin: 0.75rem 0;
+}
+.timetable-plan-receipt {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.timetable-plan-receipt > p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.timetable-plan-receipt > .btn {
+  flex-shrink: 0;
+}
+.timetable-running-dots {
+  display: inline-flex;
+  gap: 0.06em;
+  margin-inline-start: 0.12em;
+  color: #941b2e;
+}
+.timetable-violations {
+  padding-left: 1.25rem;
+  color: #833321;
+}
+.timetable-results {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+.timetable-preview-tabs {
+  display: flex;
+  gap: 0.5rem;
+  border-bottom: 1px solid #dce0e5;
+}
+.timetable-preview-tabs > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+  color: #657080;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.timetable-preview-tabs > button:hover {
+  background: #faf6f7;
+  color: #941b2e;
+}
+.timetable-preview-tabs > button[aria-selected="true"] {
+  background: #fcf3f5;
+  color: #941b2e;
+}
+.timetable-preview-tabs > button:focus-visible,
+.timetable-preview-panel:focus-visible {
+  outline: 2px solid #941b2e;
+  outline-offset: 3px;
+}
+.timetable-tab-count {
+  flex: none;
+  min-width: 1.65rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: #eef0f3;
+  color: #657080;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+[aria-selected="true"] > .timetable-tab-count {
+  background: #f3dce3;
+  color: #7b1831;
+}
+.timetable-preview-panel:not([hidden]) {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.timetable-preview-panel > .table-scroll {
+  margin: 0;
+}
+.timetable-preview-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.timetable-preview-footer p {
+  color: #657080;
+  font-size: 0.8rem;
+}
+.academic-portal .portal-dialog.timetable-list-dialog {
+  width: min(60rem, calc(100% - 1.5rem));
+  height: min(36rem, calc(100dvh - 1.5rem));
+}
+.timetable-list-dialog .portal-dialog-heading {
+  align-items: center;
+  padding: 0.75rem 1rem;
+}
+.timetable-list-dialog .portal-dialog-heading > div {
+  flex: 1;
+  min-width: 0;
+}
+.timetable-list-dialog .portal-dialog-heading h2 {
+  margin: 0;
+  padding: 0;
+  font-size: 1.1rem;
+}
+.timetable-dialog-search {
+  position: relative;
+  flex: 0 1 16rem;
+  min-width: 0;
+}
+.timetable-dialog-search svg {
+  position: absolute;
+  top: 50%;
+  left: 0.65rem;
+  color: #657080;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.academic-portal .timetable-dialog-search input {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.35rem;
+  padding: 0.4rem 0.65rem 0.4rem 2.1rem;
+  font-size: 0.85rem;
+}
+.timetable-list-dialog .portal-dialog-body,
+.timetable-additional-form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 0;
+}
+.timetable-list-dialog .portal-dialog-body {
+  padding: 0.75rem 1rem;
+}
+.timetable-list-dialog .table-scroll {
+  min-height: 0;
+  margin: 0;
+  border: 1px solid #e2e5ea;
+  border-radius: 4px;
+  overscroll-behavior: contain;
+}
+.timetable-list-dialog .management-table {
+  min-width: 0;
+}
+.timetable-list-dialog .management-table :is(th, td) {
+  padding: 0.55rem 0.65rem;
+}
+.timetable-list-dialog .management-table th {
+  position: sticky;
+  top: 0;
+}
+.timetable-list-dialog
+  :is(.academic-pagination, .timetable-dialog-result-count, .dialog-actions) {
+  flex: none;
+  margin-top: auto;
+  padding: 0;
+}
+.timetable-list-dialog
+  :is(.academic-pagination, .timetable-dialog-result-count) {
+  color: #657080;
+  font-size: 0.85rem;
+}
+.timetable-list-dialog .academic-pagination .btn {
+  min-height: 2.25rem;
+  padding: 0.35rem 0.75rem;
+}
+.timetable-list-dialog .additional-class-count {
+  width: 5rem;
+  min-height: 2.25rem;
+  padding: 0.35rem 0.5rem;
+}
+@keyframes semester-energy-flow {
+  to {
+    transform: translateX(-8rem);
+  }
+}
+@keyframes semester-energy-stripes {
+  to {
+    transform: translateX(calc(-1 * var(--energy-stripe-size)));
+  }
+}
+@keyframes timetable-running-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.45;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-0.2em);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .semester-planning-energy-fill {
+    transition: width 900ms cubic-bezier(0.4, 0.1, 0.2, 1);
+  }
+  .semester-planning-energy-fill[data-charging]::before {
+    animation: semester-energy-stripes 1.2s linear infinite;
+  }
+  .semester-planning-energy-track:not([aria-valuenow="0"])
+    .semester-planning-energy-fill::after {
+    animation: semester-energy-flow 3.6s linear infinite;
+  }
+  .timetable-running-dots > span {
+    animation: timetable-running-dot 1.25s ease-in-out infinite;
+  }
+  .timetable-running-dots > span:nth-child(2) {
+    animation-delay: 0.14s;
+  }
+  .timetable-running-dots > span:nth-child(3) {
+    animation-delay: 0.28s;
+  }
+}
+@media (max-width: 520px) {
+  .semester-planning-steps {
+    font-size: 0.9rem;
+  }
+  .timetable-list-dialog .portal-dialog-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .timetable-dialog-search {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .timetable-preview-tabs {
+    gap: 0.25rem;
+  }
+  .timetable-preview-tabs > button {
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    padding: 0.65rem 0.5rem;
+    font-size: 0.75rem;
+  }
+}
