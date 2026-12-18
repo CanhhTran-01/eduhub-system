@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -13,6 +14,7 @@ import com.eduhub.people.api.exception.CohortExceptionHandler;
 import com.eduhub.people.application.service.CohortApplicationService;
 import com.eduhub.people.application.validation.PeopleRequestValidator;
 import com.eduhub.people.domain.model.Cohort;
+import com.eduhub.people.domain.repository.AdministrativeClassRepository;
 import com.eduhub.people.domain.repository.CohortRepository;
 import com.eduhub.shared.common.ApiResponseFactory;
 import com.eduhub.shared.config.TimeConfig;
@@ -22,6 +24,7 @@ import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.AfterEach;
@@ -45,11 +48,13 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 class CohortControllerTest {
     private static final PeopleRequestValidator REQUEST_VALIDATOR =
             new PeopleRequestValidator(Validation.buildDefaultValidatorFactory().getValidator());
+    private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-12-31T17:00:00Z"), TimeConfig.APPLICATION_ZONE);
 
     private final CohortRepository cohortRepository = mock(CohortRepository.class);
+    private final AdministrativeClassRepository administrativeClassRepository =
+            mock(AdministrativeClassRepository.class);
     private final IdentityFacade identityFacade = mock(IdentityFacade.class);
-    private final ApiResponseFactory apiResponseFactory =
-            new ApiResponseFactory(Clock.fixed(Instant.parse("2026-11-24T00:00:00Z"), TimeConfig.APPLICATION_ZONE));
+    private final ApiResponseFactory apiResponseFactory = new ApiResponseFactory(CLOCK);
     private final Jwt authenticatedJwt = createPrincipal("ACCESS");
     private MockMvc mvc;
 
@@ -62,7 +67,12 @@ class CohortControllerTest {
                         UserInfoResponse.builder().id(7L).role("ACADEMIC_ADMIN").build());
         mvc = MockMvcBuilders.standaloneSetup(new CohortController(
                         apiResponseFactory,
-                        new CohortApplicationService(cohortRepository, identityFacade, REQUEST_VALIDATOR)))
+                        new CohortApplicationService(
+                                cohortRepository,
+                                administrativeClassRepository,
+                                identityFacade,
+                                REQUEST_VALIDATOR,
+                                CLOCK)))
                 .setCustomArgumentResolvers(new AuthenticationPrincipalArgumentResolver())
                 .setControllerAdvice(
                         new CohortExceptionHandler(apiResponseFactory), new GlobalExceptionHandler(apiResponseFactory))
@@ -213,6 +223,95 @@ class CohortControllerTest {
                 .andExpect(jsonPath("$.code").value(4124))
                 .andExpect(jsonPath("$.errors[0].field").value("startYear"));
         verify(cohortRepository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void returnsAStartYearErrorForAValidRangeOutsideTheSystemYear() throws Exception {
+        mvc.perform(post("/api/v1/cohorts")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"startYear\":2026,\"endYear\":2030}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value(1001))
+                .andExpect(jsonPath("$.errors[0].field").value("startYear"));
+        verify(cohortRepository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void updatesAnEarlierCohortAndReturnsTheUpdatedYears() throws Exception {
+        when(cohortRepository.findForUpdate(42L)).thenReturn(Optional.of(existingCohort()));
+
+        mvc.perform(patch("/api/v1/cohorts/42")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"endYear\":2030}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.id").value(42))
+                .andExpect(jsonPath("$.data.cohortCode").value("K8"))
+                .andExpect(jsonPath("$.data.startYear").value(2025))
+                .andExpect(jsonPath("$.data.endYear").value(2030));
+    }
+
+    @Test
+    void returnsConflictForCohortsWithClassHistory() throws Exception {
+        when(cohortRepository.findForUpdate(42L)).thenReturn(Optional.of(existingCohort()));
+        when(administrativeClassRepository.existsByCohort_Id(42L)).thenReturn(true);
+
+        mvc.perform(patch("/api/v1/cohorts/42")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"endYear\":2030}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value(4127));
+    }
+
+    @Test
+    void returnsNotFoundWhenTheCohortCannotBeLockedForAnUpdate() throws Exception {
+        mvc.perform(patch("/api/v1/cohorts/42")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"endYear\":2030}"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value(4126));
+        verifyNoInteractions(administrativeClassRepository);
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+            delimiter = '|',
+            value = {
+                "{}|endYear",
+                "{\"endYear\":null}|endYear",
+                "{\"endYear\":\"2030\"}|endYear",
+                "{\"endYear\":2030.0}|endYear",
+                "{\"endYear\":10000}|endYear",
+                "{\"endYear\":2030,\"startYear\":null}|startYear",
+                "{\"endYear\":2030,\"cohortCode\":null}|cohortCode"
+            })
+    void rejectsInvalidEndYearUpdatesWithoutAccessingBusinessData(String body, String field) throws Exception {
+        mvc.perform(patch("/api/v1/cohorts/42")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value(1001))
+                .andExpect(jsonPath("$.errors[0].field").value(field));
+        verifyNoInteractions(cohortRepository, administrativeClassRepository, identityFacade);
+    }
+
+    @Test
+    void rejectsANonPositiveCohortId() throws Exception {
+        mvc.perform(patch("/api/v1/cohorts/0")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"endYear\":2030}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value(1001))
+                .andExpect(jsonPath("$.errors[0].field").value("cohortId"));
+        verifyNoInteractions(cohortRepository, administrativeClassRepository, identityFacade);
+    }
+
+    private Cohort existingCohort() {
+        var cohort = new Cohort();
+        cohort.setId(42L);
+        cohort.setCohortCode("K8");
+        cohort.setStartYear(2025);
+        cohort.setEndYear(2029);
+        return cohort;
     }
 
     @ParameterizedTest

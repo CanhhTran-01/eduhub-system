@@ -18,6 +18,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import tools.jackson.databind.exc.MismatchedInputException;
 
 /** Giữ lỗi theo trường và HTTP contract của API khóa, không đưa SQL hoặc stacktrace vào response. */
@@ -73,6 +74,18 @@ public class CohortExceptionHandler {
                         CreateCohortRequest.resolveValidationField(fieldError.getField()),
                         fieldError.getDefaultMessage()))
                 .toList();
+        return ResponseEntity.badRequest()
+                .body(apiResponseFactory.validationError(fieldErrors, request.getRequestURI()));
+    }
+
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public ResponseEntity<ApiResponse<Void>> handleInvalidCohortParameters(
+            HandlerMethodValidationException exception, HttpServletRequest request) {
+        var fieldErrors = exception.getBeanResults().stream()
+                .flatMap(parameterErrors -> parameterErrors.getFieldErrors().stream())
+                .map(fieldError -> new FieldErrorDetail(fieldError.getField(), fieldError.getDefaultMessage()))
+                .toList();
+        if (fieldErrors.isEmpty()) fieldErrors = List.of(new FieldErrorDetail("cohortId", "ID khóa phải là số dương"));
         return ResponseEntity.badRequest()
                 .body(apiResponseFactory.validationError(fieldErrors, request.getRequestURI()));
     }

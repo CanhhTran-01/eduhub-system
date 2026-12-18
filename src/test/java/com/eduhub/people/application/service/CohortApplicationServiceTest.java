@@ -7,16 +7,23 @@ import com.eduhub.identity.api.dto.response.UserInfoResponse;
 import com.eduhub.identity.application.exception.IdentityAuthenticationException;
 import com.eduhub.identity.application.facade.IdentityFacade;
 import com.eduhub.people.api.dto.request.CreateCohortRequest;
+import com.eduhub.people.api.dto.request.UpdateCohortEndYearRequest;
 import com.eduhub.people.application.exception.CohortException;
 import com.eduhub.people.application.validation.PeopleRequestValidator;
 import com.eduhub.people.domain.model.Cohort;
+import com.eduhub.people.domain.repository.AdministrativeClassRepository;
 import com.eduhub.people.domain.repository.CohortRepository;
+import com.eduhub.shared.config.TimeConfig;
 import com.eduhub.shared.exception.ErrorCode;
 import jakarta.validation.Validation;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -24,11 +31,14 @@ import org.springframework.security.oauth2.jwt.Jwt;
 class CohortApplicationServiceTest {
     private static final PeopleRequestValidator REQUEST_VALIDATOR =
             new PeopleRequestValidator(Validation.buildDefaultValidatorFactory().getValidator());
+    private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-12-31T17:00:00Z"), TimeConfig.APPLICATION_ZONE);
 
     private final CohortRepository cohortRepository = mock(CohortRepository.class);
+    private final AdministrativeClassRepository administrativeClassRepository =
+            mock(AdministrativeClassRepository.class);
     private final IdentityFacade identityFacade = mock(IdentityFacade.class);
-    private final CohortApplicationService cohortApplicationService =
-            new CohortApplicationService(cohortRepository, identityFacade, REQUEST_VALIDATOR);
+    private final CohortApplicationService cohortApplicationService = new CohortApplicationService(
+            cohortRepository, administrativeClassRepository, identityFacade, REQUEST_VALIDATOR, CLOCK);
     private final Jwt authenticatedJwt = Jwt.withTokenValue("test-token")
             .header("alg", "HS256")
             .subject("academic-user")
@@ -73,12 +83,26 @@ class CohortApplicationServiceTest {
     }
 
     @Test
-    void startsAtK1WhenNoSequenceHasBeenIssued() {
+    void startsAtK1OnTheFirstInstantOfTheNewYearInVietnam() {
         when(cohortRepository.saveAndFlush(any(Cohort.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         var response = cohortApplicationService.createCohort(authenticatedJwt, createCohortRequest(2027, 2030));
 
         assertThat(response.cohortCode()).isEqualTo("K1");
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {2026, 2028})
+    void rejectsOtherStartYearsBeforeAllocatingACode(int startYear) {
+        assertThatThrownBy(() ->
+                        cohortApplicationService.createCohort(authenticatedJwt, createCohortRequest(startYear, 2031)))
+                .isInstanceOfSatisfying(CohortException.class, exception -> {
+                    assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.VALIDATION_ERROR);
+                    assertThat(exception.getField()).isEqualTo("startYear");
+                    assertThat(exception.getFieldMessage()).contains("2027");
+                });
+        verify(cohortRepository).lockForCohortCreation();
+        verifyNoMoreInteractions(cohortRepository);
     }
 
     @Test
@@ -163,6 +187,87 @@ class CohortApplicationServiceTest {
         assertThatThrownBy(
                         () -> cohortApplicationService.createCohort(authenticatedJwt, createCohortRequest(2027, 2031)))
                 .isSameAs(databaseException);
+    }
+
+    @Test
+    void updatesOnlyTheEndYearAndActorOfAnEarlierCohortWithoutClasses() {
+        var cohort = existingCohort(2025, 2029);
+        when(cohortRepository.findForUpdate(42L)).thenReturn(Optional.of(cohort));
+
+        var response = cohortApplicationService.updateCohortEndYear(authenticatedJwt, 42L, updateEndYearRequest(2030));
+
+        assertThat(response.id()).isEqualTo(42L);
+        assertThat(response.cohortCode()).isEqualTo("K8");
+        assertThat(response.startYear()).isEqualTo(2025);
+        assertThat(response.endYear()).isEqualTo(2030);
+        assertThat(cohort.getCodeSequence()).isEqualTo(8);
+        assertThat(cohort.getCreatedBy()).isEqualTo("3");
+        assertThat(cohort.getUpdatedBy()).isEqualTo("7");
+        var updateOrder = inOrder(identityFacade, cohortRepository, administrativeClassRepository);
+        updateOrder.verify(identityFacade).requireCurrentUser(authenticatedJwt);
+        updateOrder.verify(cohortRepository).findForUpdate(42L);
+        updateOrder.verify(administrativeClassRepository).existsByCohort_Id(42L);
+        updateOrder.verifyNoMoreInteractions();
+    }
+
+    @Test
+    void rejectsAnEndYearUpdateWhenTheCohortHasClassHistory() {
+        var cohort = existingCohort(2025, 2029);
+        when(cohortRepository.findForUpdate(42L)).thenReturn(Optional.of(cohort));
+        when(administrativeClassRepository.existsByCohort_Id(42L)).thenReturn(true);
+
+        assertThatThrownBy(() ->
+                        cohortApplicationService.updateCohortEndYear(authenticatedJwt, 42L, updateEndYearRequest(2030)))
+                .isInstanceOfSatisfying(CohortException.class, exception -> assertThat(exception.getErrorCode())
+                        .isEqualTo(ErrorCode.COHORT_END_YEAR_LOCKED_BY_CLASSES));
+        assertThat(cohort.getEndYear()).isEqualTo(2029);
+        assertThat(cohort.getUpdatedBy()).isEqualTo("3");
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+            value = {"2025,2025,endYear", "2025,2024,endYear", "NULL,2030,startYear"},
+            nullValues = "NULL")
+    void rejectsAnEndYearThatDoesNotFitTheStoredStartYear(Integer startYear, int endYear, String field) {
+        var cohort = existingCohort(startYear, startYear == null ? null : 2029);
+        when(cohortRepository.findForUpdate(42L)).thenReturn(Optional.of(cohort));
+
+        assertThatThrownBy(() -> cohortApplicationService.updateCohortEndYear(
+                        authenticatedJwt, 42L, updateEndYearRequest(endYear)))
+                .isInstanceOfSatisfying(CohortException.class, exception -> {
+                    assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.VALIDATION_ERROR);
+                    assertThat(exception.getField()).isEqualTo(field);
+                });
+        assertThat(cohort.getEndYear()).isEqualTo(startYear == null ? null : 2029);
+    }
+
+    @Test
+    void repeatingAnAllowedUpdateDoesNotRewriteTheActor() {
+        var cohort = existingCohort(2025, 2029);
+        when(cohortRepository.findForUpdate(42L)).thenReturn(Optional.of(cohort));
+
+        var response = cohortApplicationService.updateCohortEndYear(authenticatedJwt, 42L, updateEndYearRequest(2029));
+
+        assertThat(response.endYear()).isEqualTo(2029);
+        assertThat(cohort.getUpdatedBy()).isEqualTo("3");
+    }
+
+    private Cohort existingCohort(Integer startYear, Integer endYear) {
+        var cohort = new Cohort();
+        cohort.setId(42L);
+        cohort.setCohortCode("K8");
+        cohort.setCodeSequence(8);
+        cohort.setStartYear(startYear);
+        cohort.setEndYear(endYear);
+        cohort.setCreatedBy("3");
+        cohort.setUpdatedBy("3");
+        return cohort;
+    }
+
+    private UpdateCohortEndYearRequest updateEndYearRequest(int endYear) {
+        var request = new UpdateCohortEndYearRequest();
+        request.setEndYear(endYear);
+        return request;
     }
 
     private CreateCohortRequest createCohortRequest(int startYear, int endYear) {

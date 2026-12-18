@@ -1,6 +1,7 @@
 package com.eduhub.people.application.validation;
 
 import com.eduhub.people.api.dto.request.CreateCohortRequest;
+import com.eduhub.people.api.dto.request.UpdateCohortEndYearRequest;
 import com.eduhub.people.application.exception.CohortException;
 import com.eduhub.people.application.exception.LecturerProfileException;
 import com.eduhub.people.application.exception.ProfileCreationException;
@@ -70,6 +71,13 @@ public class PeopleRequestValidator {
                     CreateCohortRequest.resolveValidationField(getFieldName(violation)),
                     violation.getMessage());
         }
+    }
+
+    public void validateCohortEndYearUpdateRequest(UpdateCohortEndYearRequest request) {
+        if (request == null) throw new CohortException(ErrorCode.VALIDATION_ERROR);
+        var violation = findFirstViolation(request);
+        if (violation != null)
+            throw new CohortException(ErrorCode.VALIDATION_ERROR, getFieldName(violation), violation.getMessage());
     }
 
     private ConstraintViolation<Object> findFirstViolation(Object request) {

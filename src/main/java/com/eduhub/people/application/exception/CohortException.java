@@ -4,7 +4,7 @@ import com.eduhub.shared.exception.BaseException;
 import com.eduhub.shared.exception.ErrorCode;
 import lombok.Getter;
 
-/** Lỗi tạo khóa; thông tin trường được HTTP handler của People chuyển thành response. */
+/** Lỗi thao tác khóa; thông tin trường được HTTP handler của People chuyển thành response. */
 @Getter
 public class CohortException extends BaseException {
     private final String field;

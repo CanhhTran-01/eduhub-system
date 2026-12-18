@@ -14,6 +14,8 @@ import org.springframework.data.repository.query.Param;
 public interface AdministrativeClassRepository extends JpaRepository<AdministrativeClass, Long> {
     List<AdministrativeClass> findByMajorIdAndCohort_IdOrderById(Long majorId, Long cohortId);
 
+    boolean existsByCohort_Id(Long cohortId);
+
     @EntityGraph(attributePaths = "cohort")
     List<AdministrativeClass> findByMajorIdAndCohort_CohortCodeIgnoreCaseAndTrainingTypeAndDeletedFalse(
             Long majorId, String cohortCode, TrainingType trainingType);

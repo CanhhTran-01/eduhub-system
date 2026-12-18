@@ -42,6 +42,9 @@ public enum ErrorCode {
     STUDENT_CLASS_MISMATCH(4115, "Ngành, hệ đào tạo hoặc khóa không khớp với lớp", HttpStatus.BAD_REQUEST),
     COHORT_ALREADY_EXISTS(4124, "Khóa tuyển sinh đã tồn tại", HttpStatus.CONFLICT),
     COHORT_CODE_SEQUENCE_EXCEEDED(4125, "Đã hết dải 99 mã khóa tuyển sinh", HttpStatus.CONFLICT),
+    COHORT_NOT_FOUND(4126, "Không tìm thấy khóa tuyển sinh", HttpStatus.NOT_FOUND),
+    COHORT_END_YEAR_LOCKED_BY_CLASSES(
+            4127, "Khóa đã có lớp nhập học nên không thể sửa năm kết thúc", HttpStatus.CONFLICT),
     ADMISSION_PLAN_ALREADY_EXISTS(
             4141, "Ngành và khóa đã có phương án; hãy mở lại để nhập bổ sung", HttpStatus.CONFLICT),
     ADMISSION_APPLICANT_NOT_FOUND(4142, "Không tìm thấy hồ sơ trong phương án", HttpStatus.NOT_FOUND),
