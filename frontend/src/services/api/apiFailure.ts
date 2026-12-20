@@ -9,6 +9,15 @@ type Endpoint = {
   pattern: RegExp;
 };
 
+// HTTP client và log dùng các tên thao tác này khi chọn thời hạn và ghi chẩn đoán.
+const advisorOperationNames = new Map([
+  ["chatRequest", "chatStatus"],
+  ["cancelChatRequest", "chatCancel"],
+  ["whatIfSnapshot", "simulationSnapshot"],
+  ["whatIfPreview", "simulationPreview"],
+  ["whatIfAnalyze", "simulationAnalyze"],
+]);
+
 const endpoints: Endpoint[] = Object.entries(API_URLS).flatMap(
   ([scope, group]) =>
     Object.entries(group).map(([operation, url]) => {
@@ -18,28 +27,12 @@ const endpoints: Endpoint[] = Object.entries(API_URLS).flatMap(
           : (url as (...ids: string[]) => string)(routeMarker, routeMarker);
       return {
         scope,
-        operation,
+        operation: scope === "ai" ? advisorOperationNames.get(operation) ?? operation : operation,
         template: path.replaceAll(routeMarker, ":id"),
         pattern: new RegExp("^" + path.replaceAll(routeMarker, "[^/]+") + "$"),
       };
     }),
 );
-for (const [operation, path] of Object.entries({
-  chatStream: "/api/v1/ai/chat/stream",
-  chatStatus: `/api/v1/ai/chat-requests/${routeMarker}`,
-  chatCancel: `/api/v1/ai/chat-requests/${routeMarker}/cancel`,
-  simulationSnapshot: "/api/v1/ai/what-if/snapshot",
-  simulationPreview: "/api/v1/ai/what-if/preview",
-  simulationAnalyze: "/api/v1/ai/what-if/analyze",
-})) {
-  endpoints.push({
-    scope: "ai",
-    operation,
-    template: path.replaceAll(routeMarker, ":id"),
-    pattern: new RegExp("^" + path.replaceAll(routeMarker, "[^/]+") + "$"),
-  });
-}
-
 const methods = ["GET", "POST", "PATCH", "PUT", "DELETE"];
 export function requestContext(path: string, method: string) {
   const pathname = path.split(/[?#]/, 1)[0];

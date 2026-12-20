@@ -30,7 +30,6 @@ export const operationActions: Record<keyof typeof ENDPOINTS, string> = {
   studentWeekly: "tải lịch học theo tuần",
   lecturerWeekly: "tải lịch giảng dạy theo tuần",
   semesterWeekly: "tải lịch tuần của kỳ",
-  sendChat: "gửi câu hỏi cho trợ lý",
   chatSessions: "tải lịch sử hội thoại",
   chatSession: "tải hội thoại",
   renameChatSession: "đổi tên hội thoại",

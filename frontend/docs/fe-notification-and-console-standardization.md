@@ -1,19 +1,8 @@
-# Yêu cầu chuẩn hóa thông báo và log console trên FE EduHub
+# Thông báo và log console trên frontend EduHub
 
-## 1. Mục tiêu, phạm vi và nguồn đối chiếu
+## 1. Phạm vi
 
-Chuẩn hóa **toàn bộ phản hồi của các luồng đang có trên giao diện FE**: thành công, thông tin, cảnh báo, đang xử lý, kết quả một phần, bị từ chối, hủy và lỗi. Mọi thông báo thao tác phải đi qua **một hệ thống toast dùng chung, tại góc trên bên phải**, theo hướng thẻ thông báo gọn, ít gây gián đoạn như Claude web trước đây. Đồng thời chuẩn hóa log console để chẩn đoán đúng nguyên nhân, đúng mức độ và không lộ dữ liệu nhạy cảm.
-
-Đây là **yêu cầu triển khai FE**, không phải mô tả tính năng đã hoàn thành. Chỉ việc tạo tài liệu này không thay đổi hành vi ứng dụng.
-
-Nguồn tích hợp duy nhất:
-
-- [API_SPECIFICATION.md](../docs/fe-contract/API_SPECIFICATION.md): hành vi, validation, mã lỗi, xác thực và giới hạn nghiệp vụ.
-- [fe-api-contract.ts](../docs/fe-contract/fe-api-contract.ts): kiểu dữ liệu và URL.
-
-Checkout dùng để viết tài liệu chưa có thư mục `samples/edu-hub-fe/`, nên chưa kiểm kê được component, thư viện toast, lời gọi console hoặc nhánh giao diện thực tế. Các bảng bên dưới bao phủ nhóm luồng trong contract; khi triển khai phải đối chiếu thêm **mọi luồng thực sự tồn tại trong FE**, kể cả thao tác chỉ chạy ở trình duyệt. Không coi danh sách này là bằng chứng FE đã có đầy đủ các chức năng đó.
-
-Phạm vi thay đổi là cách phân loại, diễn đạt, hiển thị và ghi log. Giữ nguyên nghiệp vụ, URL, payload, xác thực, phân quyền và dữ liệu. Không sửa BE, tự thêm API, giả lập thao tác thành công hoặc mở rộng các tính năng chưa được cung cấp. Nếu contract chưa đủ để xác định nguyên nhân, ghi rõ giới hạn tại nhánh liên quan và tiếp tục phần không phụ thuộc.
+Các phần đầu quy định phản hồi thao tác trong EduHub, gồm toast, lỗi tại form và log chẩn đoán. Phần cuối mô tả phương án nhúng chuông thông báo cho sinh viên. Hành vi API được mô tả tại [đặc tả REST](./API_SPECIFICATION.md) và [contract TypeScript](./fe-api-contract.ts).
 
 ## 2. Một nơi hiển thị thông báo cho toàn ứng dụng
 
@@ -49,8 +38,6 @@ Không xóa lỗi field, báo cáo từng dòng hoặc nội dung nghiệp vụ 
 - Mỗi thẻ gồm icon trạng thái, tiêu đề ngắn, mô tả khi cần, nút đóng và tối đa một hành động chính có ý nghĩa. Không dùng màu làm dấu hiệu duy nhất.
 - Toast nằm trên modal/drawer và không bị cắt bởi `overflow` của trang. Không chiếm focus khi xuất hiện; chỉ nút đóng/hành động nhận focus theo thao tác bàn phím.
 - Nội dung render như văn bản an toàn. Không đưa HTML từ response hoặc `Error.message` vào DOM. Không cắt mất nguyên nhân quan trọng; nội dung dài phải mở được chi tiết.
-
-Đây là định hướng hình thức theo yêu cầu “giống Claude web ngày trước”, không phải yêu cầu sao chép chính xác một phiên bản giao diện chưa có ảnh tham chiếu.
 
 ### 3.2. Loại, thời gian và khả năng tiếp cận
 
@@ -303,21 +290,9 @@ Ví dụ log một lần cho lỗi sai giai đoạn lớp khi nhập điểm qu�
 - Không `JSON.stringify` toàn request/response/error để “đủ thông tin”. Chuẩn hóa lỗi không phải sao chép dữ liệu vào log.
 - Gom log khi nhiều request lỗi do cùng sự cố phiên/kết nối hoặc một polling lặp lại; giữ được mốc bắt đầu, thay đổi nguyên nhân và khôi phục khi cần, không spam mỗi lần poll.
 
-## 8. Trình tự triển khai trên FE
+## 8. Tiêu chí nghiệm thu
 
-1. **Kiểm kê tại source FE thực tế.** Tìm các API toast/notification, `alert`, banner, thông báo trong form/modal, lời gọi `console.*`, `catch`, interceptor, callback success/error, callback polling và SSE. Ghi nhận đủ luồng từ đăng nhập đến các chức năng theo role và thao tác cục bộ; không chỉ tìm chuỗi “lỗi”. Dùng ma trận ở mục 6 đối chiếu, không mở rộng sang source BE.
-2. **Chốt nơi dùng chung trong cấu trúc hiện có.** Tái sử dụng host/provider, API client và logger thích hợp; đưa host lên gốc nếu cần. Không cài thêm một hệ toast thứ hai hoặc tạo nhiều lớp wrapper cùng trách nhiệm.
-3. **Chuẩn hóa failure và kết quả.** Phân biệt response JSON, bytes, SSE, lỗi mạng, timeout, abort, lỗi parse, nghiệp vụ và trạng thái tác vụ. Giữ errors theo field, dữ liệu kết quả một phần và khả năng chưa xác định của thao tác ghi.
-4. **Gom nội dung thông báo theo ngữ cảnh.** Dùng khóa ngữ nghĩa như `processScores.classPhaseNotAllowed`, `processScores.noEligibleEnrollments`, `courseGrades.gradeLocked`; cùng một điều kiện dùng cùng nội dung, các điều kiện khác nhau không dùng chung khóa chỉ vì cùng disable nút.
-5. **Chuyển từng luồng sang cơ chế chung.** Chỉ định nơi phát kết quả cuối, chặn thông báo/log trùng, giữ dữ liệu nhập và lỗi chi tiết. Xử lý các nhánh success, info, warning, pending, cancel và unknown cùng với error.
-6. **Kiểm tra điều hướng và bất đồng bộ.** Xử lý response cũ, refresh đồng thời, polling, kết thúc SSE, đóng modal/popup và reload sau ghi. Không tự retry thao tác ghi hoặc tự chấp nhận các cờ xác nhận.
-7. **Rà soát phần thay đổi.** Loại các đường thông báo cũ đã thay thế; giữ nguyên comment người dùng viết để học. Comment/TODO mới bằng tiếng Việt có dấu. Ghi TODO đúng chỗ cho giới hạn contract thực sự còn thiếu, không dùng TODO để bỏ dở nội dung thuộc yêu cầu này.
-
-Không cần chép lại toàn bộ bảng mã lỗi vào tài liệu mới. Contract tiếp tục là nơi mô tả API; danh mục thông báo FE chịu trách nhiệm chọn câu theo thao tác và dữ liệu thật.
-
-## 9. Tiêu chí nghiệm thu
-
-### 9.1. Hiển thị và tính nhất quán
+### 8.1. Hiển thị và tính nhất quán
 
 - [ ] Toàn ứng dụng chỉ có một vùng toast góc trên bên phải, kể cả đăng nhập, modal/drawer và sau điều hướng.
 - [ ] Mọi thông báo thao tác thuộc các luồng hiện có đã được rà soát, gồm success/info/warning/loading/partial/cancel/error/unknown; không chỉ các khối `catch`.
@@ -325,7 +300,7 @@ Không cần chép lại toàn bộ bảng mã lỗi vào tài liệu mới. Con
 - [ ] Mỗi thao tác chỉ chốt một toast kết quả; không có cặp toast thành công + thất bại do reload sau lưu hoặc toast lặp từ interceptor và trang.
 - [ ] Toast dùng được bằng bàn phím/trình đọc màn hình, đúng theme, không che modal quan trọng, không tràn trên mobile; timer và giảm chuyển động hoạt động đúng.
 
-### 9.2. Ngữ nghĩa bắt buộc phải kiểm tra
+### 8.2. Ngữ nghĩa bắt buộc phải kiểm tra
 
 - [ ] Lớp sai giai đoạn có sinh viên không bị báo thành không có sinh viên; lớp `CLOSED`/`COMPLETED` không bị chặn nhập điểm chỉ vì tên trạng thái.
 - [ ] Đang tải, tải lỗi, chưa chọn lớp, roster lịch sử có người và bảng nhập điểm không có lượt `REGISTERED` được phân biệt.
@@ -342,10 +317,49 @@ Không cần chép lại toàn bộ bảng mã lỗi vào tài liệu mới. Con
 - [ ] Tải mẫu/xuất file xử lý đúng bytes và JSON lỗi, không hứa tệp đã được lưu xuống máy khi trình duyệt chưa xác nhận.
 - [ ] Mã lạ, HTML/proxy, JSON sai và lỗi kết nối có fallback cụ thể theo thao tác, không lộ chi tiết nội bộ hoặc bịa nguyên nhân.
 
-### 9.3. Log và xác minh triển khai
+### 8.3. Log và xác minh triển khai
 
 - [ ] Các lỗi cần chẩn đoán đi qua logger chung, đúng mức; không còn log nguyên request/response/error hoặc lặp cùng lỗi qua nhiều tầng.
 - [ ] Log không có thông tin xác thực, PII, điểm chi tiết, nội dung chat/email/tệp; production không bật log debug.
 - [ ] Unit test FE tập trung vào các rủi ro thật: chọn nguyên nhân khác nhau khi cùng chặn nút, partial success, null/0, blob lỗi, kết quả ghi chưa xác định, chống trùng, response cũ và trạng thái SSE/polling. Mock API, không gọi BE/DB thật.
 - [ ] Chạy lint/typecheck/build và unit test phù hợp với công cụ FE hiện có; kiểm tra giao diện desktop/mobile và thao tác bàn phím. Không bổ sung integration test hoặc chạy Maven/kiểm thử BE cho thay đổi này.
 - [ ] Phần bàn giao triển khai nêu rõ luồng đã rà soát, kiểm tra đã chạy và giới hạn contract còn lại. Không mô tả tài liệu này hoặc mock test như bằng chứng đã kiểm chứng runtime BE.
+
+## 9. Chuông thông báo cho sinh viên
+
+Phương án tích hợp widget `v0.1.0` cho thông báo công bố lịch học phần và cập nhật điểm thi. Phần này mô tả công việc cần triển khai với Notification Service.
+
+### Cài và đặt chuông
+
+```bash
+npm install "github:CanhhTran-01/notification-bell-widget#v0.1.0"
+```
+
+1. Import `NotificationBell`, `NotificationProvider` và stylesheet `notification-bell-widget/styles.css`. Commit dependency và lockfile cùng thay đổi tích hợp.
+2. Đặt chuông cạnh thông tin tài khoản trong [StudentLayout](../src/layouts/StudentLayout.tsx). Layout này được dùng lại cho giảng viên qua `AdminLayout`, nên chỉ mount provider và chuông khi `role === "student"`, có phiên thật, có `session.user.id` và đã hoàn thành bước đổi mật khẩu lần đầu. Đặt một provider cho chuông trong phiên hiện tại. Màn trợ lý AI đang có nhánh layout riêng; bản thực hành đặt chuông ở header cổng sinh viên.
+3. Truyền `recipientId` là `String(session.user.id)` và `apiBaseUrl` là `/api/v1` khi chạy qua proxy cùng origin. ID này là User ID từ phiên đăng nhập EduHub, khớp `recipient.userId` do `eduhub-system` gửi.
+4. Thử với backend thật và tài khoản test. Điểm bắt đầu của luồng là thao tác công bố hoặc cập nhật điểm bên học vụ. FE đọc thông báo từ Notification Service và dữ liệu lịch, điểm từ API EduHub hiện có.
+
+### Mở đúng màn hình
+
+Dùng `onNotificationClick` và `getNotificationTarget(notification)`, sau đó gọi `onNavigate` hiện có của EduHub theo bảng sau. [LiveAccountPage](../src/pages/auth/LiveAccountPage.tsx) đã có trang đích cho cả hai page ID.
+
+| `action.type` | `entityId` | Điều hướng trong lần thực hành |
+| --- | --- | --- |
+| `TIMETABLE_PUBLICATION` | ID kỳ học | `onNavigate("register")` để xem Đăng ký học phần và lịch lớp đã công bố. Nếu kỳ thông báo khác kỳ đang hiển thị, giữ kỳ hợp lệ mà màn đăng ký trả về. |
+| `COURSE_GRADE` | `enrollmentId` của sinh viên | `onNavigate("academic")` tới Học vụ cá nhân. Dùng dữ liệu bảng điểm theo phiên hiện tại. Nếu triển khai chọn hoặc đánh dấu một dòng, đối chiếu ID với dữ liệu bảng điểm được trả về. |
+
+Hai màn hiện có là mức điều hướng tối thiểu. Với action thiếu dữ liệu hoặc loại chưa hỗ trợ, giữ trang hiện tại. Với trang học vụ đang mở sẵn, kiểm tra kết quả tải mới sau khi nhận thông báo để tránh hiển thị bảng điểm đã cũ.
+
+### Kết nối local và môi trường triển khai
+
+[Vite config hiện tại](../vite.config.ts) chuyển `/api` tới EduHub System cổng `8080`. Thêm proxy cụ thể `/api/v1/users/notifications` **trước** quy tắc `/api`, trỏ tới Notification Service local mặc định ở `http://localhost:8081`. Giữ nguyên đường dẫn khi chuyển tiếp. Quy tắc này cần phục vụ REST lẫn SSE tại `/api/v1/users/notifications/stream/subscribe/{recipientId}`.
+
+Staging và production dùng reverse proxy hoặc gateway cùng origin hỗ trợ SSE lâu dài và tắt buffering. EduHub đang dùng Bearer cho API nghiệp vụ, còn widget `v0.1.0` dùng native `EventSource` và chưa có chỗ truyền Bearer header vào REST hay SSE. Trước khi dùng dữ liệu thật, chốt cách gateway hoặc backend xác thực phiên và kiểm tra `recipientId` cho cả hai luồng. Bản thực hành với Notification Service theo cấu hình demo dùng tài khoản và dữ liệu test.
+
+### Nghiệm thu
+
+- Sinh viên nhận đúng sự kiện, số chưa đọc tăng và bấm thông báo mở đúng trang. Tài khoản sinh viên ngoài phạm vi giữ danh sách của riêng mình.
+- Tài khoản giảng viên, học vụ, quản trị và sinh viên đang ở bước đổi mật khẩu lần đầu nằm ngoài phạm vi nhúng.
+- Đổi tài khoản hoặc đăng xuất rồi đăng nhập lại hiển thị dữ liệu của phiên mới. Mô phỏng gián đoạn SSE và xác nhận badge đồng bộ lại khi kết nối phục hồi.
+- Thông báo điểm chỉ có nội dung báo cập nhật. Giá trị điểm nằm ở bảng điểm đọc theo phiên sinh viên.

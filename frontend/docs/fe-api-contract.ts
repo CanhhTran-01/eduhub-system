@@ -178,8 +178,11 @@ export interface CohortResponse {
 }
 // Tạo khóa dùng chung cho các ngành; không gửi mã/STT hoặc field khác, kể cả null.
 export interface CreateCohortRequest {
-  startYear: number; // Số nguyên 1–9998, duy nhất kể cả lịch sử đã xóa mềm.
+  startYear: number; // Năm hiện tại theo giờ Việt Nam, duy nhất kể cả lịch sử đã xóa mềm.
   endYear: number; // Số nguyên 2–9999 và lớn hơn startYear; không cố định thời gian đào tạo.
+}
+export interface UpdateCohortEndYearRequest {
+  endYear: number; // Số nguyên 2–9999 và lớn hơn năm bắt đầu đã lưu.
 }
 export interface MajorResponse {
   id: ID;
@@ -275,7 +278,7 @@ export interface AdmissionScopeQuery {
 }
 export interface CreateAdmissionPlanFromFileForm extends AdmissionScopeQuery {
   file: File; // Mẫu XLSX bắt buộc có mã ngành và mã khóa; gửi multipart, convert các số thành chuỗi FormData.
-  // Mẫu tải hiện tại có header dòng 7, hồ sơ từ dòng 8; bố cục mẫu cũ còn nhận được mô tả tại ADMISSION_WORKFLOW.md.
+  // Mẫu tải hiện tại có header dòng 7, hồ sơ từ dòng 8; API_SPECIFICATION.md mô tả cách dùng mẫu và định dạng tệp.
   // Sĩ số chỉ đọc từ SystemConfig; không gửi ba ngưỡng hoặc tham số ngoài contract.
 }
 export interface ImportAdmissionApplicantsForm {
@@ -1161,34 +1164,37 @@ export interface CitationResponse {
 export interface ChatResponse {
   sessionId: string;
   messageId: string;
-  content: string;
+  content: string; // Văn bản do BE cấp, có thể gồm thông tin có nguồn, dữ kiện còn thiếu hoặc lời đáp ngoài phạm vi.
   citations: CitationResponse[];
   payload?: Nullable<AdvisorMessagePayloadResponse>; // content vẫn là text; payload khôi phục bảng và ngữ cảnh.
 }
 export interface AdvisorChatRequest {
   message: string; // Không blank, tối đa 2.000 ký tự.
   clientRequestId: string; // UUID bắt buộc; giữ nguyên khi cần xác định request gửi trùng.
-  sessionId?: Nullable<string>; // Tối đa 20 ký tự; bỏ/null/blank chỉ tạo phiên khi lưu xong.
-  model?: Nullable<string>; // Dùng tên trong chatConfig. Bỏ hoặc null dùng model mặc định của BE.
-  think?: Nullable<boolean>; // Bỏ hoặc null dùng mặc định khi model hỗ trợ công tắc.
+  sessionId?: Nullable<string>; // Dùng cùng ID khi hỏi tiếp để router đọc lịch sử. Tối đa 20 ký tự; bỏ/null/blank chỉ tạo phiên khi lưu xong.
+  model?: Nullable<string>; // Model trả lời hoặc chạy Agent từ chatConfig. Bỏ/null dùng model chat mặc định.
+  think?: Nullable<boolean>; // Thinking cho bước trả lời. Bỏ/null dùng mặc định khi model hỗ trợ công tắc.
 }
 export interface AdvisorChatModelResponse {
   name: string;
   supportsThinking: boolean;
 }
 export interface AdvisorChatConfigResponse {
-  defaultModel: string; // Có thể chưa được cài. Nếu vắng trong models, FE yêu cầu chọn model khả dụng.
+  defaultModel: string; // Giá trị do BE cấu hình. Nếu vắng trong models, FE yêu cầu chọn model khả dụng.
   thinkDefault: boolean;
   models: AdvisorChatModelResponse[];
 }
 // Body chỉ nhận các field của AdvisorChatRequest. Danh tính luôn lấy từ JWT.
+// BE chọn nhà cung cấp, model và khóa phân loại từ cấu hình máy chủ. Lỗi cấu hình, lỗi API hoặc thiếu action hợp lệ phát agent.error 4605.
+// Công cụ nhanh điền mẫu vào ô chat. Model intent phân loại theo message cuối cùng đã gửi và chuyển tác vụ học vụ cho Agent.
+// Với yêu cầu kết hợp, BE đưa các đoạn tài liệu tìm được cho Agent tự chọn tool và giữ kết quả tool khi thiếu nguồn.
 // BE tự đọc các cặp hỏi–đáp gần nhất của sessionId theo giới hạn cấu hình máy chủ.
 // Công cụ được BE cấp cho model; thiếu đầu vào có thể hỏi rõ, thiếu capability/kết quả thì nêu giới hạn.
 // Prompt hướng dẫn chỉ gọi tool cần thiết; FE không giả định số lượng/thứ tự tool hoặc luôn có payload hồ sơ.
 // Phạm vi và giới hạn của chỉ dẫn chọn tool xem API_SPECIFICATION.md mục 11.
 // Lời đáp chat/What-If được prompt yêu cầu dùng tiếng Việt; ngoại lệ tên/mã và giới hạn xem cùng mục 11.
 // Mô tả tool/tham số gửi model dùng tiếng Anh; nhãn displayMessage của trace vẫn bằng tiếng Việt.
-// Quy tắc dùng tool chung ở system-prompt; cách xử lý đầu vào riêng ở mô tả tool/tham số, xem cùng mục 11.
+// Quy tắc dùng tool chung ở prompt academic-agent; cách xử lý đầu vào riêng ở mô tả tool/tham số, xem cùng mục 11.
 // Popup What-If độc lập chat: không tạo session/message, không có cờ khóa môn.
 export interface GpaSimulationRequest {
   // BE tự xác định kỳ hiện tại; không gửi semesterId hoặc mục tiêu từ FE.
@@ -1277,6 +1283,7 @@ export interface GpaGoalResponse {
   calculatedAt: LocalDateTime;
   message: string; // Giải thích/trạng thái từ BE; không suy kết luận chỉ từ HTTP 200.
 }
+// SEMESTER_OVERVIEW áp dụng cho toàn bộ môn đăng ký kỳ hiện tại với courseReferences=[]; COURSE_IMPACT áp dụng cho môn được chọn.
 export type PrerequisiteAnalysisScope = "SEMESTER_OVERVIEW" | "COURSE_IMPACT";
 export type PrerequisiteAnalysisStatus = "COMPLETED" | "NEEDS_CLARIFICATION" | "DATA_INCOMPLETE" | "SEARCH_LIMIT_REACHED";
 export type AcademicRequirementStatus = "SATISFIED" | "BLOCKED" | "INSUFFICIENT_DATA";
@@ -1333,12 +1340,12 @@ export interface MinimumExamScoreResponse {
   status: MinimumExamScoreStatus;
   subjectName?: Nullable<string>; // Tên môn chỉ có thể xuất hiện trong payload lịch sử cũ.
   componentScore1: Nullable<number>;
-  componentScore2: Nullable<number>; // Điểm nhập thử từ message; 0 khác chưa nhập.
+  componentScore2: Nullable<number>; // TP2, còn gọi là điểm giữa kỳ. Đây là điểm nhập thử, 0 là điểm hợp lệ.
   processScore: Nullable<number>;
-  targetGradeLetter: Nullable<string>; // Từ mức này trở lên, không phải đúng một khoảng điểm chữ.
+  targetGradeLetter: Nullable<string>; // Từ mức này trở lên. Dấu + phân biệt hai mốc, ví dụ D và D+.
   targetMinimumScore10: Nullable<number>;
-  minimumExamScore: Nullable<number>; // Điểm thi theo bước 0,001 khi giải một mốc điểm chữ.
-  minimumExamScoreTwoDecimals: Nullable<number>; // Làm tròn lên an toàn nếu UI chỉ nhập hai chữ số.
+  minimumExamScore: Nullable<number>; // Điểm thi KTHP theo bước 0,001 khi giải một mốc điểm chữ.
+  minimumExamScoreTwoDecimals: Nullable<number>; // “Điểm thi KTHP cần đạt” trong popup khi nhập hai chữ số.
   achievedCourseScore10: Nullable<number>;
   achievedGradeLetter: Nullable<string>;
   maximumCourseScore10: Nullable<number>; // Tổng kết khi thi 10; chứng minh UNREACHABLE nếu vẫn dưới mục tiêu.
@@ -1352,14 +1359,14 @@ export interface AdvisorMessagePayloadResponse {
   schemaVersion: 1 | 2 | 3; // BE ghi phiên bản 3; vẫn đọc phiên bản 1, 2 và text cũ.
   type: "eduhub.advisor.message";
   text: string;
-  clarification: boolean;
+  clarification: boolean; // Đánh dấu câu hỏi làm rõ đã lưu khi còn thiếu chủ đề hoặc chi tiết cần thiết. Backend dùng dấu hiệu này ở lượt tiếp theo.
   academicProfile: Nullable<AdvisorAcademicProfileResponse>;
   gpaGoal: Nullable<GpaGoalResponse>;
   prerequisiteImpact?: Nullable<PrerequisiteImpactResponse>;
   examScore?: Nullable<MinimumExamScoreResponse>;
   academicProgress?: Nullable<AcademicProgressResponse>;
   graduationGoal?: Nullable<GraduationGoalResponse>;
-  sourceWarning?: Nullable<string>; // BE trả khi lượt tra cứu không còn nguồn khả dụng.
+  sourceWarning?: Nullable<string>; // Hiển thị ở dòng cuối nếu thiếu nguồn. text đã bỏ phần giải thích quy chế thiếu căn cứ.
 }
 // Hai tool này vẫn đi qua streamChat và nhận điều kiện học vụ từ message.
 export interface AcademicProgressResponse {
@@ -1389,7 +1396,7 @@ export interface GraduationGoalResponse {
   status: GraduationGoalStatus;
   curriculumId: Nullable<ID>;
   historyComplete: boolean;
-  targetGpa: Nullable<number>; // Chỉ đọc targetGpa từ Profile, không lấy semesterTargetGpa thay thế.
+  targetGpa: Nullable<number>; // Tool đọc mục tiêu tốt nghiệp đã lưu trong Profile, giữ null nếu chưa đặt.
   cumulativeGpa: Nullable<number>;
   currentGradedCredits: Nullable<number>; // Null khi chưa đọc được đủ nguồn; 0 nghĩa đã đọc và chưa có tín chỉ tính GPA.
   requiredGraduationCredits: Nullable<number>;
@@ -1468,20 +1475,20 @@ export interface AdvisorEventResponse<TPayload> {
 export interface AdvisorEventPayloads {
   "agent.started": { clientRequestId: string };
   "agent.heartbeat": Record<string, never>;
-  "agent.intent_preview": { displayMessage: string; text?: string; replace?: boolean }; // BE gửi từng đoạn intent trước hoặc sau agent.intent_classified. displayMessage tích lũy trong từng đoạn.
-  "agent.intent_classified": { displayMessage: string }; // Chốt đoạn intent đang sinh và thêm bước mới bên dưới, giữ bước phân tích.
-  "tool.started": AdvisorToolEventResponse & { displayMessage: string };
+  "agent.intent_preview": { displayMessage: string; text?: string; replace?: boolean }; // BE phát lời mở đầu hoặc chuyển giao khi router sinh văn bản khả dụng, tương ứng trước và sau agent.intent_classified. displayMessage tích lũy trong từng đoạn.
+  "agent.intent_classified": { displayMessage: string }; // Hiện “Đã xác định yêu cầu” giữa lời mở đầu và lời chuyển giao.
+  "tool.started": AdvisorToolEventResponse & { displayMessage: string }; // Phát khi backend tra cứu trực tiếp hoặc tool do model gọi bắt đầu chạy.
   "tool.completed": AdvisorToolEventResponse;
   "tool.failed": AdvisorToolEventResponse & { code: number; displayMessage: string };
   "agent.synthesizing": { displayMessage: string }; // Hiện khi model xử lý kết quả tool. Gỡ khi chạy tool mới, có text hoặc kết thúc.
-  "text.preview": { text: string; replace: boolean }; // replace=true cập nhật đoạn hiện tại, text rỗng đóng đoạn. FE giữ văn bản đã hiện khi lượt gián đoạn.
+  "text.preview": { text: string; replace: boolean }; // Phát dần câu trả lời từ model Ollama hoặc lời đáp ngoài phạm vi từ router. Nếu nguồn mất hiệu lực trước lúc lưu, replace=true thay đoạn xem trước bằng nội dung đã lưu.
   "agent.verifying": { displayMessage: string }; // FE hiện tối thiểu 3 giây trước khi hiển thị kết quả thành công.
   "ui.component": AdvisorUiComponentResponse;
   "context.updated": { academicProfile: AdvisorAcademicProfileResponse } | { gpaGoal: GpaGoalResponse }
     | { prerequisiteImpact: PrerequisiteImpactResponse } | { examScore: MinimumExamScoreResponse }
     | { academicProgress: AcademicProgressResponse } | { graduationGoal: GraduationGoalResponse };
-  "text.delta": { delta: string }; // Backend hậu kiểm văn bản và trích dẫn trước khi phát.
-  "agent.completed": ChatResponse; // Hiện kết quả bên dưới text đã stream, dùng content khi chưa có text xem trước.
+  "text.delta": { delta: string }; // Backend hậu kiểm văn bản và tách nguồn riêng trước khi phát.
+  "agent.completed": ChatResponse; // Chốt nội dung đã lưu, nguồn, dữ liệu học vụ và payload.sourceWarning. Nếu thiếu nguồn, dùng content đã hậu kiểm.
   "agent.cancelled": { reason: string };
   "agent.limit_reached": { reason: string };
   "agent.error": { reason: "ERROR"; code: number; message: string };
@@ -1553,7 +1560,7 @@ export interface KnowledgeSourceUploadMatchResponse {
   effectiveDate: Nullable<LocalDate>;
 }
 export interface SimilarKnowledgeSourceResponse extends KnowledgeSourceUploadMatchResponse {
-  similarityPercent: number; // Điểm tổng do BE tính trên thang 0–100.
+  similarityPercent: number; // Điểm 0–100, JSON luôn có một chữ số sau dấu chấm, làm tròn HALF_UP.
   canReplace: boolean; // Nếu true, có thể chọn id này làm prevSourceId; BE kiểm tra lại khi lưu.
 }
 export interface KnowledgeSourceSimilarUploadResponse {
@@ -1588,7 +1595,7 @@ export interface KnowledgeSourceResponse {
   errorMessage: Nullable<string>;
   embeddingModel: Nullable<string>;
   embeddingModelVersion: Nullable<string>; // Metadata cũ. Worker Ollama ghi null khi nạp hoặc xử lý lại.
-  chunkCount: number;
+  chunkCount: number; // Số chunk đã lập chỉ mục, tính cả các chunk có nội dung lặp ở ranh giới.
 }
 // Upload dùng API_URLS.ai.knowledgeSources. Khi xác nhận, gửi cùng file qua cùng POST với confirmSimilar=true.
 // Sau khi upload/reprocess trả 202, poll GET để nhận ACTIVE/FAILED. GET lịch sử có Cache-Control no-store.
@@ -1604,6 +1611,7 @@ export const API_URLS = {
   cohorts: {
     list: API_BASE_PATH + "/cohorts", // GET trả CohortResponse[], ID giảm dần; có cả khóa cũ.
     create: API_BASE_PATH + "/cohorts", // POST CreateCohortRequest, 201 trả CohortResponse trong ApiResponse.
+    updateEndYear: (id: ID) => API_BASE_PATH + "/cohorts/" + encodePathId(id), // PATCH, 200 trả CohortResponse.
   },
   majors: {
     list: API_BASE_PATH + "/majors", // GET trả MajorResponse[], mã ngành tăng dần; gồm ACTIVE/INACTIVE.

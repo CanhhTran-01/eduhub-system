@@ -40,7 +40,6 @@ export const ENDPOINTS = {
   studentWeekly: { method: "GET", url: API_URLS.timetables.studentWeekly },
   lecturerWeekly: { method: "GET", url: API_URLS.timetables.lecturerWeekly },
   semesterWeekly: { method: "GET", url: API_URLS.timetables.semesterWeekly },
-  sendChat: { method: "POST", url: API_URLS.ai.chat },
   chatSessions: { method: "GET", url: API_URLS.ai.sessions },
   chatSession: { method: "GET", url: API_URLS.ai.session },
   renameChatSession: { method: "PATCH", url: API_URLS.ai.renameSession },

@@ -1,19 +1,6 @@
 # Hướng dẫn phát triển
 
-Đọc [hướng dẫn tích hợp](./API-INTEGRATION.md), [đặc tả REST](./API_SPECIFICATION.md) và [contract TypeScript](./fe-api-contract.ts) trước khi thay đổi luồng API. Chỉ tra hai file contract trong thư mục này để xác định URL, request, response và hành vi backend.
-
-Mã HTTP dùng [httpClient.ts](../src/services/api/httpClient.ts), [client.ts](../src/pages/live/client.ts), [AuthContext.tsx](../src/context/AuthContext.tsx) và [advisorClient.ts](../src/services/api/advisorClient.ts). [backendContract.ts](../src/services/api/backendContract.ts) ánh xạ thao tác giao diện sang URL/method. Các sai lệch còn tồn tại được ghi tại [API-AUDIT.md](./API-AUDIT.md).
-
-[apiContract.ts](../src/services/api/apiContract.ts) là bản contract đang dùng trong mã nguồn và cần đồng bộ với bản bàn giao; [dto.ts](../src/types/dto.ts), fixtures và snapshot Java còn phục vụ các luồng demo. Không lấy mô hình demo làm request cho API thật hoặc dùng MSSV/mã lớp thay ID. Không đoán ID từ tên hiển thị.
-
-Chạy từ thư mục gốc frontend:
-
-```powershell
-npm.cmd test
-npm.cmd run build
-```
-
-Build đã bao gồm TypeScript strict. Nếu cần kiểm tra riêng, chạy `npm.cmd run typecheck`. Kiểm thử HTTP thật theo [ma trận nghiệm thu](./ACCEPTANCE-MATRIX.md); unit test, render tĩnh và snapshot không thay thế việc này.
+Dùng [đặc tả REST](./API_SPECIFICATION.md) và [contract TypeScript](./fe-api-contract.ts) khi chỉnh API. [apiContract.ts](../src/services/api/apiContract.ts) xuất lại bảng URL chuẩn. [dto.ts](../src/types/dto.ts) và dữ liệu mô phỏng phục vụ luồng demo. Khi viết form, lấy ID từ response và dùng đúng kiểu request của API. Xem [hướng dẫn tích hợp](./API-INTEGRATION.md) để tìm cấu hình và caller theo màn hình.
 
 ## Bố cục và popup
 
@@ -23,8 +10,21 @@ Nhãn và thông báo khi người dùng xóa dữ liệu dùng từ “Xóa”.
 
 ## Thông báo thao tác
 
-Dùng `useUI().notify(message)` cho thành công, tự tắt sau 2,5 giây; `notifyError(message)` cho lỗi, giữ đến khi đóng hoặc thao tác tiếp theo. Tiện ích ngoài React dùng [announce](../src/utils/notifications.ts). Lỗi form giữ nội dung tại form. Không báo thành công trước khi request hoàn tất. Xuất tệp chỉ xác nhận đã tạo tệp/bắt đầu tải, không khẳng định đã lưu trên máy người dùng.
+[UIContext](../src/context/UIContext.tsx) cung cấp `notify` và `notifyError` cho React. Mã ngoài React dùng [announce](../src/utils/notifications.ts). Dùng [chuẩn thông báo và log](./fe-notification-and-console-standardization.md) khi sửa phản hồi thao tác, lỗi field và kết quả tải tệp.
+
+## Kiểm thử
+
+Chạy từ thư mục `frontend`:
+
+```powershell
+npm.cmd test
+npm.cmd run build
+```
+
+`npm test` kiểm tra demo, HTTP/SSE giả lập, URL và method đã khai báo trong đặc tả REST. [dto-snapshot.ts](../tests/dto-snapshot.ts) dùng [snapshot Java lịch sử](../tests/develop-contract.json) làm fixture hồi quy. Giữ SHA và nội dung gốc của fixture để các kiểm tra DTO demo còn ý nghĩa. DTO và kiểu enum của API hiện tại theo contract chuẩn.
+
+`npm run build` kiểm tra TypeScript và tạo bundle. Dùng `npm.cmd run typecheck` khi cần chạy riêng TypeScript. [Checklist nghiệm thu](./API-INTEGRATION.md#nghiệm-thu-với-backend-thật) dành cho HTTP thật và kết quả nghiệp vụ.
 
 ## Quản lý tài liệu
 
-Mô tả REST và DTO tại hai file nguồn chuẩn; tài liệu hướng dẫn dẫn liên kết đến chúng. Khi cập nhật contract, kiểm tra caller, payload, enum, null, mã lỗi, phần API chưa có và phạm vi kiểm thử. Không sửa snapshot lịch sử để làm cho kiểm thử khớp một backend khác.
+Khi contract đổi, đối chiếu caller, payload, enum, giá trị vắng mặt và `null`, mã lỗi và phạm vi kiểm thử. Ghi hành vi API tại hai tệp contract và dẫn liên kết từ hướng dẫn.

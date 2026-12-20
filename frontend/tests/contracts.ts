@@ -1351,12 +1351,62 @@ assert.equal(advisorTerminalOutcome("LIMIT_REACHED").tone, "warning");
 assert.equal(advisorTerminalOutcome("FAILED").tone, "error");
 assert.match(advisorTerminalOutcome("FAILED", 4609).message!, /tải lại hội thoại/);
 assert.equal(advisorTerminalOutcome("COMPLETED").message, "");
-import { ENDPOINTS } from "../src/services/api/backendContract";
+import { API_URLS as canonicalApiUrls } from "../docs/fe-api-contract";
+import { requestContext } from "../src/services/api/apiFailure";
+import { API_URLS, ENDPOINTS } from "../src/services/api/backendContract";
 import { legacyRoomCodes, roomCodeFor, roomInput, validateRoom, searchRooms } from "../src/services/academic/rooms";
-const integrationDocs = readFileSync("docs/LIVE_API_COVERAGE.md","utf8");
-const documented = Array.from(integrationDocs.matchAll(/\|\s*(GET|POST|PUT|PATCH|DELETE)\s*\|\s*`(\/api\/v1\/[^`]+)`/g), m=>m[1]+" "+m[2].replace(/\{[^}]+\}/g,"7"));
-const implemented = Object.entries(ENDPOINTS).map(([name,e])=>e.method+" "+(typeof e.url==="string"?e.url:(e.url as (id:number|string)=>string)(name === "admissionApplicantUpdate" || name === "admissionApplicantDelete" ? "7/applicants/7" : 7)));
-assert.deepEqual(implemented.sort(),documented.sort());
+
+const apiSpecification = readFileSync("docs/API_SPECIFICATION.md", "utf8");
+const examplePathId = 7;
+const normalizeDocumentedPath = (path: string) =>
+  path.replace(/\{[\w-]+\}/g, String(examplePathId));
+const specificationPaths = new Set(
+  Array.from(
+    apiSpecification.matchAll(/\/api\/v1(?:\/[\w-]+|\/\{[\w-]+\})+/g),
+    ([path]) => normalizeDocumentedPath(path),
+  ),
+);
+const canonicalPaths = Object.values(canonicalApiUrls).flatMap((endpointGroup) =>
+  Object.values(endpointGroup).map((path) =>
+    typeof path === "string"
+      ? path
+      : String(Reflect.apply(path, undefined, Array(path.length).fill(examplePathId))),
+  ),
+);
+assert.equal(API_URLS, canonicalApiUrls);
+assert.deepEqual(
+  [...new Set(canonicalPaths)].filter((path) => !specificationPaths.has(path)),
+  [],
+  "URL trong fe-api-contract.ts phải xuất hiện trong API_SPECIFICATION.md",
+);
+assert.equal(ENDPOINTS.cohortUpdateEndYear.method, "PATCH");
+assert.match(apiSpecification, /PATCH `\/api\/v1\/cohorts\/\{cohortId\}`/);
+assert.equal(requestContext(API_URLS.ai.whatIfPreview, "POST").operation, "simulationPreview");
+assert.equal(requestContext(API_URLS.ai.whatIfAnalyze, "POST").operation, "simulationAnalyze");
+console.log("PASS: URL trong contract chuẩn được mô tả trong đặc tả REST");
+
+const specificationOperations = new Set(
+  Array.from(
+    apiSpecification.matchAll(
+      /\b(GET|POST|PUT|PATCH|DELETE)(?:[ \t]+\|)?[ \t]+`?(\/api\/v1(?:\/[\w-]+|\/\{[\w-]+\})+)/g,
+    ),
+    ([, method, path]) => `${method} ${normalizeDocumentedPath(path)}`,
+  ),
+);
+const implementedOperations = Object.entries(ENDPOINTS).map(([name, endpoint]) => {
+  const pathArgument = name === "admissionApplicantUpdate" || name === "admissionApplicantDelete"
+    ? `${examplePathId}/applicants/${examplePathId}`
+    : examplePathId;
+  const path = typeof endpoint.url === "string"
+    ? endpoint.url
+    : String(Reflect.apply(endpoint.url, undefined, [pathArgument]));
+  return `${endpoint.method} ${path}`;
+});
+assert.deepEqual(
+  implementedOperations.filter((operation) => !specificationOperations.has(operation)),
+  [],
+  "Method và URL trong ENDPOINTS phải xuất hiện cùng nhau trong đặc tả REST",
+);
 const roomForm=new FormData();
 for(const [key,value] of Object.entries({roomName:" Phòng 102 ",campus:"cs1",buildingCode:"ta1",roomNumber:" 102 ",capacity:"100"})) roomForm.set(key,value);
 const payload=roomInput(roomForm);
@@ -1371,7 +1421,7 @@ const oldRoom={id:7,roomCode:"A201",buildingCode:"A",roomNumber:"201",roomName:"
 assert.equal(legacyRoomCodes([oldRoom]).get("A201"),"201-A");
 assert.equal(legacyRoomCodes([oldRoom,{...oldRoom,id:8,roomCode:"201-A"}]).size,0);
 assert.deepEqual(searchRooms([oldRoom,{...oldRoom,id:8,deleted:true}],{keyword:"201",campus:"cs1",buildingCode:"a",minCapacity:105,status:"ACTIVE"}).map(r=>r.id),[7]);
-console.log("PASS: documented live method/path pairs, room payload, validation, filters and legacy room references");
+console.log("PASS: live method/path pairs match the REST specification, along with room payload and validation checks");
 
 import { reconcileScheduledRooms } from "../src/services/academic/rooms";
 import { roomCatalog } from "../src/data/mock/catalogs";

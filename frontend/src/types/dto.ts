@@ -1,5 +1,5 @@
 // Baseline: CanhhTran-01/edu-hub develop @ 8253c0e2965b53bab1a3ab47e068a472a2e99255
-// All DTOs rechecked on develop 2026-11-03; see docs/API-READINESS.md.
+// All DTOs rechecked on develop 2026-11-03; see docs/DEVELOPMENT.md.
 // Dates are ISO strings; numeric IDs are distinct from display codes.
 export interface BatchUpdateScoreRequest {
   moduleClassId: number;

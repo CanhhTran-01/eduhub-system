@@ -2,7 +2,7 @@
 
 Ứng dụng React + TypeScript cho sinh viên, giảng viên, Admin học vụ và Admin hệ thống.
 
-Nguồn chuẩn tích hợp là [API_SPECIFICATION.md](./docs/API_SPECIFICATION.md) và [fe-api-contract.ts](./docs/fe-api-contract.ts). [Mục lục tài liệu](./docs/API-INTEGRATION.md) dẫn tới cấu hình, phạm vi kết nối, sai lệch đã phát hiện và kịch bản nghiệm thu.
+Nguồn chuẩn tích hợp là [API_SPECIFICATION.md](./docs/API_SPECIFICATION.md) và [fe-api-contract.ts](./docs/fe-api-contract.ts). Xem [hướng dẫn tích hợp](./docs/API-INTEGRATION.md) để tìm cấu hình, nơi gọi API và checklist nghiệm thu. Quy trình sửa và kiểm thử FE nằm trong [hướng dẫn phát triển](./docs/DEVELOPMENT.md).
 
 ## Chạy với backend
 
@@ -22,7 +22,7 @@ Mở `http://localhost:5173`. Dev proxy chuyển `/api/*` sang backend `http://l
 
 Token ở bộ nhớ, có refresh; tải lại trang cần đăng nhập lại. Tab Advisor do portal mở có thể dùng chung phiên. First-login buộc đổi mật khẩu. Chế độ API không rơi về mock khi backend lỗi.
 
-Production cần reverse proxy cho `/api` hoặc cấu hình origin backend trước build, không kèm `/api/v1`. Không đưa secret/database password vào VITE_*. Chi tiết tại [hướng dẫn chạy](./docs/FE_API_INTEGRATION.md).
+Quy tắc proxy, CORS và biến môi trường production nằm trong [hướng dẫn cấu hình](./docs/API-INTEGRATION.md#cấu-hình).
 
 ## Chế độ demo
 
@@ -42,6 +42,4 @@ npm.cmd test
 npm.cmd run build
 ```
 
-Build gồm kiểm tra TypeScript. Test hiện có dùng snapshot lịch sử, dữ liệu demo và HTTP/SSE giả lập; không thay nghiệm thu backend thật. [Báo cáo rà soát](./docs/API-AUDIT.md) ghi các form/payload còn lệch contract mới. [Ma trận nghiệm thu](./docs/ACCEPTANCE-MATRIX.md) liệt kê luồng cần kiểm chứng.
-
-Trang chủ có giới thiệu tính năng, đăng nhập, biểu mẫu và hỗ trợ; không còn khu vực thông báo hoặc kế hoạch học vụ minh họa. Các màn nghiệp vụ và trạng thái kết nối xem [LIVE_API_COVERAGE.md](./docs/LIVE_API_COVERAGE.md).
+Build gồm kiểm tra TypeScript. Với dữ liệu và phiên backend thật, dùng [checklist nghiệm thu](./docs/API-INTEGRATION.md#nghiệm-thu-với-backend-thật).

@@ -8,7 +8,7 @@ type Snapshot = {
 };
 
 const snapshot: Snapshot = JSON.parse(
-  readFileSync("docs/develop-contract.json", "utf8"),
+  readFileSync("tests/develop-contract.json", "utf8"),
 );
 const files = snapshot.files.filter(
   (f) =>

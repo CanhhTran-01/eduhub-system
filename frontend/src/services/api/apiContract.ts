@@ -5,7 +5,9 @@
  * Kiểu dữ liệu không phải runtime validator và không tự gửi request/lưu token.
  */
 
-import { API_URLS as FE_API_URLS, type ChatHistoryMessageResponse } from "../../../docs/fe-api-contract";
+import type { ChatHistoryMessageResponse } from "../../../docs/fe-api-contract";
+
+export { API_URLS } from "../../../docs/fe-api-contract";
 
 export type ID = number; // JSON number của Java Long; không dùng username thay ID.
 export type LocalDate = string; // yyyy-MM-dd, giữ nguyên ngày, không đổi timezone.
@@ -163,20 +165,11 @@ export interface LockBody {
 // Reset gỡ khóa tạm, giữ LOCKED thủ công; revoke mọi refresh token, access token cũ vẫn có thể hợp lệ đến exp.
 
 // Danh mục dùng cho dropdown: danh sách đầy đủ chưa xóa, không phân trang; API yêu cầu JWT ACCESS.
-export interface CohortResponse {
-  id: ID;
-  cohortCode: string;
-  startYear: Nullable<number>;
-  endYear: Nullable<number>; // Giữ null với dữ liệu khóa cũ chưa có niên khóa.
-}
-// Tạo khóa dùng chung cho các ngành; không gửi mã/STT hoặc field khác, kể cả null.
-export interface CreateCohortRequest {
-  startYear: number; // Năm hiện tại theo giờ Việt Nam, duy nhất kể cả lịch sử đã xóa mềm.
-  endYear: number; // Số nguyên 2–9999 và lớn hơn startYear; không cố định thời gian đào tạo.
-}
-export interface UpdateCohortEndYearRequest {
-  endYear: number; // Số nguyên 2–9999 và lớn hơn năm bắt đầu đã lưu.
-}
+export type {
+  CohortResponse,
+  CreateCohortRequest,
+  UpdateCohortEndYearRequest,
+} from "../../../docs/fe-api-contract";
 export interface MajorResponse {
   id: ID;
   majorCode: string;
@@ -1144,157 +1137,3 @@ export interface KnowledgeSourceResponse {
 // POST upload trả 200 SIMILAR, 409/4607 DUPLICATE hoặc 202 PROCESSING. Chỉ poll nguồn đã lưu.
 // GET lịch sử có Cache-Control no-store.
 // 429/4606 và lỗi/quá hạn 503/4605 không lưu lượt hỏi; 409/4609 cần tải lại hội thoại rồi gửi lại.
-
-// URL đã gồm /api/v1; query và HTTP method theo API_SPECIFICATION.md.
-const API_BASE_PATH = "/api/v1";
-const encodePathId = (id: ID): string => encodeURIComponent(String(id));
-export const API_URLS = {
-  cohorts: {
-    list: API_BASE_PATH + "/cohorts", // GET trả CohortResponse[], ID giảm dần; có cả khóa cũ.
-    create: API_BASE_PATH + "/cohorts", // POST CreateCohortRequest, 201 trả CohortResponse trong ApiResponse.
-    updateEndYear: (id: ID) => API_BASE_PATH + "/cohorts/" + encodePathId(id),
-  },
-  majors: {
-    list: API_BASE_PATH + "/majors", // GET trả MajorResponse[], mã ngành tăng dần; gồm ACTIVE/INACTIVE.
-  },
-  faculties: { list: API_BASE_PATH + "/faculties" },
-  trainingTypes: { list: API_BASE_PATH + "/training-types" },
-  systemConfigs: {
-    list: API_BASE_PATH + "/admin/system-configs",
-    update: API_BASE_PATH + "/admin/system-configs", // PATCH theo lô, không có API thêm/xóa khóa tùy ý.
-  },
-  ai: {
-    chat: API_BASE_PATH + "/ai/chat",
-    chatConfig: API_BASE_PATH + "/ai/chat/config",
-    streamChat: API_BASE_PATH + "/ai/chat/stream",
-    whatIfAnalyzeStream: FE_API_URLS.ai.whatIfAnalyzeStream,
-    sessions: API_BASE_PATH + "/ai/sessions",
-    session: (sessionId: string) => API_BASE_PATH + "/ai/sessions/" + encodeURIComponent(sessionId),
-    renameSession: (sessionId: string) => API_BASE_PATH + "/ai/sessions/" + encodeURIComponent(sessionId) + "/title",
-    updateSessionPin: (sessionId: string) => API_BASE_PATH + "/ai/sessions/" + encodeURIComponent(sessionId) + "/pin",
-    deleteSession: (sessionId: string) => API_BASE_PATH + "/ai/sessions/" + encodeURIComponent(sessionId),
-    knowledgeSources: API_BASE_PATH + "/ai/documents",
-    knowledgeSource: (sourceId: ID) => API_BASE_PATH + "/ai/documents/" + encodePathId(sourceId),
-    downloadSource: (sourceId: ID) => API_BASE_PATH + "/ai/documents/" + encodePathId(sourceId) + "/download",
-    deactivateSource: (sourceId: ID) => API_BASE_PATH + "/ai/documents/" + encodePathId(sourceId) + "/deactivate",
-    activateSource: (sourceId: ID) => API_BASE_PATH + "/ai/documents/" + encodePathId(sourceId) + "/activate",
-    reprocessSource: (sourceId: ID) => API_BASE_PATH + "/ai/documents/" + encodePathId(sourceId) + "/reprocess",
-    deleteSource: (sourceId: ID) => API_BASE_PATH + "/ai/documents/" + encodePathId(sourceId),
-  },
-  studentAcademics: {
-    overview: API_BASE_PATH + "/students/me/academic",
-    transcript: API_BASE_PATH + "/students/me/academic/transcript",
-    registration: API_BASE_PATH + "/students/me/academic/registration", // Query semesterId bắt buộc.
-    curriculum: API_BASE_PATH + "/students/me/curriculum",
-  },
-  auth: {
-    login: API_BASE_PATH + "/auth/login",
-    refresh: API_BASE_PATH + "/auth/refresh",
-    logout: API_BASE_PATH + "/auth/logout",
-    changePassword: API_BASE_PATH + "/auth/change-password",
-  },
-  adminUsers: {
-    list: API_BASE_PATH + "/admin/users",
-    detail: (userId: ID) => API_BASE_PATH + "/admin/users/" + encodePathId(userId),
-    lock: (userId: ID) => API_BASE_PATH + "/admin/users/" + encodePathId(userId) + "/lock",
-    unlock: (userId: ID) => API_BASE_PATH + "/admin/users/" + encodePathId(userId) + "/unlock",
-    resetPassword: (userId: ID) => API_BASE_PATH + "/admin/users/" + encodePathId(userId) + "/reset-password",
-  },
-  students: {
-    list: API_BASE_PATH + "/students",
-    create: API_BASE_PATH + "/students",
-    detail: (id: ID) => API_BASE_PATH + "/students/" + encodePathId(id),
-    update: (id: ID) => API_BASE_PATH + "/students/" + encodePathId(id),
-    me: API_BASE_PATH + "/students/me",
-    updateMe: API_BASE_PATH + "/students/me",
-  },
-  admissions: {
-    configuration: API_BASE_PATH + "/student-admissions/configuration",
-    template: API_BASE_PATH + "/student-admissions/template",
-    planByScope: API_BASE_PATH + "/student-admissions/plans/by-scope", // GET majorId/cohortId.
-    createPlanFromFile: API_BASE_PATH + "/student-admissions/plans/import",
-    applyScenario: (planId: ID) => API_BASE_PATH + "/student-admissions/plans/" + encodePathId(planId) + "/scenario",
-    importApplicants: (planId: ID) => API_BASE_PATH + "/student-admissions/plans/" + encodePathId(planId) + "/applicants",
-    adjustAssignments: (planId: ID) => API_BASE_PATH + "/student-admissions/plans/" + encodePathId(planId) + "/allocation",
-    confirmEnrollment: (planId: ID) => API_BASE_PATH + "/student-admissions/plans/" + encodePathId(planId) + "/confirm",
-    updateApplicant: (planId: ID, applicantId: ID) => API_BASE_PATH + "/student-admissions/plans/" + encodePathId(planId) + "/applicants/" + encodePathId(applicantId),
-    deleteApplicant: (planId: ID, applicantId: ID) => API_BASE_PATH + "/student-admissions/plans/" + encodePathId(planId) + "/applicants/" + encodePathId(applicantId), // DELETE, expectedRevision trên query.
-    notifications: (planId: ID) => API_BASE_PATH + "/student-admissions/plans/" + encodePathId(planId) + "/notifications",
-    notificationProgress: (planId: ID) => API_BASE_PATH + "/student-admissions/plans/" + encodePathId(planId) + "/notifications/progress",
-    notificationDetails: (planId: ID) => API_BASE_PATH + "/student-admissions/plans/" + encodePathId(planId) + "/notifications/details",
-  },
-  lecturers: {
-    list: API_BASE_PATH + "/lecturers",
-    create: API_BASE_PATH + "/lecturers",
-    detail: (id: ID) => API_BASE_PATH + "/lecturers/" + encodePathId(id),
-    update: (id: ID) => API_BASE_PATH + "/lecturers/" + encodePathId(id),
-  },
-  subjects: {
-    list: API_BASE_PATH + "/subjects",
-    detail: (id: ID) => API_BASE_PATH + "/subjects/" + encodePathId(id),
-    create: API_BASE_PATH + "/subjects",
-    update: (id: ID) => API_BASE_PATH + "/subjects/" + encodePathId(id),
-    deactivate: (id: ID) => API_BASE_PATH + "/subjects/" + encodePathId(id) + "/deactivate",
-    delete: (id: ID) => API_BASE_PATH + "/subjects/" + encodePathId(id),
-    prerequisites: (id: ID) => API_BASE_PATH + "/subjects/" + encodePathId(id) + "/prerequisites",
-  },
-  semesters: {
-    list: API_BASE_PATH + "/semesters",
-    detail: (id: ID) => API_BASE_PATH + "/semesters/" + encodePathId(id),
-    create: API_BASE_PATH + "/semesters",
-    update: (id: ID) => API_BASE_PATH + "/semesters/" + encodePathId(id),
-    openingSubjects: (semesterId: ID) => API_BASE_PATH + "/semesters/" + encodePathId(semesterId) + "/opening-subjects",
-    createModuleClassesBatch: (semesterId: ID) => API_BASE_PATH + "/semesters/" + encodePathId(semesterId) + "/module-classes/batch",
-  },
-  moduleClasses: {
-    configuration: API_BASE_PATH + "/module-classes/configuration",
-    list: API_BASE_PATH + "/module-classes",
-    detail: (id: ID) => API_BASE_PATH + "/module-classes/" + encodePathId(id),
-    update: (id: ID) => API_BASE_PATH + "/module-classes/" + encodePathId(id),
-    cancel: (id: ID) => API_BASE_PATH + "/module-classes/" + encodePathId(id) + "/cancel",
-    publish: (semesterId: ID) => API_BASE_PATH + "/semesters/" + encodePathId(semesterId) + "/module-classes/publish",
-    withdrawPublication: (semesterId: ID) => API_BASE_PATH + "/semesters/" + encodePathId(semesterId) + "/module-classes/withdraw-publication",
-  },
-  moduleClassRosters: {
-    list: (semesterId: ID) => API_BASE_PATH + "/semesters/" + encodePathId(semesterId) + "/module-classes/export-options",
-    detail: (moduleClassId: ID) => API_BASE_PATH + "/module-classes/" + encodePathId(moduleClassId) + "/roster",
-    exportStudents: (moduleClassId: ID) => API_BASE_PATH + "/module-classes/" + encodePathId(moduleClassId) + "/students/export",
-  },
-  enrollments: {
-    registrationPage: API_BASE_PATH + "/students/me/registration",
-    scheduleOptions: API_BASE_PATH + "/students/me/registration/schedule-options",
-    options: (semesterId: ID) => API_BASE_PATH + "/students/me/semesters/" + encodePathId(semesterId) + "/registration",
-    register: API_BASE_PATH + "/students/me/enrollments",
-    drop: (enrollmentId: ID) => API_BASE_PATH + "/students/me/enrollments/" + encodePathId(enrollmentId) + "/drop",
-  },
-  processScores: {
-    detail: (moduleClassId: ID) => API_BASE_PATH + "/module-classes/" + encodePathId(moduleClassId) + "/process-scores",
-    update: (moduleClassId: ID) => API_BASE_PATH + "/module-classes/" + encodePathId(moduleClassId) + "/process-scores",
-    template: (moduleClassId: ID) => API_BASE_PATH + "/module-classes/" + encodePathId(moduleClassId) + "/process-scores/template",
-    import: (moduleClassId: ID) => API_BASE_PATH + "/module-classes/" + encodePathId(moduleClassId) + "/process-scores/import",
-  },
-  courseGrades: {
-    search: API_BASE_PATH + "/course-grades",
-    update: (enrollmentId: ID) => API_BASE_PATH + "/enrollments/" + encodePathId(enrollmentId) + "/course-grade",
-    template: (moduleClassId: ID) => API_BASE_PATH + "/module-classes/" + encodePathId(moduleClassId) + "/course-grades/template",
-    import: (moduleClassId: ID) => API_BASE_PATH + "/module-classes/" + encodePathId(moduleClassId) + "/course-grades/import",
-  },
-  timetables: {
-    studentWeekly: (semesterId: ID) => API_BASE_PATH + "/students/me/semesters/" + encodePathId(semesterId) + "/timetable",
-    lecturerWeekly: (semesterId: ID) => API_BASE_PATH + "/lecturers/me/semesters/" + encodePathId(semesterId) + "/timetable",
-    semesterWeekly: (semesterId: ID) => API_BASE_PATH + "/semesters/" + encodePathId(semesterId) + "/weekly-timetable",
-    createPlan: (semesterId: ID) => API_BASE_PATH + "/semesters/" + encodePathId(semesterId) + "/timetable-plans",
-    planDetail: (planId: ID) => API_BASE_PATH + "/timetable-plans/" + encodePathId(planId),
-    stopPlan: (planId: ID) => API_BASE_PATH + "/timetable-plans/" + encodePathId(planId) + "/stop",
-    applyPlan: (planId: ID) => API_BASE_PATH + "/timetable-plans/" + encodePathId(planId) + "/apply",
-    semesterTimetable: (semesterId: ID) => API_BASE_PATH + "/semesters/" + encodePathId(semesterId) + "/timetable",
-  },
-  rooms: {
-    list: API_BASE_PATH + "/rooms",
-    detail: (id: ID) => API_BASE_PATH + "/rooms/" + encodePathId(id),
-    create: API_BASE_PATH + "/rooms",
-    update: (id: ID) => API_BASE_PATH + "/rooms/" + encodePathId(id),
-    changeStatus: (id: ID) => API_BASE_PATH + "/rooms/" + encodePathId(id) + "/status",
-    delete: (id: ID) => API_BASE_PATH + "/rooms/" + encodePathId(id),
-  },
-} as const;
