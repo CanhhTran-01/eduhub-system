@@ -157,13 +157,19 @@ class SpringAiAdvisorModelAdapterTest {
                     events.add(event);
                 },
                 () -> {});
-        adapter = new SpringAiAdvisorModelAdapter(
-                model,
-                tools,
-                JsonMapper.builder().findAndAddModules().build(),
+        adapter = createAdapter(model, JsonMapper.builder().findAndAddModules().build());
+    }
+
+    private SpringAiAdvisorModelAdapter createAdapter(ChatModel chatModel, JsonMapper objectMapper) {
+        var modelContext = new AdvisorModelContext(objectMapper);
+        return new SpringAiAdvisorModelAdapter(
+                chatModel,
+                objectMapper,
                 properties,
-                modelCatalog,
-                intentRoutingApiClient,
+                modelContext,
+                new AdvisorIntentRouter(objectMapper, properties, intentRoutingApiClient, modelContext, ragProperties),
+                new AdvisorToolExecution(tools, new AdvisorToolArguments(objectMapper), modelContext, objectMapper),
+                new AdvisorWhatIfCommentator(chatModel, properties, modelCatalog, modelContext, ragProperties),
                 ragProperties);
     }
 
@@ -877,8 +883,7 @@ class SpringAiAdvisorModelAdapterTest {
                         .build())
                 .options(configuredModelOptions)
                 .build());
-        var ollamaAdapter = new SpringAiAdvisorModelAdapter(
-                ollamaModel, tools, mapper, properties, modelCatalog, intentRoutingApiClient, ragProperties);
+        var ollamaAdapter = createAdapter(ollamaModel, mapper);
 
         var routing = ollamaAdapter.classify(execution, List.of());
         assertThat(routing.action()).isEqualTo(AdvisorChatAction.RUN_AGENT);

@@ -16,9 +16,12 @@ import com.eduhub.advisor.infrastructure.adapter.AiTokenCounter;
 import com.eduhub.advisor.infrastructure.config.AiAdvisorProperties;
 import com.eduhub.enrollment.api.dto.response.MinimumExamScoreResponse;
 import java.io.IOException;
+import java.net.SocketTimeoutException;
+import java.net.http.HttpTimeoutException;
 import java.time.*;
 import java.util.*;
 import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeoutException;
 import java.util.function.Supplier;
 import lombok.Getter;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -386,6 +389,19 @@ public final class AdvisorChatExecution {
         else chatModelTimedOut = true;
     }
 
+    public boolean recordModelTimeoutIfPresent(Throwable failure) {
+        // Lỗi quá hạn có thể nằm trong nguyên nhân do client gọi model bọc lại.
+        for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
+            if (cause instanceof HttpTimeoutException
+                    || cause instanceof SocketTimeoutException
+                    || cause instanceof TimeoutException) {
+                recordModelTimeout();
+                return true;
+            }
+        }
+        return false;
+    }
+
     public synchronized void finishIntentClassification(boolean hasValidDecision) {
         var call = intentClassificationCall;
         AdvisorRequestState classificationState =
@@ -502,6 +518,14 @@ public final class AdvisorChatExecution {
         if ("text.preview".equals(eventName)) hasAnswerPreview = true;
         writeEvent(eventName, payload);
         checkCanContinue();
+    }
+
+    public String publishTextPreview(String draftText, String publishedText) {
+        if (draftText.equals(publishedText)) return publishedText;
+        boolean replace = !draftText.startsWith(publishedText);
+        String text = replace ? draftText : draftText.substring(publishedText.length());
+        publish("text.preview", Map.of("text", text, "replace", replace));
+        return draftText;
     }
 
     public synchronized void heartbeat() {
