@@ -17,19 +17,12 @@ class EnrollmentMappingTest {
                 .applySetting("hibernate.boot.allow_jdbc_metadata_access", false)
                 .applySetting("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect")
                 .build();
-        try (var migration = getClass()
-                        .getResourceAsStream("/db/migration/V20261113055035__implement_module_class_enrollment.sql");
-                var noteMigration = getClass()
-                        .getResourceAsStream("/db/migration/V20261116134626__add_enrollment_process_score_note.sql");
-                var gradeMigration = getClass()
-                        .getResourceAsStream(
-                                "/db/migration/V20261123053742__publish_and_lock_individual_course_grades.sql")) {
-            assertThat(migration).isNotNull();
-            assertThat(noteMigration).isNotNull();
-            assertThat(gradeMigration).isNotNull();
-            String migrationSql = new String(migration.readAllBytes(), StandardCharsets.UTF_8) + "\n"
-                    + new String(noteMigration.readAllBytes(), StandardCharsets.UTF_8) + "\n"
-                    + new String(gradeMigration.readAllBytes(), StandardCharsets.UTF_8);
+        String enrollmentMigrationPath = "/db/migration/V20261210222359__create_enrollment_schema.sql";
+        try (var migration = getClass().getResourceAsStream(enrollmentMigrationPath)) {
+            assertThat(migration)
+                    .as("Migration tạo bảng enrollments: %s", enrollmentMigrationPath)
+                    .isNotNull();
+            String migrationSql = new String(migration.readAllBytes(), StandardCharsets.UTF_8);
             var metadata = new MetadataSources(registry)
                     .addAnnotatedClass(Enrollment.class)
                     .getMetadataBuilder()
