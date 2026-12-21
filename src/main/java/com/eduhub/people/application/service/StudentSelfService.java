@@ -98,10 +98,6 @@ public class StudentSelfService {
             throw new StudentProfileException(ErrorCode.UNAUTHENTICATED);
         }
 
-        // TODO(AUTHORIZATION): Chỉ STUDENT được sửa phone/email/targetGpa/semesterTargetGpa của mình khi bật phân
-        // quyền.
-        //  SYSTEM_ADMIN không được quyền cập nhật này; hiện giữ nguyên việc chưa kiểm tra role.
-
         return identityFacade.requireCurrentUser(authenticatedJwt);
     }
 

@@ -44,10 +44,6 @@ public class StudentAdminUpdateService {
 
         UserInfoResponse currentUser = identityFacade.requireCurrentUser(authenticatedJwt);
 
-        // TODO(AUTHORIZATION): Khi bật phân quyền, chỉ ACADEMIC_ADMIN được sửa hồ sơ quản trị; SYSTEM_ADMIN
-        //  không có ngoại lệ cập nhật này. Hiện STUDENT vẫn có thể gọi PUT theo ID để sửa trường bị khóa ở /me.
-        //  Đây là giới hạn đã chấp nhận tạm thời; whitelist của PATCH /me không bảo vệ đường PUT này.
-
         // Kiểm tra toàn bộ dữ liệu trước khi thay đổi entity hoặc gọi facade ghi email.
         requestValidator.validateStudentProfileRequest(request);
 

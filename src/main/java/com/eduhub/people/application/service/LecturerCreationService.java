@@ -53,7 +53,6 @@ public class LecturerCreationService {
 
         if (authenticatedJwt == null) throw new ProfileCreationException(ErrorCode.UNAUTHENTICATED);
 
-        // TODO(AUTHORIZATION): Khi triển khai phân quyền, giới hạn tạo hồ sơ giảng viên cho ACADEMIC_ADMIN.
         var currentUser = identityFacade.requireCurrentUser(authenticatedJwt);
 
         CreatedLecturer createdLecturer =

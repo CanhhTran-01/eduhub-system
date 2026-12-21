@@ -26,9 +26,7 @@ public class AdminUserController {
     private final ApiResponseFactory apiResponseFactory;
     private final AdminUserService adminUserService;
 
-    // TODO(AUTHORIZATION): Khi triển khai phân quyền, chỉ SYSTEM_ADMIN có permission quản trị tài khoản
-    //  mới được tìm kiếm, xem chi tiết, khóa/mở khóa và reset mật khẩu ở đây. Hiện JWT ACCESS của role khác vẫn gọi
-    //  được.Quyền kỹ thuật này không cho phép SYSTEM_ADMIN cập nhật hồ sơ Student qua API của People.
+    // SecurityConfig giới hạn nhóm API này cho SYSTEM_ADMIN; service đối chiếu role hiện tại trong DB.
 
     @GetMapping
     public ApiResponse<PageResponse<UserAccountSummaryResponse>> searchUserAccounts(

@@ -43,7 +43,6 @@ public class StudentCurriculumQueryService {
         if (!AccessTokenPurpose.ACCESS.name().equals(principal.getClaim(AccessTokenPurpose.CLAIM_NAME)))
             throw new StudentCurriculumException(ErrorCode.FIRST_LOGIN_REQUIRED);
         var currentUser = identityFacade.requireCurrentUser(principal);
-        // TODO(AUTHORIZATION): Kiểm tra quyền gọi API khi triển khai phân quyền; danh tính luôn lấy từ principal.
         var student = peopleFacade.findStudentByUserId(currentUser.getId());
         return findCurriculum(student.majorId(), student.cohortId(), student.trainingType())
                 .orElseThrow(() -> new StudentCurriculumException(ErrorCode.CURRICULUM_NOT_FOUND));

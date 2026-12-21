@@ -2,13 +2,16 @@ package com.eduhub.identity.infrastructure.config;
 
 import com.eduhub.identity.application.exception.IdentityConfigurationException;
 import com.eduhub.identity.domain.enums.AccessTokenPurpose;
+import com.eduhub.identity.domain.enums.RoleName;
 import com.eduhub.identity.domain.policy.PasswordPolicy;
 import com.eduhub.identity.infrastructure.security.CustomAccessDeniedHandler;
 import com.eduhub.identity.infrastructure.security.CustomAuthenticationEntryPoint;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import java.time.Clock;
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.Base64;
+import java.util.stream.Stream;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
@@ -43,6 +46,9 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
+import org.springframework.security.web.access.intercept.RequestMatcherDelegatingAuthorizationManager;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 
 @Configuration
 @EnableWebSecurity
@@ -72,6 +78,7 @@ public class SecurityConfig {
                         .accessDeniedHandler(accessDeniedHandler)
                         .jwt(jwt -> jwt.decoder(jwtDecoder).jwtAuthenticationConverter(authenticationConverter)))
 
+                // Ghi chú từ giai đoạn thử API trước khi bật ma trận quyền.
                 // phải đăng nhập trước để test API nghiệp vụ, hiện chưa phân quyền theo role
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.OPTIONS, "/**")
@@ -80,8 +87,6 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/change-password", "/api/v1/auth/logout")
                         .authenticated()
-
-                        // TODO(AUTHORIZATION): Chốt ma trận quyền role cho từng API; hiện chưa kiểm tra role.
                         .requestMatchers("/api/v1/**")
                         .access(applicationApiAuthorizationManager)
                         .anyRequest()
@@ -91,14 +96,81 @@ public class SecurityConfig {
 
     @Bean
     AuthorizationManager<RequestAuthorizationContext> applicationApiAuthorizationManager() {
+        var apiRoleRules = apiRoleRules();
         return (authentication, context) -> {
             var authenticated = authentication.get();
-            return new AuthorizationDecision(authenticated instanceof JwtAuthenticationToken jwtAuthentication
-                    && jwtAuthentication.isAuthenticated()
-                    && AccessTokenPurpose.ACCESS
+            if (!(authenticated instanceof JwtAuthenticationToken jwtAuthentication)
+                    || !jwtAuthentication.isAuthenticated()
+                    || !AccessTokenPurpose.ACCESS
                             .name()
-                            .equals(jwtAuthentication.getToken().getClaim(AccessTokenPurpose.CLAIM_NAME)));
+                            .equals(jwtAuthentication.getToken().getClaim(AccessTokenPurpose.CLAIM_NAME))) {
+                return new AuthorizationDecision(false);
+            }
+            return apiRoleRules.authorize(() -> jwtAuthentication, context.getRequest());
         };
+    }
+
+    private RequestMatcherDelegatingAuthorizationManager apiRoleRules() {
+        var apiPath = PathPatternRequestMatcher.withDefaults().basePath("/api/v1");
+        String systemAdministrator = RoleName.SYSTEM_ADMIN.name();
+        String academicAdministrator = RoleName.ACADEMIC_ADMIN.name();
+        String lecturer = RoleName.LECTURER.name();
+        String student = RoleName.STUDENT.name();
+
+        // Các đường cá nhân, lớp được phân công và danh mục đọc chung phải khớp trước nhóm quản trị.
+        return RequestMatcherDelegatingAuthorizationManager.builder()
+                .requestMatchers(apiPath.matcher("/admin/users/**"), apiPath.matcher("/admin/system-configs/**"))
+                .hasRole(systemAdministrator)
+                .requestMatchers(
+                        apiPath.matcher("/students/me/**"),
+                        apiPath.matcher("/ai/chat/**"),
+                        apiPath.matcher("/ai/chat-requests/**"),
+                        apiPath.matcher("/ai/sessions/**"),
+                        apiPath.matcher("/ai/what-if/**"))
+                .hasRole(student)
+                .requestMatchers(
+                        apiPath.matcher("/lecturers/me/semesters/{semesterId}/timetable"),
+                        apiPath.matcher("/module-classes/{moduleClassId}/process-scores/**"))
+                .hasRole(lecturer)
+                .requestMatchers(
+                        apiPath.matcher("/semesters/{semesterId}/module-classes/export-options"),
+                        apiPath.matcher("/module-classes/{moduleClassId}/roster"),
+                        apiPath.matcher("/module-classes/{moduleClassId}/students/export"))
+                .hasAnyRole(academicAdministrator, lecturer)
+                .requestMatchers(readOnlyApiPaths(
+                        apiPath,
+                        "/faculties",
+                        "/majors",
+                        "/training-types",
+                        "/cohorts",
+                        "/semesters",
+                        "/semesters/{id}"))
+                .hasAnyRole(systemAdministrator, academicAdministrator, lecturer, student)
+                .requestMatchers(
+                        apiPath.matcher("/students/**"),
+                        apiPath.matcher("/lecturers/**"),
+                        apiPath.matcher("/cohorts/**"),
+                        apiPath.matcher("/subjects/**"),
+                        apiPath.matcher("/student-admissions/**"),
+                        apiPath.matcher("/rooms/**"),
+                        apiPath.matcher("/semesters/**"),
+                        apiPath.matcher("/module-classes/**"),
+                        apiPath.matcher("/timetable-plans/**"),
+                        apiPath.matcher("/course-grades"),
+                        apiPath.matcher("/enrollments/{enrollmentId}/course-grade"),
+                        apiPath.matcher("/ai/documents/**"))
+                .hasRole(academicAdministrator)
+                .anyRequest()
+                .denyAll()
+                .build();
+    }
+
+    private RequestMatcher[] readOnlyApiPaths(PathPatternRequestMatcher.Builder apiPath, String... paths) {
+        // Spring MVC dùng GET cho cả HEAD, nên hai phương thức phải có cùng quyền đọc.
+        return Arrays.stream(paths)
+                .flatMap(path ->
+                        Stream.of(apiPath.matcher(HttpMethod.GET, path), apiPath.matcher(HttpMethod.HEAD, path)))
+                .toArray(RequestMatcher[]::new);
     }
 
     @Bean

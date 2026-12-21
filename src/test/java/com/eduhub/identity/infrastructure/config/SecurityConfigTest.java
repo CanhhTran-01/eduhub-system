@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.*;
 
 import com.eduhub.identity.application.service.TokenService;
 import com.eduhub.identity.domain.enums.AccessTokenPurpose;
+import com.eduhub.identity.domain.enums.RoleName;
 import com.eduhub.identity.domain.model.Role;
 import com.eduhub.identity.domain.model.User;
 import com.eduhub.shared.config.TimeConfig;
@@ -11,6 +12,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -47,8 +49,76 @@ class SecurityConfigTest {
                 .applicationApiAuthorizationManager()
                 .authorize(
                         () -> authentication,
-                        new RequestAuthorizationContext(new MockHttpServletRequest("GET", "/api/v1/students")));
+                        new RequestAuthorizationContext(new MockHttpServletRequest("GET", "/api/v1/students/me")));
         assertThat(decision.isGranted()).isEqualTo(!firstLogin);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "GET, /admin/users, SYSTEM_ADMIN",
+        "POST, /admin/users/7/lock, SYSTEM_ADMIN",
+        "POST, /admin/users/7/reset-password, SYSTEM_ADMIN",
+        "PATCH, /admin/system-configs, SYSTEM_ADMIN",
+        "GET, /students, ACADEMIC_ADMIN",
+        "PUT, /students/7, ACADEMIC_ADMIN",
+        "POST, /lecturers, ACADEMIC_ADMIN",
+        "POST, /student-admissions/plans/import, ACADEMIC_ADMIN",
+        "GET, /student-admissions/plans/9/notifications/details, ACADEMIC_ADMIN",
+        "GET, /subjects/7, ACADEMIC_ADMIN",
+        "PATCH, /cohorts/7, ACADEMIC_ADMIN",
+        "GET, /rooms, ACADEMIC_ADMIN",
+        "PUT, /semesters/7, ACADEMIC_ADMIN",
+        "POST, /semesters/7/timetable-plans, ACADEMIC_ADMIN",
+        "GET, /semesters/7/timetable, ACADEMIC_ADMIN",
+        "GET, /semesters/7/weekly-timetable, ACADEMIC_ADMIN",
+        "POST, /semesters/7/module-classes/publish, ACADEMIC_ADMIN",
+        "GET, /module-classes/7, ACADEMIC_ADMIN",
+        "GET, /module-classes/7/course-grades/template, ACADEMIC_ADMIN",
+        "PATCH, /enrollments/7/course-grade, ACADEMIC_ADMIN",
+        "GET, /ai/documents/7, ACADEMIC_ADMIN",
+        "GET, /lecturers/me/semesters/7/timetable, LECTURER",
+        "PATCH, /module-classes/7/process-scores, LECTURER",
+        "POST, /module-classes/7/process-scores/import, LECTURER",
+        "GET, /semesters/7/module-classes/export-options, ACADEMIC_ADMIN LECTURER",
+        "GET, /module-classes/7/roster, ACADEMIC_ADMIN LECTURER",
+        "POST, /module-classes/7/students/export, ACADEMIC_ADMIN LECTURER",
+        "PATCH, /students/me, STUDENT",
+        "GET, /students/me/curriculum, STUDENT",
+        "GET, /students/me/academic/transcript, STUDENT",
+        "POST, /students/me/enrollments/7/drop, STUDENT",
+        "GET, /ai/chat/config, STUDENT",
+        "POST, /ai/chat-requests/7/cancel, STUDENT",
+        "PATCH, /ai/sessions/7/title, STUDENT",
+        "POST, /ai/what-if/analyze/stream, STUDENT",
+        "GET, /cohorts, SYSTEM_ADMIN ACADEMIC_ADMIN LECTURER STUDENT",
+        "GET, /faculties, SYSTEM_ADMIN ACADEMIC_ADMIN LECTURER STUDENT",
+        "GET, /majors, SYSTEM_ADMIN ACADEMIC_ADMIN LECTURER STUDENT",
+        "GET, /training-types, SYSTEM_ADMIN ACADEMIC_ADMIN LECTURER STUDENT",
+        "GET, /semesters, SYSTEM_ADMIN ACADEMIC_ADMIN LECTURER STUDENT",
+        "HEAD, /semesters/7, SYSTEM_ADMIN ACADEMIC_ADMIN LECTURER STUDENT",
+        "GET, /unconfigured, NONE"
+    })
+    void enforcesAllowedRolesForBusinessApi(String method, String path, String allowedRoleNames) {
+        var request = new MockHttpServletRequest(method, "/edu/api/v1" + path);
+        request.setContextPath("/edu");
+        var context = new RequestAuthorizationContext(request);
+        var apiAuthorization = configuration.applicationApiAuthorizationManager();
+        var authenticationConverter =
+                configuration.jwtAuthenticationConverter(configuration.jwtGrantedAuthoritiesConverter());
+        Set<String> allowedRoles = Set.of(allowedRoleNames.split(" "));
+
+        for (RoleName role : RoleName.values()) {
+            Jwt principal = Jwt.withTokenValue("unit-token")
+                    .header("alg", "HS256")
+                    .subject("unit-user")
+                    .claim(AccessTokenPurpose.CLAIM_NAME, AccessTokenPurpose.ACCESS.name())
+                    .claim("role", role.name())
+                    .build();
+            var authentication = authenticationConverter.convert(principal);
+            assertThat(apiAuthorization.authorize(() -> authentication, context).isGranted())
+                    .as("%s %s với role %s", method, path, role)
+                    .isEqualTo(allowedRoles.contains(role.name()));
+        }
     }
 
     @Test

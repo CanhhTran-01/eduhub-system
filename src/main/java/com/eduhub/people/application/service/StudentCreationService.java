@@ -50,7 +50,6 @@ public class StudentCreationService {
     public CreateStudentResponse createStudent(Jwt authenticatedJwt, CreateStudentRequest request) {
         if (authenticatedJwt == null) throw new ProfileCreationException(ErrorCode.UNAUTHENTICATED);
 
-        // TODO(AUTHORIZATION): Khi triển khai phân quyền, giới hạn tạo hồ sơ đơn lẻ cho ACADEMIC_ADMIN.
         var currentUser = identityFacade.requireCurrentUser(authenticatedJwt);
 
         CreatedStudent createdStudent =

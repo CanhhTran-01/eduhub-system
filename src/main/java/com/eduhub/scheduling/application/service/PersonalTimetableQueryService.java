@@ -152,7 +152,6 @@ public class PersonalTimetableQueryService {
         if (principal == null) throw new TimetableException(ErrorCode.UNAUTHENTICATED);
         if (!AccessTokenPurpose.ACCESS.name().equals(principal.getClaim(AccessTokenPurpose.CLAIM_NAME)))
             throw new TimetableException(ErrorCode.FIRST_LOGIN_REQUIRED);
-        // TODO(AUTHORIZATION): Quyền gọi các đường cá nhân/toàn kỳ sẽ được áp dụng khi triển khai phân quyền role.
         return identityFacade.requireCurrentUser(principal).getId();
     }
 

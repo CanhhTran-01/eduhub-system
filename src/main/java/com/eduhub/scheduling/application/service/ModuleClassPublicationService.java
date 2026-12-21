@@ -190,9 +190,6 @@ public class ModuleClassPublicationService {
     }
 
     private Long requireActor(Jwt principal) {
-
-        // TODO(AUTHORIZATION): Chỉ ACADEMIC_ADMIN được công bố/thu hồi khi áp dụng ma trận quyền.
-
         if (principal == null) throw new ModuleClassException(ErrorCode.UNAUTHENTICATED);
         return identityFacade.requireCurrentUser(principal).getId();
     }

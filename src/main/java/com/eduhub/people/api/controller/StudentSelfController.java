@@ -18,8 +18,7 @@ public class StudentSelfController {
     private final ApiResponseFactory apiResponseFactory;
     private final StudentSelfService studentSelfService;
 
-    // TODO(AUTHORIZATION): Khi triển khai phân quyền, chỉ STUDENT được xem/sửa hồ sơ của chính mình tại /me.
-    //  SYSTEM_ADMIN không có ngoại lệ cập nhật hồ sơ sinh viên. Hiện chỉ xác thực, chưa chặn theo role.
+    // SecurityConfig giới hạn /students/me cho STUDENT; service chọn hồ sơ theo User ID đã xác thực.
 
     @GetMapping("/students/me")
     public ApiResponse<StudentResponse> getMyProfile(@AuthenticationPrincipal Jwt authenticatedJwt) {

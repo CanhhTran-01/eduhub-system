@@ -57,7 +57,7 @@ public class AdminUserService {
     public PageResponse<UserAccountSummaryResponse> searchUserAccounts(
             Jwt authenticatedJwt, SearchUserAccountsRequest request) {
         requireValidAccountRequest(request);
-        currentUserAuthenticationService.requireCurrentUser(authenticatedJwt);
+        requireSystemAdministrator(authenticatedJwt);
 
         Pageable pageable = PageRequest.of(
                 request.getPage(), request.getSize(), Sort.by("id").ascending());
@@ -76,7 +76,7 @@ public class AdminUserService {
 
     @Transactional(readOnly = true)
     public UserAccountDetailResponse getUserAccountDetail(Jwt authenticatedJwt, Long userId) {
-        currentUserAuthenticationService.requireCurrentUser(authenticatedJwt);
+        requireSystemAdministrator(authenticatedJwt);
 
         User targetUser = userRepository
                 .findByIdAndDeletedFalse(userId)
@@ -247,15 +247,21 @@ public class AdminUserService {
     private AccountAdministrationContext lockTargetAccountAndRequireActor(Jwt authenticatedJwt, Long userId) {
         // tải lên tài khoản cần lock và tài khoản actor
         Optional<User> lockedTargetUser = userRepository.findByIdForUpdate(userId);
-        User actorUser = currentUserAuthenticationService.requireCurrentUser(authenticatedJwt);
-
-        // TODO(AUTHORIZATION): Bổ sung phân quyền quản trị tài khoản bằng Spring Security.
+        User actorUser = requireSystemAdministrator(authenticatedJwt);
 
         User targetUser = lockedTargetUser
                 .filter(account -> !account.isDeleted())
                 .orElseThrow(() -> new IdentityAccountException(ErrorCode.USER_NOT_FOUND));
 
         return new AccountAdministrationContext(actorUser, targetUser);
+    }
+
+    private User requireSystemAdministrator(Jwt authenticatedJwt) {
+        User actorUser = currentUserAuthenticationService.requireCurrentUser(authenticatedJwt);
+        if (!RoleName.SYSTEM_ADMIN.name().equals(actorUser.getRole().getRoleName())) {
+            throw new IdentityAccountException(ErrorCode.UNAUTHORIZED);
+        }
+        return actorUser;
     }
 
     private void revokeUserSessions(Long userId) {

@@ -36,7 +36,6 @@ public class CohortApplicationService {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public CohortResponse createCohort(Jwt principal, CreateCohortRequest request) {
         var currentUser = requireAuthenticatedUser(principal);
-        // TODO(AUTHORIZATION): Giới hạn tạo khóa cho ACADEMIC_ADMIN khi triển khai phân quyền role chung.
         requestValidator.validateCohortCreationRequest(request);
 
         // Khóa bảng ngắn để cấp số tuần tự kể cả khi chưa có dòng nào; không khóa riêng dòng MAX rồi bỏ sót khóa mới.
@@ -73,7 +72,6 @@ public class CohortApplicationService {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public CohortResponse updateCohortEndYear(Jwt principal, long cohortId, UpdateCohortEndYearRequest request) {
         var currentUser = requireAuthenticatedUser(principal);
-        // TODO(AUTHORIZATION): Giới hạn sửa khóa cho ACADEMIC_ADMIN khi triển khai phân quyền role chung.
         requestValidator.validateCohortEndYearUpdateRequest(request);
 
         // Luồng áp dụng kịch bản lấy cùng khóa hàng trước khi tạo lớp; kiểm tra sau khóa để thấy lớp vừa commit.

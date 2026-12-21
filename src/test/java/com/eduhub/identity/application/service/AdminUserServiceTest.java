@@ -162,24 +162,44 @@ class AdminUserServiceTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"STUDENT", "LECTURER", "ACADEMIC_ADMIN"})
-    void authenticatedUsersCanLockAnotherAccountWhileRoleAuthorizationIsDeferred(String actorRoleName) {
-        actorUser.getRole().setRoleName(actorRoleName);
-        var targetSession = new RefreshToken();
-        when(refreshTokenRepository.findByUser_IdAndRevokedFalse(2L)).thenReturn(List.of(targetSession));
-        adminUserService.lockUserAccount(authenticatedJwt, 2L, lockRequest);
-        assertThat(targetUser.getStatus()).isEqualTo(UserStatus.LOCKED);
-        assertThat(targetSession.isRevoked()).isTrue();
+    @EnumSource(value = RoleName.class, names = "SYSTEM_ADMIN", mode = EnumSource.Mode.EXCLUDE)
+    void rejectsAccountAdministrationWithoutCurrentSystemAdminRole(RoleName actorRole) {
+        actorUser.getRole().setRoleName(actorRole.name());
+
+        assertThatThrownBy(() -> adminUserService.searchUserAccounts(authenticatedJwt, new SearchUserAccountsRequest()))
+                .isInstanceOfSatisfying(
+                        IdentityAccountException.class,
+                        exception -> assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.UNAUTHORIZED));
+        assertThatThrownBy(() -> adminUserService.getUserAccountDetail(authenticatedJwt, 2L))
+                .isInstanceOfSatisfying(
+                        IdentityAccountException.class,
+                        exception -> assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.UNAUTHORIZED));
+        for (String action : List.of("lock", "unlock", "reset")) {
+            assertThatThrownBy(() -> performAction(action))
+                    .isInstanceOfSatisfying(
+                            IdentityAccountException.class,
+                            exception -> assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.UNAUTHORIZED));
+        }
+
+        assertThat(targetUser.getStatus()).isEqualTo(UserStatus.ACTIVE);
+        assertThat(targetUser.isFirstLogin()).isFalse();
+        verify(userRepository, never()).findByIdAndDeletedFalse(anyLong());
+        verify(refreshTokenRepository, never()).findByUser_IdAndRevokedFalse(anyLong());
+        verifyNoInteractions(passwordEncoder, immediateEmailNotifications, accountProfiles);
     }
 
     @Test
-    void selfLockOfNonAdminIsNotBlockedBySystemAdminCount() {
+    void nonAdminCannotUseAccountAdministrationToLockOwnAccount() {
         actorUser.getRole().setRoleName("STUDENT");
         when(userRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(actorUser));
-        when(userRepository.countByDeletedFalseAndStatusAndRole_RoleName(UserStatus.ACTIVE, "SYSTEM_ADMIN"))
-                .thenReturn(1L);
-        adminUserService.lockUserAccount(authenticatedJwt, 1L, lockRequest);
-        assertThat(actorUser.getStatus()).isEqualTo(UserStatus.LOCKED);
+
+        assertThatThrownBy(() -> adminUserService.lockUserAccount(authenticatedJwt, 1L, lockRequest))
+                .isInstanceOfSatisfying(
+                        IdentityAccountException.class,
+                        exception -> assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.UNAUTHORIZED));
+        assertThat(actorUser.getStatus()).isEqualTo(UserStatus.ACTIVE);
+        assertThat(actorSession.isRevoked()).isFalse();
+        verify(userRepository, never()).countByDeletedFalseAndStatusAndRole_RoleName(any(), anyString());
     }
 
     @Test

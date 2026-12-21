@@ -45,8 +45,6 @@ public class LecturerAdminUpdateService {
             Jwt authenticatedJwt, Long lecturerId, UpdateLecturerProfileRequest request) {
         if (authenticatedJwt == null) throw new LecturerProfileException(ErrorCode.UNAUTHENTICATED);
 
-        // TODO(AUTHORIZATION): Khi bật phân quyền, chỉ ACADEMIC_ADMIN được cập nhật; SYSTEM_ADMIN không có
-        //  ngoại lệ. Hiện chỉ kiểm tra JWT/User/phiên, chưa kiểm tra role, giống PUT hồ sơ sinh viên.
         var currentUser = identityFacade.requireCurrentUser(authenticatedJwt);
 
         // Chuẩn hóa và kiểm tra toàn bộ đầu vào trước khi thay đổi entity hoặc gọi facade ghi email.

@@ -403,7 +403,6 @@ public class TimetablePlanApplicationService {
     private void requireCurrentUser(Jwt principal) {
         if (principal == null) throw new TimetableException(ErrorCode.UNAUTHENTICATED);
         identityFacade.requireCurrentUser(principal);
-        // TODO(AUTHORIZATION): Chỉ ACADEMIC_ADMIN được quản lý thời khóa biểu khi triển khai ma trận quyền.
     }
 
     private Semester lockSemester(Long semesterId) {

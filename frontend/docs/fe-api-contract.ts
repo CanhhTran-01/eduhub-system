@@ -11,6 +11,8 @@ export type LocalDateTime = string; // ISO không có Z; audit createdAt/updated
 export type LocalTime = string; // HH:mm, giờ học địa phương tại Việt Nam.
 export type Nullable<T> = T | null;
 
+// Role trong login/JWT ACCESS. Bảng quyền theo nhóm API nằm ở mục 1 của API_SPECIFICATION.md.
+// Thiếu quyền trả HTTP 403/code 4001, khác JWT chỉ dùng đổi mật khẩu (HTTP 403/code 4006).
 export type RoleName = "STUDENT" | "LECTURER" | "ACADEMIC_ADMIN" | "SYSTEM_ADMIN";
 export type UserStatus = "ACTIVE" | "LOCKED" | "DISABLED";
 export type TrainingType = "CHINH_QUY" | "LIEN_THONG" | "VAN_BANG_2";
@@ -166,7 +168,7 @@ export interface UserAccountDetailResponse extends UserAccountSummaryResponse {
 export interface LockBody {
   reason: string; // Trim, không blank, <=500; Java dùng LockUserRequest, userId chỉ nằm trong URL.
 }
-// Lock/unlock/reset từ chối DISABLED bằng 409/4010; quyền SYSTEM_ADMIN/permission vẫn chưa được thực thi.
+// Quản trị tài khoản yêu cầu SYSTEM_ADMIN hiện tại trong DB; lock/unlock/reset từ chối DISABLED bằng 409/4010.
 // Reset gỡ khóa tạm, giữ LOCKED thủ công; revoke mọi refresh token, access token cũ vẫn có thể hợp lệ đến exp.
 
 // Danh mục dùng cho dropdown: danh sách đầy đủ chưa xóa, không phân trang; API yêu cầu JWT ACCESS.
@@ -1071,7 +1073,7 @@ export interface StudentCurriculumResponse {
   semesters: PlannedSemesterResponse[]; // Đủ 1..durationSemesters, kể cả nhóm môn rỗng.
 }
 
-// Lịch tuần — xác định danh tính từ principal, chưa áp quyền role cho các route này.
+// Lịch cá nhân chỉ dành cho STUDENT hoặc LECTURER theo endpoint; tra lịch lớp theo mã dành cho ACADEMIC_ADMIN.
 export interface WeeklyTimetableQuery { weekStartDate: LocalDate; } // Thứ Hai, tuần phải giao ngày kỳ.
 export interface ModuleClassWeeklyTimetableQuery extends WeeklyTimetableQuery {
   moduleClassCode: string; // Bắt buộc cho semesterWeekly; khớp chính xác sau trim, không phân biệt hoa thường.
@@ -1607,6 +1609,7 @@ export interface KnowledgeSourceResponse {
 // URL đã gồm /api/v1; query và HTTP method theo API_SPECIFICATION.md.
 const API_BASE_PATH = "/api/v1";
 const encodePathId = (id: ID): string => encodeURIComponent(String(id));
+// URL có thể dùng chung giữa các role; quyền được xác định theo phương thức và nhóm API tại API_SPECIFICATION.md.
 export const API_URLS = {
   cohorts: {
     list: API_BASE_PATH + "/cohorts", // GET trả CohortResponse[], ID giảm dần; có cả khóa cũ.

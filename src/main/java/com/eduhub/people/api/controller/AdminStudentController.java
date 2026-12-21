@@ -60,9 +60,6 @@ public class AdminStudentController {
             @Valid @RequestBody UpdateStudentProfileRequest request,
             @AuthenticationPrincipal Jwt authenticatedJwt) {
 
-        // TODO(AUTHORIZATION): Giới hạn cho ACADEMIC_ADMIN, không cấp quyền cập nhật cho SYSTEM_ADMIN.
-        //  Hiện chưa bật: STUDENT có thể gọi API này để sửa các trường ngoài whitelist của PATCH /students/me.
-
         return apiResponseFactory.success(
                 studentAdminUpdateService.updateStudentProfile(authenticatedJwt, id, request));
     }

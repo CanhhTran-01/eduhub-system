@@ -4,7 +4,17 @@
 
 ## 1. Xác thực và quy ước chung
 
-**Trạng thái source hiện tại:** [SecurityConfig](../../src/main/java/com/eduhub/identity/infrastructure/config/SecurityConfig.java) dùng OAuth2 Resource Server với Nimbus HS256. POST /api/v1/auth/login, POST /api/v1/auth/refresh và OPTIONS không yêu cầu Bearer; refresh tự xác thực bằng refresh token trong body. POST change-password/logout yêu cầu JWT đã xác thực; các API /api/v1/** còn lại yêu cầu JWT thông thường (token_use=ACCESS). JWT first-login (token_use=PASSWORD_CHANGE) chỉ dùng hai API đổi mật khẩu/đăng xuất; gọi API nghiệp vụ trả 403/4006, bỏ token trả 401/4000. Phân quyền role áp dụng riêng quản trị SystemConfig (mục 12), các API danh sách lớp phục vụ xuất, chi tiết roster/xuất sinh viên tại mục 7.4 điểm quá trình tại mục 7.5 và điểm thi học phần tại mục 7.8; ma trận quyền chung vẫn hoãn. Ngoài /api/v1/** vẫn permitAll, bao gồm đường xử lý lỗi/hạ tầng.
+[SecurityConfig](../../src/main/java/com/eduhub/identity/infrastructure/config/SecurityConfig.java) dùng OAuth2 Resource Server với Nimbus HS256. POST /api/v1/auth/login, POST /api/v1/auth/refresh và OPTIONS không yêu cầu Bearer; refresh tự xác thực bằng refresh token trong body. POST change-password/logout yêu cầu JWT đã xác thực. Các API nghiệp vụ dưới /api/v1 yêu cầu JWT ACCESS và role theo bảng dưới. Thiếu Bearer trả 401/4000; JWT first-login gọi API nghiệp vụ trả 403/4006; sai role hoặc không khớp nhóm quyền trả 403/4001. Ngoài /api/v1/** vẫn permitAll, bao gồm đường xử lý lỗi/hạ tầng.
+
+| Role | Nhóm API được gọi |
+|---|---|
+| SYSTEM_ADMIN | Quản trị tài khoản và cấu hình hệ thống. |
+| ACADEMIC_ADMIN | Quản trị hồ sơ sinh viên/giảng viên, tạo/sửa khóa, nhập học, học phần, kỳ học, phòng, lớp học phần, xếp lịch, điểm thi và nguồn tri thức AI. Xem/xuất danh sách sinh viên của mọi lớp hợp lệ. |
+| LECTURER | Xem lịch cá nhân. Xem/xuất danh sách sinh viên và nhập điểm quá trình trong lớp được phân công. |
+| STUDENT | Xem/sửa hồ sơ cá nhân, tra cứu học vụ, chương trình đào tạo và lịch của mình, đăng ký/hủy học phần, dùng trợ lý AI và quản lý hội thoại của mình. |
+| Cả bốn role | Đọc danh mục khoa, ngành, hệ đào tạo, khóa tuyển sinh và danh sách/chi tiết kỳ học bằng GET hoặc HEAD. |
+
+SecurityConfig kiểm tra role từ JWT đã xác thực. Service tiếp tục kiểm tra tài khoản/phiên DB, role hiện tại và phạm vi dữ liệu ở các luồng có quy định riêng bên dưới. FE dùng role để chọn màn hình và thao tác hiển thị, xử lý 403/4001 như lỗi quyền và không refresh token để thử lại thao tác đó.
 
 Logout/change-password, admin/users, students/me, POST students/lecturers và PUT students/{id}/lecturers/{id} nhận Jwt từ SecurityContext qua AuthenticationPrincipal, không cắt header hoặc giải mã lại JWT. Các kiểm tra User/phiên DB là quy tắc riêng, không do JwtDecoder thực hiện. Service vẫn chặn principal null; GET/PATCH students/me, POST students/lecturers và PUT students/{id}/lecturers/{id} kiểm tra người thực hiện là User ACTIVE/chưa xóa/không khóa tạm, phiên đúng chủ sở hữu/chưa revoke/còn hạn qua IdentityFacade. PUT xác định hồ sơ đích bằng Student ID hoặc Lecturer ID trên URL, khác User ID của người thực hiện.
 
@@ -94,11 +104,11 @@ AdminUserController truyền trực tiếp SearchUserAccountsRequest/LockUserReq
 - Tài khoản đích không có/đã xóa trả 404/4002 ở cả ba thao tác. DISABLED bị từ chối bằng 409/4010; kích hoạt lại tài khoản không thuộc use-case mở khóa này.
 - Thiếu email reset trả 400/4007 trước khi thay mật khẩu. Gửi/render email lỗi trả 502/4008, rollback mật khẩu, lịch sử, khóa tạm và revoke phiên. Gửi vẫn đồng bộ trong transaction, không có queue/retry reset. Giới hạn SMTP đã gửi nhưng DB commit lỗi được mô tả tại NOTIFICATION_README.md.
 
-Lock/unlock giữ khóa ghi hàng role SYSTEM_ADMIN trước khóa ghi User đích, rồi mới tải/kiểm tra người thực hiện và đếm admin để tránh dùng trạng thái đã đọc trước khi chờ khóa. Chỉ khi tự khóa chính SYSTEM_ADMIN và số SYSTEM_ADMIN ACTIVE/chưa xóa <=1 mới chặn 403/4001; role khác tự khóa không bị quy tắc này chặn khi phân quyền đang hoãn. Khóa tạm không loại tài khoản khỏi phép đếm ACTIVE. Reset chỉ khóa User đích trước khi tải actor, giữ hash/lịch sử mới nhất khi tự reset hoặc cạnh tranh với đổi mật khẩu. Khóa chung role không phải kiểm tra quyền; SYSTEM_ADMIN được bootstrap tạo, thiếu role này là lỗi cấu hình/dữ liệu khởi tạo. Các luồng vô hiệu hóa/xóa/đổi role bổ sung sau này phải tuân theo cùng cơ chế bảo vệ admin cuối cùng.
+Lock/unlock giữ khóa ghi hàng role SYSTEM_ADMIN trước khóa ghi User đích, rồi mới tải/kiểm tra người thực hiện và đếm admin để tránh dùng trạng thái đã đọc trước khi chờ khóa. Chặn tự khóa khi số SYSTEM_ADMIN ACTIVE/chưa xóa <=1 bằng 403/4001. Khóa tạm không loại tài khoản khỏi phép đếm ACTIVE. Reset chỉ khóa User đích trước khi tải actor, giữ hash/lịch sử mới nhất khi tự reset hoặc cạnh tranh với đổi mật khẩu. SYSTEM_ADMIN được bootstrap tạo, thiếu role này là lỗi cấu hình/dữ liệu khởi tạo. Các luồng vô hiệu hóa/xóa/đổi role bổ sung sau này phải tuân theo cùng cơ chế bảo vệ admin cuối cùng.
 
 FE mở màn quản trị bằng GET danh sách không bộ lọc, đổi bộ lọc thì đưa page về 0. Chọn tài khoản bằng id từ summary rồi GET chi tiết trước thao tác. Sau lock/unlock/reset thành công, tải lại chi tiết và trang danh sách đang xem để nhận trạng thái mới; tự khóa/tự reset làm phiên hiện tại không còn hợp lệ thì chuyển về login. Backend luôn kiểm tra lại điều kiện tại thời điểm thao tác, không coi trạng thái FE đang giữ là căn cứ quyết định.
 
-**TODO(AUTHORIZATION):** chỉ SYSTEM_ADMIN có permission quản trị tài khoản được tìm kiếm, xem chi tiết và dùng các thao tác quản trị trên khi triển khai phân quyền. Hiện chưa kiểm tra role/permission; đã chấp nhận việc STUDENT/LECTURER/ACADEMIC_ADMIN có JWT ACCESS và tài khoản/phiên hợp lệ gọi các API này trên tài khoản khác, kể cả SYSTEM_ADMIN. Quy tắc tự khóa không ngăn người khác khóa admin cuối cùng ở giai đoạn chưa phân quyền. Quyền kỹ thuật của SYSTEM_ADMIN không bao gồm cập nhật hồ sơ sinh viên qua API People.
+Chỉ SYSTEM_ADMIN được tìm kiếm, xem chi tiết, khóa/mở khóa và reset mật khẩu. AdminUserService đối chiếu lại role hiện tại trong DB cùng tài khoản và phiên trước khi đọc dữ liệu quản trị hoặc thay đổi tài khoản đích. Với các thao tác ghi, việc đối chiếu diễn ra sau khi lấy các khóa cần thiết.
 
 **TODO(AUDIT_LOG):** hiện chỉ ghi application log actor/đích/lý do ở lock và actor/đích ở unlock/reset, trước commit; chưa ghi bảng audit_logs và chưa coi log là bằng chứng transaction đã lưu thành công. Khi có hạ tầng audit, lưu kết quả sau commit, không lưu mật khẩu/hash/nội dung email. Unit test hiện kiểm tra quy tắc và thứ tự gọi khóa bằng mock; chưa xác nhận concurrency hoặc rollback PostgreSQL thực tế.
 
@@ -110,7 +120,7 @@ FE mở màn quản trị bằng GET danh sách không bộ lọc, đổi bộ l
 
 Nguồn: [AdminStudentController](../../src/main/java/com/eduhub/people/api/controller/AdminStudentController.java), [StudentSelfController](../../src/main/java/com/eduhub/people/api/controller/StudentSelfController.java), [AdminLecturerController](../../src/main/java/com/eduhub/people/api/controller/AdminLecturerController.java).
 
-StudentSelfController dùng StudentSelfService.getMyProfile/updateMyProfile cho sinh viên xem/sửa hồ sơ của mình theo User ID đã xác thực. AdminStudentController đọc hồ sơ theo Student ID qua StudentApplicationService.requireStudentProfile và sửa qua StudentAdminUpdateService.updateStudentProfile. Request Java tương ứng là UpdateMyProfileRequest cho PATCH /me và UpdateStudentProfileRequest cho PUT theo ID; file TS giữ tên type UpdateMyStudentProfileRequest/UpdateStudentRequest để tương thích consumer hiện có, cùng cấu trúc JSON. Phân quyền role vẫn theo TODO(AUTHORIZATION) bên dưới.
+StudentSelfController dùng StudentSelfService.getMyProfile/updateMyProfile cho sinh viên xem/sửa hồ sơ của mình theo User ID đã xác thực. AdminStudentController đọc hồ sơ theo Student ID qua StudentApplicationService.requireStudentProfile và sửa qua StudentAdminUpdateService.updateStudentProfile. Request Java tương ứng là UpdateMyProfileRequest cho PATCH /me và UpdateStudentProfileRequest cho PUT theo ID; file TS giữ tên type UpdateMyStudentProfileRequest/UpdateStudentRequest để tương thích consumer hiện có, cùng cấu trúc JSON.
 
 | Method | URL | Request | Data | HTTP |
 |---|---|---|---|---|
@@ -131,7 +141,7 @@ Hai API search bind toàn bộ query vào request DTO; DTO kiểm tra page>=0, s
 
 GET `/api/v1/cohorts` → `CohortResponse[]` trong ApiResponse, do CohortController → CohortApplicationService thuộc People cung cấp. Trả toàn bộ khóa chưa xóa mềm, không phân trang, ID giảm dần; không có dữ liệu trả `[]`. Mỗi phần tử gồm id, cohortCode, startYear, endYear; hai năm có thể null với dữ liệu cũ. Không trả bộ đếm cấp mã hoặc entity JPA.
 
-Giữ cả khóa cũ để mở lại plan theo ngành–khóa; có mặt trong danh sách không bảo đảm đủ điều kiện nhập học mới. API tải mẫu/upload vẫn kiểm tra dữ liệu khóa theo quy tắc hiện có. Endpoint yêu cầu JWT ACCESS theo security chain chung, không kiểm tra lại phiên DB hoặc bổ sung quyền role riêng cho thao tác đọc danh mục.
+Giữ cả khóa cũ để mở lại plan theo ngành–khóa; có mặt trong danh sách không bảo đảm đủ điều kiện nhập học mới. API tải mẫu/upload vẫn kiểm tra dữ liệu khóa theo quy tắc hiện có. Cả bốn role có JWT ACCESS được đọc danh mục khóa.
 
 POST `/api/v1/cohorts` nhận `CreateCohortRequest`, trả HTTP **201** với `ApiResponse<CohortResponse>`:
 
@@ -144,7 +154,7 @@ POST `/api/v1/cohorts` nhận `CreateCohortRequest`, trả HTTP **201** với `A
 - Mỗi năm bắt đầu có một khóa dùng chung cho các ngành, kể cả khi khóa đó đã xóa mềm. Năm đã dùng trả 409/4124, errors.startYear. API không tự khôi phục khóa cũ.
 - BE cấp mã K1…K99 từ STT lớn nhất đã cấp + 1, tính cả lịch sử đã xóa mềm; database trống bắt đầu K1. Không suy STT từ năm, ID hoặc số bản ghi. Mã lịch sử giữ nguyên. Nếu mã tiếp theo trùng mã lịch sử chưa đối soát STT, trả 409/4124, errors.cohortCode; hết dải 99 trả 409/4125.
 - Chỉ nhận hai field trên; gửi id/cohortCode/codeSequence/majorId hoặc field khác, kể cả null, trả 400/1001 theo field. Sai năm hoặc JSON sai kiểu cũng trả 400/1001.
-- Yêu cầu JWT ACCESS và kiểm tra tài khoản/phiên hiện tại qua IdentityFacade; thiếu principal trả 401/4000, JWT chỉ đổi mật khẩu trả 403/4006. TODO(AUTHORIZATION): chưa giới hạn ACADEMIC_ADMIN do ma trận role đang hoãn. createdBy/updatedBy lấy từ User đã xác thực; TODO(AUDIT_LOG): chưa ghi audit trail riêng.
+- Chỉ ACADEMIC_ADMIN được tạo và sửa khóa. Service kiểm tra tài khoản/phiên hiện tại qua IdentityFacade và lấy createdBy/updatedBy từ User đã xác thực. TODO(AUDIT_LOG): chưa ghi audit trail riêng.
 
 Việc kiểm tra trùng, cấp mã và lưu nằm trong cùng transaction, tuần tự hóa bằng khóa bảng ngắn; ràng buộc lưu trữ nằm trong [migration People và Curriculum](../../src/main/resources/db/migration/V20261210222357__create_people_and_curriculum_schema.sql). Khóa mới xuất hiện trong GET danh mục. FE dùng ID trả về hoặc tải lại danh sách, chọn khóa/ngành rồi tải mẫu nhập học; tạo khóa không tự tạo CTĐT, plan hoặc sinh viên.
 
@@ -156,7 +166,7 @@ PATCH `/api/v1/cohorts/{cohortId}` nhận `UpdateCohortEndYearRequest`, trả HT
 
 ### Danh mục khoa
 
-GET `/api/v1/faculties` → FacultyResponse[] gồm id, facultyCode lịch sử (có thể null), facultyName, active. Trả khoa chưa xóa mềm, giữ cả khoa inactive, sắp tên rồi ID tăng; rỗng trả []. Không phụ thuộc cấu hình tiền tố, không trả entity/metadata. Endpoint yêu cầu JWT ACCESS theo security chain chung, không kiểm tra role riêng.
+GET `/api/v1/faculties` → FacultyResponse[] gồm id, facultyCode lịch sử (có thể null), facultyName, active. Trả khoa chưa xóa mềm, giữ cả khoa inactive, sắp tên rồi ID tăng; rỗng trả []. Không phụ thuộc cấu hình tiền tố, không trả entity/metadata. Cả bốn role có JWT ACCESS được đọc danh mục khoa.
 
 ### Sinh viên
 
@@ -215,7 +225,7 @@ Bỏ field giữ nguyên, gửi null xóa đúng field đó, {} không thay đ�
 
 PATCH khóa Student theo User ID, kiểm tra cả hai mục tiêu trước mọi thay đổi hoặc gọi Identity cập nhật email, và chỉ lưu hồ sơ nếu phone/targetGpa/semesterTargetGpa thực sự đổi; so GPA theo giá trị số, 3.2 và 3.20 không tạo cập nhật mới. Khi có field email, chỉ cập nhật User.email qua IdentityFacade trong cùng transaction; User cũng chỉ lưu khi email đổi. Sửa riêng email không gọi save Student. Bỏ field email giữ nguyên; gửi null xóa email tài khoản. Lỗi cập nhật email truyền ra để rollback toàn bộ PATCH. Xóa email gỡ email nhận thông báo tài khoản/reset mật khẩu; không đổi username, mật khẩu hoặc thu hồi phiên chỉ vì sửa email. Email lịch sử nhập học và recipient đã lưu của thông báo không bị đồng bộ theo thay đổi này.
 
-**TODO(AUTHORIZATION) — đã chốt nghiệp vụ, chưa thực thi:** STUDENT chỉ được xem/sửa hồ sơ của chính mình tại /me, với bốn trường phone/email/targetGpa/semesterTargetGpa. Cập nhật quản trị qua PUT /students/{id} dành cho ACADEMIC_ADMIN; SYSTEM_ADMIN không có quyền cập nhật này và không có ngoại lệ vượt giới hạn của /me. Hiện chưa kiểm tra role và chưa có cấu hình động quyền sửa field theo role. Đã chấp nhận tạm thời việc STUDENT hoặc role khác có JWT ACCESS gọi PUT theo ID để sửa các trường bị khóa tại /me, kể cả hồ sơ khác; whitelist /me không ngăn đường gọi này. Không mô tả các quyền trên như đã được backend bảo vệ.
+STUDENT chỉ được xem/sửa hồ sơ của chính mình tại /me và chỉ được sửa bốn trường phone/email/targetGpa/semesterTargetGpa. ACADEMIC_ADMIN dùng API quản trị để tìm kiếm, xem, tạo và cập nhật hồ sơ sinh viên theo ID.
 
 Hai mục tiêu được PeopleAcademicFacadeImpl cung cấp cho Academic/Advisor qua DTO, không cho AI truy vấn StudentRepository. Popup và hồ sơ học vụ trong Advisor chỉ đọc hai giá trị, hiển thị hướng dẫn quay lại Profile để cập nhật; không cho Agent ghi mục tiêu hoặc lấy lịch sử chat thay dữ liệu hồ sơ hiện hành.
 
@@ -262,11 +272,11 @@ Kiểm tra trùng loại chính Lecturer ID đang sửa. Email lấy duy nhất 
 
 Gỡ môn còn được dùng trong phân công giảng dạy chưa hoàn tất bị chặn 409/4123 với errors.teachingSubjectIds; cần điều chỉnh phân công trước. Việc kiểm tra diễn ra khi đã giữ khóa Lecturer gốc, đồng bộ với áp dụng thời khóa biểu.
 
-TODO(AUTHORIZATION): quyền cập nhật giảng viên dành cho ACADEMIC_ADMIN, SYSTEM_ADMIN không có ngoại lệ; hiện chỉ kiểm tra JWT/User/phiên, chưa kiểm tra role. TODO(AUDIT_LOG): hiện ghi application log actor/Lecturer ID/lý do trong transaction, chưa có audit trail hoặc bảo đảm log phản ánh commit thành công.
+API quản trị giảng viên dành cho ACADEMIC_ADMIN. Cập nhật kiểm tra thêm User và phiên trong DB. TODO(AUDIT_LOG): hiện ghi application log actor/Lecturer ID/lý do trong transaction, chưa có audit trail hoặc bảo đảm log phản ánh commit thành công.
 
 Không có endpoint resend SV/GV hoặc PATCH/DELETE giảng viên. Trạng thái lần gửi create có thể FAILED với ACCOUNT_NOT_AVAILABLE, INITIAL_PASSWORD_NO_LONGER_VALID, ACCOUNT_ALREADY_ACTIVATED, ACCOUNT_EMAIL_MISSING, EMAIL_TEMPLATE_RENDER_FAILED hoặc EMAIL_SEND_FAILED. Lỗi ngoài dự kiến riêng ở bước gửi sau commit cũng trả FAILED/EMAIL_SEND_FAILED; lỗi tạo dữ liệu hoặc commit không bị che và không gửi email.
 
-Tạo SV đơn lẻ và tạo GV chỉ trả notificationStatus/notificationError trong response của thao tác; không lưu kết quả lâu dài và không tra cứu lại được sau đó. Student/Lecturer không giữ trạng thái/lỗi gửi. Nhập học vẫn có bản ghi hàng đợi/API trạng thái phục vụ retry riêng. Hai create ghi application log actor/hồ sơ/mã/lý do sau commit, chưa ghi audit trail; TODO(AUDIT_LOG) vẫn áp dụng. TODO(AUTHORIZATION): khi triển khai phân quyền, chỉ ACADEMIC_ADMIN được thêm đơn lẻ; hiện chỉ kiểm tra JWT/User/phiên, chưa kiểm tra role. Giới hạn và TODO bổ sung nguồn thông báo xem [bộ điều phối gửi thông báo nhập học](../../src/main/java/com/eduhub/notification/infrastructure/dispatch/AdmissionNotificationDispatcher.java).
+ACADEMIC_ADMIN tạo SV đơn lẻ và tạo GV. Hai thao tác chỉ trả notificationStatus/notificationError trong response; không lưu kết quả lâu dài và không tra cứu lại được sau đó. Student/Lecturer không giữ trạng thái/lỗi gửi. Nhập học vẫn có bản ghi hàng đợi/API trạng thái phục vụ retry riêng. Hai create ghi application log actor/hồ sơ/mã/lý do sau commit, chưa ghi audit trail; TODO(AUDIT_LOG) vẫn áp dụng. Giới hạn và TODO bổ sung nguồn thông báo xem [bộ điều phối gửi thông báo nhập học](../../src/main/java/com/eduhub/notification/infrastructure/dispatch/AdmissionNotificationDispatcher.java).
 
 ## 4. Nhập học và lớp hành chính
 
@@ -371,7 +381,7 @@ SetPrerequisiteRequest là toàn bộ tập cuối {prerequisiteSubjectIds:[1,2]
 
 ### 5.1. Chương trình đào tạo của tôi
 
-GET `/api/v1/students/me/curriculum` → StudentCurriculumResponse. StudentCurriculumController nhận Jwt từ AuthenticationPrincipal; StudentCurriculumQueryService kiểm tra principal/JWT ACCESS và tài khoản ACTIVE/phiên DB qua IdentityFacade. Chưa kiểm tra role; TODO(AUTHORIZATION) vẫn hoãn. User ID lấy từ principal để tìm Student; studentId/curriculumId do client gửi không chọn được hồ sơ hoặc chương trình khác.
+GET `/api/v1/students/me/curriculum` → StudentCurriculumResponse, dành cho STUDENT. StudentCurriculumController nhận Jwt từ AuthenticationPrincipal; StudentCurriculumQueryService kiểm tra principal/JWT ACCESS và tài khoản ACTIVE/phiên DB qua IdentityFacade. User ID lấy từ principal để tìm Student; studentId/curriculumId do client gửi không chọn được hồ sơ hoặc chương trình khác.
 
 CTĐT được xác định bằng ngành + khóa + hệ đào tạo của hồ sơ, không chỉ bằng khóa. Response có curriculumId/code/name, majorId/name, cohortId/code, trainingType, durationSemesters, requiredGraduationCredits, totalCatalogCredits và semesters. Mỗi nhóm gồm semesterNumber và subjects (subjectId/code/name/credits/subjectType REQUIRED hoặc ELECTIVE). Trả đủ nhóm từ 1 đến durationSemesters, tăng dần, kể cả nhóm subjects=[]; môn trong nhóm sắp theo mã. FE dùng accordion cho từng kỳ, không cần gọi riêng mỗi kỳ.
 
@@ -381,11 +391,11 @@ semesterNumber là recommendSemester trong lộ trình, không phải semesterId
 
 GET `/api/v1/majors` → `MajorResponse[]` trong ApiResponse, do MajorController → MajorQueryService thuộc Curriculum cung cấp. Trả toàn bộ ngành chưa xóa mềm, không phân trang, sắp majorCode tăng dần rồi ID tăng dần; không có dữ liệu trả `[]`. Mỗi phần tử gồm id, majorCode, majorName và status (`ACTIVE`/`INACTIVE`); không tải/trả quan hệ Faculty hoặc metadata entity.
 
-Giữ ngành INACTIVE để tra phương án cũ; không lọc ngầm theo CTĐT hoặc năm nhập học. API này không thay đổi điều kiện tạo/import plan: kiểm tra trạng thái ngành khi nhập học chưa được bổ sung trong phạm vi này. Endpoint yêu cầu JWT ACCESS theo security chain chung, không kiểm tra lại phiên DB hoặc bổ sung quyền role riêng. Chưa có API tạo/sửa/xóa ngành.
+Giữ ngành INACTIVE để tra phương án cũ; không lọc ngầm theo CTĐT hoặc năm nhập học. API này không thay đổi điều kiện tạo/import plan: kiểm tra trạng thái ngành khi nhập học chưa được bổ sung trong phạm vi này. Cả bốn role có JWT ACCESS được đọc danh mục ngành. Chưa có API tạo/sửa/xóa ngành.
 
 ### 5.3. Danh mục hệ đào tạo
 
-GET `/api/v1/training-types` → TrainingTypeResponse[] gồm trainingType (CHINH_QUY/LIEN_THONG/VAN_BANG_2), label tiếng Việt, prefix và hasPrefixMapping. Prefix đọc từ curriculum.training-type-code-prefixes; thiếu entry vẫn trả enum với prefix=null và hasPrefixMapping=false. Endpoint yêu cầu JWT ACCESS theo security chain chung, không bổ sung role riêng. Không có CRUD enum hoặc API preview.
+GET `/api/v1/training-types` → TrainingTypeResponse[] gồm trainingType (CHINH_QUY/LIEN_THONG/VAN_BANG_2), label tiếng Việt, prefix và hasPrefixMapping. Prefix đọc từ curriculum.training-type-code-prefixes; thiếu entry vẫn trả enum với prefix=null và hasPrefixMapping=false. Cả bốn role có JWT ACCESS được đọc danh mục hệ đào tạo. Không có CRUD enum hoặc API preview.
 
 CurriculumCodePolicy (CTDT-CT-K8-CQ theo mapping) đã có validation/unit test nhưng chưa có luồng tạo; TODO tại policy nêu phần tích hợp còn thiếu. Chưa có REST tạo/sửa/xóa ngành/khoa/CTĐT. API tạo khóa thuộc People được mô tả tại mục 3; dữ liệu mẫu và mã cũ giữ nguyên.
 
@@ -460,7 +470,7 @@ Bảng giờ học cố định dùng chung cho lịch chính thức và phươn
 
 ClassScheduleResponse và từng phần tử allocation.sessions có thêm startTime/endTime dạng chuỗi HH:mm theo giờ học tại Việt Nam, không gắn ngày hoặc offset và không chuyển sang UTC. ClassScheduleResponse có thêm shift (1–4). Lịch cũ chỉ được ánh xạ khi khoảng tiết khớp nguyên một ca; khoảng khác giữ nguyên tiết, trả shift/startTime/endTime=null. Buổi chẩn đoán chưa có ca hợp lệ cũng trả giờ null. Giờ được suy từ bảng ca khi dựng response, không lưu thêm cột giờ hoặc thay dữ liệu lịch/seed; ràng buộc xếp lịch vẫn tính theo ca/tiết.
 
-Nguồn: [TimetableController](../../src/main/java/com/eduhub/scheduling/api/controller/TimetableController.java). Mọi API dưới đây nhận Jwt qua AuthenticationPrincipal và kiểm tra User/phiên qua IdentityFacade, kể cả khi gọi service trực tiếp. TODO(AUTHORIZATION): chưa áp dụng ma trận quyền role. Không tạo Enrollment hoặc dùng nhu cầu giao nhau sinh viên để chấm điểm.
+Các API nhóm này dành cho ACADEMIC_ADMIN. TimetableController nhận Jwt qua AuthenticationPrincipal và service kiểm tra User/phiên qua IdentityFacade, kể cả khi được gọi trực tiếp. Không tạo Enrollment hoặc dùng nhu cầu giao nhau sinh viên để chấm điểm. [TimetableController](../../src/main/java/com/eduhub/scheduling/api/controller/TimetableController.java)
 
 | Method | URL | Request / Data | HTTP |
 |---|---|---|---|
@@ -490,7 +500,7 @@ Unit test không chứng minh transaction, cạnh tranh PostgreSQL, migration ha
 
 ### 7.2. Công bố và thu hồi công bố lớp học phần
 
-Nguồn: ModuleClassController và ModuleClassPublicationService. Hai API nhận Jwt từ SecurityContext, kiểm tra User/phiên qua IdentityFacade; phân quyền role và audit database vẫn hoãn.
+Hai API công bố và thu hồi dành cho ACADEMIC_ADMIN. ModuleClassController nhận Jwt từ SecurityContext, ModuleClassPublicationService kiểm tra User/phiên qua IdentityFacade. TODO(AUDIT_LOG): audit trong database vẫn hoãn.
 
 | Method | URL | Request / Data |
 |---|---|---|
@@ -548,7 +558,7 @@ EnrollmentRegistrationResponse gồm enrollment, registeredCredits, minimumCredi
 
 Phạm vi dữ liệu cấu hình bằng ENROLLMENT_FIRST_SUPPORTED_ADMISSION_YEAR. scope gồm firstSupportedAdmissionYear và notice bắt buộc FE hiển thị rằng chưa bao gồm sinh viên chưa chuyển dữ liệu. Gợi ý mở lớp chỉ tính khóa trong phạm vi, bổ sung firstSupportedAdmissionYear/excludedStudentCount/scopeNotice trên từng kết quả và message ở envelope, kể cả danh sách rỗng. historyComplete chỉ xác nhận lịch sử trong phạm vi đó. TODO(ENROLLMENT_LEGACY_HISTORY): đối soát/chuyển lịch sử khóa cũ trước mở rộng; không coi bảng rỗng là chưa học cho mọi sinh viên. Thiếu năm/mapping vẫn trả lỗi dữ liệu rõ ràng.
 
-Cấu hình quy chế và phạm vi bắt buộc nằm trong [cấu hình backend](../../src/main/resources/application.yaml); FE dùng ngưỡng và scope do response trả về. TODO(AUTHORIZATION)/TODO(AUDIT_LOG) vẫn hoãn; kiểm tra ownership và tài khoản/phiên đã thực hiện ngay.
+Cấu hình quy chế và phạm vi bắt buộc nằm trong [cấu hình backend](../../src/main/resources/application.yaml); FE dùng ngưỡng và scope do response trả về. Chỉ STUDENT được gọi; service kiểm tra phạm vi hồ sơ và tài khoản/phiên. TODO(AUDIT_LOG) vẫn hoãn.
 
 Mã lỗi: 4340 tập công bố/thu hồi không hợp lệ; 4341 khoảng đăng ký đang dùng; 4406 hồ sơ không đủ điều kiện; 4407 ngoài phạm vi khóa; 4408 ngoài CTĐT; 4409 đã đạt môn; 4410 trùng lịch; 4411 vượt tín chỉ; 4412 lớp không OPEN; 4413 dữ liệu chưa đủ; 4414 cấu hình sai; 4415 ngoài phạm vi môn được đăng ký của kỳ. Tiên quyết, hết chỗ và trùng đăng ký dùng 4403/4404/4405. 4402 dùng khi chưa tới ngày đăng ký, hết hạn hoặc kỳ khóa; xử lý theo mã lỗi.
 
@@ -564,7 +574,7 @@ Nguồn: [ModuleClassRosterController](../../src/main/java/com/eduhub/scheduling
 
 Cả ba API lấy Jwt qua AuthenticationPrincipal, chặn principal null, yêu cầu JWT ACCESS và kiểm tra tài khoản ACTIVE/chưa xóa/không khóa tạm cùng phiên DB qua IdentityFacade. Vai trò lấy từ tài khoản hiện tại trong DB: ACADEMIC_ADMIN xem/xuất mọi lớp hợp lệ trong kỳ; LECTURER chỉ xem/xuất lớp có lecturer_id đúng hồ sơ liên kết với User ID đã xác thực. Student, System Admin và vai trò khác trả 403/4001. Thiếu hồ sơ giảng viên chưa xóa cũng trả 403, không chuyển thành phạm vi toàn kỳ. Không lọc trạng thái hồ sơ giảng viên khi đọc lớp đã phân công, để vẫn xem được lịch sử. API chi tiết và xuất đều kiểm tra lại phân công; sửa ID lớp không vượt được giới hạn. Role/User ID/Lecturer ID do client gửi không quyết định quyền.
 
-FE tìm kỳ bằng GET /api/v1/semesters?keyword=..., chọn semesterId rồi gọi export-options. Query gồm keyword/page/size, mặc định 0/20; page>=0, size>=1, ID giảm dần. keyword tìm chuỗi con trong mã lớp hoặc mã/tên học phần, trim/không phân biệt hoa thường và escape ký tự LIKE. Bộ lọc kỳ, phạm vi giảng viên, lớp chưa xóa và khác CANCELLED luôn kết hợp bằng AND tại truy vấn, trước phân trang. Kỳ không có/đã xóa trả 404/4305; không có lớp trả trang rỗng. Thay kỳ/từ khóa đưa page về 0. Từ danh sách, chọn ID lớp để xem roster rồi xuất. Các API quản lý lớp, lịch chính thức và tìm lớp cũ vẫn giữ phạm vi/phân quyền trước đây; FE của UC này phải dùng đúng API trong bảng trên.
+FE tìm kỳ bằng GET /api/v1/semesters?keyword=..., chọn semesterId rồi gọi export-options. Query gồm keyword/page/size, mặc định 0/20; page>=0, size>=1, ID giảm dần. keyword tìm chuỗi con trong mã lớp hoặc mã/tên học phần, trim/không phân biệt hoa thường và escape ký tự LIKE. Bộ lọc kỳ, phạm vi giảng viên, lớp chưa xóa và khác CANCELLED luôn kết hợp bằng AND tại truy vấn, trước phân trang. Kỳ không có/đã xóa trả 404/4305; không có lớp trả trang rỗng. Thay kỳ/từ khóa đưa page về 0. Từ danh sách, chọn ID lớp để xem roster rồi xuất. FE dùng API trong bảng trên để áp dụng phạm vi lớp được phân công cho giảng viên.
 
 moduleClass trong roster dùng ModuleClassResponse hiện có, gồm thông tin học phần, giảng viên và lịch. students là ModuleClassStudentResponse[] gồm enrollmentId/studentId/studentCode/fullName/componentScore1/componentScore2/processScore/note. Một dòng tương ứng một lượt học REGISTERED/COMPLETED/FAILED chưa xóa; loại DROPPED và lượt xóa mềm. Giữ tên/MSSV hiện tại từ People, kể cả hồ sơ lịch sử đã ẩn/ngừng học hoặc tài khoản bị khóa. Không tải email/CCCD hoặc áp lại điều kiện được đăng ký cho danh sách đã có. Thiếu hồ sơ liên kết trả 503/4413, không âm thầm bỏ dòng. Sắp MSSV tăng dần, bằng mã theo Enrollment ID. Điểm đọc đúng giá trị đã lưu; chưa nhập giữ null, không tính lại quá trình. note đọc từ lượt học, dữ liệu cũ/chưa ghi chú trả chuỗi rỗng; nguồn ghi tại mục 7.5.
 
@@ -621,7 +631,7 @@ Query bắt buộc weekStartDate dạng yyyy-MM-dd, là thứ Hai, năm 1–9999
 
 API phục vụ màn học vụ dùng ModuleClassWeeklyTimetableRequest, bắt buộc thêm moduleClassCode là mã nghiệp vụ của lớp, không dùng ModuleClass ID thay mã. Khớp chính xác sau trim và không phân biệt hoa thường; không tìm chuỗi con hoặc diễn giải ký tự `%`/`_` thành wildcard. Kỳ và mã được lọc ngay tại truy vấn trước khi tải lịch. Thiếu/trống mã trả 400/1001 với errors.moduleClassCode; mã không thuộc kỳ đã chọn, không có hoặc lớp đã hủy/xóa trả 404/4301 với cùng field error. Chỉ gọi API sau khi chọn kỳ và nhập mã; đổi kỳ thì xóa kết quả cũ. Ví dụ `GET /api/v1/semesters/15/weekly-timetable?moduleClassCode=MC15CSDL0237001&weekStartDate=2026-11-16`. Hai đường lịch cá nhân vẫn dùng WeeklyTimetableRequest và không yêu cầu mã lớp.
 
-Tất cả kiểm tra principal/JWT ACCESS và User ACTIVE/phiên DB. Sinh viên/giảng viên được xác định từ User ID phía server, không từ studentId/lecturerId trong request. Không có hồ sơ trả 404/4101 hoặc 4102; có hồ sơ nhưng chưa đăng ký/phân công trả lịch rỗng. Phạm vi áp dụng tại query; tập đăng ký rỗng không chuyển thành toàn kỳ. Không lọc giảng viên INACTIVE khi đọc phân công lịch sử. TODO(AUTHORIZATION): chưa kiểm tra role, kể cả API tra lịch lớp cho học vụ; API lịch toàn kỳ/phương án cũ ở mục 7.1 giữ nguyên giới hạn quyền trước đây. Không coi các đường self là đã hoàn tất phân quyền toàn hệ thống.
+Hai đường lịch cá nhân lần lượt dành cho STUDENT và LECTURER; đường tra lịch lớp theo mã dành cho ACADEMIC_ADMIN. Tất cả kiểm tra principal/JWT ACCESS và User ACTIVE/phiên DB. Sinh viên/giảng viên được xác định từ User ID phía server, không từ studentId/lecturerId trong request. Không có hồ sơ trả 404/4101 hoặc 4102; có hồ sơ nhưng chưa đăng ký/phân công trả lịch rỗng. Phạm vi áp dụng tại query; tập đăng ký rỗng không chuyển thành toàn kỳ. Không lọc giảng viên INACTIVE khi đọc phân công lịch sử.
 
 Response gồm semester, weekStartDate/weekEndDate, sessions và unscheduledClasses. Mỗi session có scheduleId, moduleClassId/code, subjectId/code/name, lecturerId/name, date/dayOfWeek, lessonOrderStart/end, shift/startTime/endTime, roomId/code/buildingCode/roomNumber. Sắp ngày → tiết bắt đầu → Class ID → Schedule ID; giờ theo bảng ca mục 7.1, lịch cũ ngoài ca giữ giờ null. unscheduledClasses dùng ModuleClassSimpleResponse, chỉ gồm lớp không có dòng lịch chính thức chưa xóa trên toàn kỳ; lớp có lịch ở tuần khác không thuộc mục này.
 
@@ -639,7 +649,7 @@ Nguồn: StudentAcademicController, StudentAcademicQueryService và AcademicPerf
 | GET | `/api/v1/students/me/academic/transcript` | StudentTranscriptResponse; query semesterId tùy chọn, bỏ để xem tất cả kỳ |
 | GET | `/api/v1/students/me/academic/registration?semesterId=...` | StudentSemesterRegistrationResponse: đăng ký của kỳ được chỉ định, tiên quyết và tổng tín chỉ; không có học phần mở |
 
-Service kiểm tra principal/JWT ACCESS và User ACTIVE/phiên DB rồi lấy Student bằng User ID, không nhận danh tính sinh viên đích. Chưa kiểm tra role, TODO(AUTHORIZATION) giữ nguyên. Thao tác đọc chấp nhận hồ sơ lịch sử còn liên kết/chưa xóa, không áp điều kiện STUDYING hoặc thời gian được đăng ký. Không có Student trả 404/4101. semesterId nếu gửi phải dương, hợp lệ nhưng không có/đã xóa trả 404/4305. Không âm thầm bỏ lượt học thiếu kỳ nguồn: trả 503/4413.
+Các API này dành cho STUDENT. Service kiểm tra principal/JWT ACCESS và User ACTIVE/phiên DB rồi lấy Student bằng User ID, không nhận danh tính sinh viên đích. Thao tác đọc chấp nhận hồ sơ lịch sử còn liên kết/chưa xóa, không áp điều kiện STUDYING hoặc thời gian được đăng ký. Không có Student trả 404/4101. semesterId nếu gửi phải dương, hợp lệ nhưng không có/đã xóa trả 404/4305. Không âm thầm bỏ lượt học thiếu kỳ nguồn: trả 503/4413.
 
 Overview gồm student (hồ sơ học vụ tối thiểu, không email/CCCD), currentSemester, semesters và cumulativeGpa/currentSemesterGpa/accumulatedCredits/requiredGraduationCredits/currentRegisteredCredits. currentSemester ưu tiên kỳ đang học theo ngày Việt Nam; không có kỳ đang học thì dùng kỳ đang trong khoảng đăng ký; không có cả hai trả null, currentRegisteredCredits=null. Không tự chọn kỳ gần nhất. semesters phục vụ dropdown: các kỳ có lượt học hiển thị, cộng kỳ hiện tại, sắp ngày bắt đầu giảm dần rồi ID giảm dần. Kỳ chưa có điểm vẫn nằm trong dropdown. requiredGraduationCredits=null khi chưa có CTĐT; FE ẩn tiến độ nhưng vẫn hiển thị GPA. targetGpa giữ null khi chưa đặt, nằm trong student.
 
@@ -659,7 +669,7 @@ Mọi luồng chỉ đọc trong snapshot REPEATABLE_READ, không khóa ghi ho�
 
 ### 7.8. Admin học vụ nhập điểm thi và khóa theo thời hạn cấu hình
 
-Nguồn: CourseGradeController, CourseGradeService, CourseGradePolicy và CourseGradeSpreadsheet trong module Enrollment. Mọi API nhận Jwt từ AuthenticationPrincipal, chặn principal null/JWT first-login và kiểm tra User/phiên DB qua IdentityFacade. Chỉ ACADEMIC_ADMIN hiện tại trong DB được gọi; STUDENT, LECTURER và SYSTEM_ADMIN trả 403/4001. Đây là quyền riêng của use-case, không bật ma trận quyền chung.
+Nguồn: CourseGradeController, CourseGradeService, CourseGradePolicy và CourseGradeSpreadsheet trong module Enrollment. Mọi API nhận Jwt từ AuthenticationPrincipal, chặn principal null/JWT first-login và kiểm tra User/phiên DB qua IdentityFacade. Chỉ ACADEMIC_ADMIN hiện tại trong DB được gọi; STUDENT, LECTURER và SYSTEM_ADMIN trả 403/4001.
 
 | Method | URL | Request / Data |
 |---|---|---|
@@ -731,7 +741,7 @@ Nguồn đầy đủ: [ErrorCode](../../src/main/java/com/eduhub/shared/exceptio
 | 405 / 404 | 1003 / 1004 | Sai method / endpoint không tồn tại |
 | 401 | 4000 | Token, tài khoản hoặc phiên không hợp lệ. Kiểm tra cặp token hiện tại trước khi kết thúc đăng nhập. |
 | 401 | 4009 | Access token hết hạn. Thử làm mới phiên theo mục 2. |
-| 403 | 4001 | Quy tắc quyền, hiện còn chống tự khóa admin cuối cùng |
+| 403 | 4001 | Role không được phép, ngoài phạm vi dữ liệu hoặc vi phạm quy tắc quyền như tự khóa SYSTEM_ADMIN cuối cùng |
 | 403 | 4006 | JWT first-login gọi API nghiệp vụ; chuyển sang đổi mật khẩu hoặc đăng xuất |
 | 404 / 401 / 403 | 4002 / 4003 / 4004 | Không User / sai thông tin đăng nhập / tài khoản khóa; không xử lý 4003 như token hết hạn |
 | 400 / 502 | 4007 / 4008 | Thiếu email reset / gửi email reset lỗi, rollback |
@@ -821,7 +831,7 @@ Khi tích hợp, thêm fallback nếu không parse được JSON/envelope và x�
 
 ## 11. Trợ lý học vụ và nguồn tri thức
 
-AiChatController cung cấp cấu hình model, chat/stream, trạng thái và hủy lượt chạy. AiChatSessionController cung cấp danh sách/tìm kiếm, lịch sử, đổi tên, ghim/bỏ ghim và xóa mềm hội thoại. AiGpaSimulationController cung cấp popup What-If độc lập chat. KnowledgeSourceController quản trị nguồn. Các service thuộc advisor.application.service. Tất cả nhận Jwt từ AuthenticationPrincipal, chặn principal null/JWT first-login và đối chiếu tài khoản/phiên DB qua IdentityFacade. Chat/quản lý hội thoại và What-If chỉ STUDENT. Quản trị nguồn chỉ ACADEMIC_ADMIN. Không có ngoại lệ cho SYSTEM_ADMIN xem hoặc thay đổi hội thoại cá nhân. Đây là kiểm tra riêng của chức năng AI, không bật ma trận quyền toàn hệ thống.
+AiChatController cung cấp cấu hình model, chat/stream, trạng thái và hủy lượt chạy. AiChatSessionController cung cấp danh sách/tìm kiếm, lịch sử, đổi tên, ghim/bỏ ghim và xóa mềm hội thoại. AiGpaSimulationController cung cấp popup What-If độc lập chat. KnowledgeSourceController quản trị nguồn. Các service thuộc advisor.application.service. Tất cả nhận Jwt từ AuthenticationPrincipal, chặn principal null/JWT first-login và đối chiếu tài khoản/phiên DB qua IdentityFacade. Chat/quản lý hội thoại và What-If dành cho STUDENT. Quản trị nguồn dành cho ACADEMIC_ADMIN. Service kiểm tra role hiện tại và giới hạn hội thoại theo chủ sở hữu.
 
 | Method | URL | Request → data | HTTP |
 |---|---|---|---|
@@ -1101,7 +1111,7 @@ Mã lỗi: 4601 nguồn không tồn tại; 4602 phiên không thuộc mình/kh�
 
 ## 12. Cấu hình tham số hệ thống
 
-SystemConfigController trong shared.systemconfig.api.controller cung cấp API quản trị. Các module gọi trực tiếp SystemConfigService, không qua facade. SystemConfigAdministrationService kiểm tra JWT ACCESS, tài khoản/phiên DB qua IdentityFacade và role SYSTEM_ADMIN hiện tại trước khi đọc/sửa. Thiếu principal trả 401/4000; JWT first-login trả 403/4006; STUDENT/LECTURER/ACADEMIC_ADMIN trả 403/4001. Đây là quyền riêng của tính năng cấu hình, không bật ma trận quyền chung.
+SystemConfigController trong shared.systemconfig.api.controller cung cấp API quản trị. Các module gọi trực tiếp SystemConfigService, không qua facade. SystemConfigAdministrationService kiểm tra JWT ACCESS, tài khoản/phiên DB qua IdentityFacade và role SYSTEM_ADMIN hiện tại trước khi đọc/sửa. Thiếu principal trả 401/4000; JWT first-login trả 403/4006; STUDENT/LECTURER/ACADEMIC_ADMIN trả 403/4001.
 
 | Method | URL | Request → data |
 |---|---|---|

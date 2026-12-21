@@ -4,8 +4,10 @@ import static org.assertj.core.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
+import com.eduhub.identity.domain.enums.RoleName;
 import com.eduhub.identity.domain.enums.UserStatus;
 import com.eduhub.identity.domain.model.RefreshToken;
+import com.eduhub.identity.domain.model.Role;
 import com.eduhub.identity.domain.model.User;
 import com.eduhub.identity.domain.repository.RefreshTokenRepository;
 import com.eduhub.identity.domain.repository.RoleRepository;
@@ -59,6 +61,7 @@ class AdminUserNotificationTest {
             mock(PeopleFacade.AccountProfile.class),
             CLOCK,
             mock(jakarta.validation.Validator.class));
+    private final Role systemAdministratorRole = new Role();
     private User target;
 
     @BeforeEach
@@ -66,6 +69,8 @@ class AdminUserNotificationTest {
         var actor = new User();
         actor.setId(1L);
         actor.setStatus(UserStatus.ACTIVE);
+        systemAdministratorRole.setRoleName(RoleName.SYSTEM_ADMIN.name());
+        actor.setRole(systemAdministratorRole);
         var session = new RefreshToken();
         session.setUser(actor);
         session.setExpiresAt(LocalDateTime.now(CLOCK).plusHours(1));
@@ -159,6 +164,7 @@ class AdminUserNotificationTest {
     @Test
     void selfResetRemainsAllowedAndRevokesCurrentSession() {
         target.setUsername("admin");
+        target.setRole(systemAdministratorRole);
         when(users.findByUsernameAndDeletedFalse("admin")).thenReturn(Optional.of(target));
         when(tokens.requireAuthenticatedClaims(authenticatedJwt))
                 .thenReturn(new TokenService.TokenClaims(2L, 3L, "admin"));

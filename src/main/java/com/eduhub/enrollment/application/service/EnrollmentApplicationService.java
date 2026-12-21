@@ -523,7 +523,6 @@ public class EnrollmentApplicationService {
 
     private Long requireCurrentUser(Jwt principal) {
         if (principal == null) throw new EnrollmentException(ErrorCode.UNAUTHENTICATED);
-        // TODO(AUTHORIZATION): Role STUDENT sẽ được kiểm tra khi bật ma trận quyền; ownership luôn kiểm tra ngay.
         return identityFacade.requireCurrentUser(principal).getId();
     }
 

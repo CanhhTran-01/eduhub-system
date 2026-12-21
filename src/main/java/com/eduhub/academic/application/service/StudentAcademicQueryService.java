@@ -218,7 +218,7 @@ public class StudentAcademicQueryService {
 
     private StudentAcademicProfileResponse requireStudentProfile(Jwt principal) {
         requireAccessPrincipal(principal);
-        // TODO(AUTHORIZATION): Bổ sung quyền gọi khi triển khai phân quyền; không nhận danh tính từ query/path.
+        // Các truy vấn cá nhân luôn chọn hồ sơ theo User ID đã xác thực.
         return peopleFacade.findStudentByUserId(
                 identityFacade.requireCurrentUser(principal).getId());
     }
