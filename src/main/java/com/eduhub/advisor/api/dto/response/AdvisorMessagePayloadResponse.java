@@ -19,7 +19,8 @@ public record AdvisorMessagePayloadResponse(
         MinimumExamScoreResponse examScore,
         AcademicProgressResponse academicProgress,
         GraduationGoalResponse graduationGoal,
-        String sourceWarning) {
+        String sourceWarning,
+        String displayText) {
 
     public static final int SCHEMA_VERSION = 3;
     public static final String TYPE = "eduhub.advisor.message";
@@ -46,6 +47,7 @@ public record AdvisorMessagePayloadResponse(
                 examScore,
                 academicProgress,
                 graduationGoal,
+                null,
                 null);
     }
 
@@ -82,10 +84,10 @@ public record AdvisorMessagePayloadResponse(
     }
 
     public AdvisorMessagePayloadResponse withText(String text) {
-        return withTextAndSourceWarning(text, sourceWarning);
+        return withSavedText(text, sourceWarning, displayText);
     }
 
-    public AdvisorMessagePayloadResponse withTextAndSourceWarning(String text, String sourceWarning) {
+    public AdvisorMessagePayloadResponse withSavedText(String text, String sourceWarning, String displayText) {
         return new AdvisorMessagePayloadResponse(
                 schemaVersion,
                 type,
@@ -97,6 +99,7 @@ public record AdvisorMessagePayloadResponse(
                 examScore,
                 academicProgress,
                 graduationGoal,
-                sourceWarning);
+                sourceWarning,
+                displayText);
     }
 }

@@ -4,13 +4,19 @@ import { requireElement } from "./dom";
 const headingPattern = /^#{1,6}\s+(.+)$/;
 const listItemPattern = /^(?:([-+*])|(\d+)[.)])\s+(.+)$/;
 const fencePattern = /^(?:`{3,}|~{3,})/;
+const mathClosingMarkers: Partial<Record<string, string>> = {
+  $: "$",
+  $$: "$$",
+  "\\(": "\\)",
+  "\\[": "\\]",
+};
 
-function findMathEnd(value: string, start: number, marker: "$" | "$$") {
+function findMathEnd(value: string, start: number, closingMarker: string) {
   const delimiters = /\\[\s\S]|\$+/g;
   delimiters.lastIndex = start;
   for (let match = delimiters.exec(value); match; match = delimiters.exec(value)) {
-    if (match[0] === marker) return match.index;
-    if (marker === "$" && match[0].startsWith("$")) break;
+    if (match[0] === closingMarker) return match.index;
+    if (closingMarker === "$" && match[0].startsWith("$")) break;
   }
   return -1;
 }
@@ -18,7 +24,8 @@ function findMathEnd(value: string, start: number, marker: "$" | "$$") {
 function createMath(source: string) {
   const math = document.createElement("span");
   math.setAttribute("data-advisor-math", source);
-  if (source.startsWith("$$")) math.className = "advisor-display-math";
+  if (source.startsWith("$$") || source.startsWith("\\["))
+    math.className = "advisor-display-math";
   return math;
 }
 
@@ -27,8 +34,8 @@ function renderMath(container: HTMLElement) {
     const source = math.getAttribute("data-advisor-math");
     if (!source || math.hasChildNodes()) continue;
 
-    const displayMode = source.startsWith("$$");
-    const width = displayMode ? 2 : 1;
+    const displayMode = math.className === "advisor-display-math";
+    const width = displayMode || source.startsWith("\\") ? 2 : 1;
     try {
       katex.render(source.slice(width, -width).trim(), math, {
         displayMode,
@@ -44,12 +51,14 @@ function renderMath(container: HTMLElement) {
 
 function readDisplayMath(lines: string[], startLine: number) {
   const opening = lines[startLine].trimStart();
-  if (!opening.startsWith("$$") || opening[2] === "$") return;
+  const closingMarker = opening.startsWith("\\[") ? "\\]" : "$$";
+  if (closingMarker === "$$" && (!opening.startsWith("$$") || opening[2] === "$")) return;
 
   for (let endLine = startLine; endLine < lines.length; endLine++) {
     const firstLine = endLine === startLine;
     const line = firstLine ? opening : lines[endLine];
-    const end = findMathEnd(line, firstLine ? 2 : 0, "$$");
+    if (!firstLine && fencePattern.test(line.trimStart())) return;
+    const end = findMathEnd(line, firstLine ? 2 : 0, closingMarker);
     if (end < 0) continue;
     if (line.slice(end + 2).trim()) return;
 
@@ -62,8 +71,8 @@ function readDisplayMath(lines: string[], startLine: number) {
   }
 }
 
-function appendInline(node: HTMLElement, value: string) {
-  const delimiters = /\\[\\*`$|]|`+|\$+|\*+/g;
+function appendInline(node: HTMLElement, value: string, allowMath = true) {
+  const delimiters = /\\[\\*`$|(\[]|`+|\$+|\*+/g;
   const emphasis: { start: number; width: number; content: HTMLElement }[] = [];
   let offset = 0;
 
@@ -74,7 +83,25 @@ function appendInline(node: HTMLElement, value: string) {
     if (start > offset) target.append(value.slice(offset, start));
     offset = start;
 
-    if (marker.startsWith("\\")) {
+    const closingMarker = mathClosingMarkers[marker];
+    if (closingMarker || marker.startsWith("$")) {
+      const contentStart = delimiters.lastIndex;
+      const closing = allowMath && closingMarker
+        ? findMathEnd(value, contentStart, closingMarker)
+        : -1;
+      const formula = closing > contentStart ? value.slice(contentStart, closing) : "";
+      // An inline closing delimiter next to whitespace or a digit can belong to a currency amount.
+      const closesInlineMath =
+        /\S$/u.test(formula) &&
+        /^\S/u.test(formula) &&
+        !/\d/u.test(value[closing + 1] ?? "");
+      if (closingMarker && formula.trim() && (marker !== "$" || closesInlineMath)) {
+        delimiters.lastIndex = closing + closingMarker.length;
+        target.append(createMath(value.slice(start, delimiters.lastIndex)));
+      } else {
+        target.append(marker);
+      }
+    } else if (marker.startsWith("\\")) {
       target.append(marker[1]);
     } else if (marker.startsWith("`")) {
       const backticks = /`+/g;
@@ -88,24 +115,6 @@ function appendInline(node: HTMLElement, value: string) {
       code.textContent = value.slice(delimiters.lastIndex, closing.index);
       target.append(code);
       delimiters.lastIndex = backticks.lastIndex;
-    } else if (marker.startsWith("$")) {
-      const contentStart = delimiters.lastIndex;
-      const closing =
-        marker === "$" || marker === "$$"
-          ? findMathEnd(value, contentStart, marker)
-          : -1;
-      const formula = closing > contentStart ? value.slice(contentStart, closing) : "";
-      // An inline closing delimiter next to whitespace or a digit can belong to a currency amount.
-      const closesInlineMath =
-        /\S$/u.test(formula) &&
-        /^\S/u.test(formula) &&
-        !/\d/u.test(value[closing + 1] ?? "");
-      if (formula.trim() && (marker === "$$" || closesInlineMath)) {
-        delimiters.lastIndex = closing + marker.length;
-        target.append(createMath(value.slice(start, delimiters.lastIndex)));
-      } else {
-        target.append(marker);
-      }
     } else {
       let used = 0;
       if (/\S/u.test(value[start - 1] ?? "")) {
@@ -270,7 +279,7 @@ export function renderAdvisorText(
   let openFence: string | undefined;
   const lines = (text ?? "").split(/\r?\n/);
   for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
-    const displayMath = readDisplayMath(lines, lineIndex);
+    const displayMath = !openFence && readDisplayMath(lines, lineIndex);
     if (displayMath) {
       const block = document.createElement("div");
       block.append(createMath(displayMath.source));
@@ -308,7 +317,7 @@ export function renderAdvisorText(
         fragment.append(list);
       }
       const member = document.createElement("li");
-      appendInline(member, item[3]);
+      appendInline(member, item[3], !openFence);
       list.append(member);
     } else {
       list = undefined;
@@ -317,7 +326,7 @@ export function renderAdvisorText(
       } else if (heading) {
         paragraph = undefined;
         const title = document.createElement("h3");
-        appendInline(title, heading[1]);
+        appendInline(title, heading[1], !openFence);
         fragment.append(title);
       } else {
         if (!paragraph) {
@@ -326,7 +335,7 @@ export function renderAdvisorText(
         } else {
           paragraph.append(document.createElement("br"));
         }
-        appendInline(paragraph, line);
+        appendInline(paragraph, line, !openFence);
       }
     }
   }

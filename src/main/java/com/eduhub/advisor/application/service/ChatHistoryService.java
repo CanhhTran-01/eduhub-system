@@ -305,30 +305,10 @@ public class ChatHistoryService {
             ConversationContext context,
             String question,
             String proposedContent,
-            List<RetrievedChunk> citedChunks) {
-        return recordExchange(principal, context, question, proposedContent, citedChunks, null);
-    }
-
-    @Transactional
-    public ChatResponse recordExchange(
-            Jwt principal,
-            ConversationContext context,
-            String question,
-            String proposedContent,
-            List<RetrievedChunk> citedChunks,
-            AdvisorMessagePayloadResponse proposedPayload) {
-        return recordExchange(principal, context, question, proposedContent, citedChunks, proposedPayload, null);
-    }
-
-    @Transactional
-    public ChatResponse recordExchange(
-            Jwt principal,
-            ConversationContext context,
-            String question,
-            String proposedContent,
             List<RetrievedChunk> sourceChunks,
             AdvisorMessagePayloadResponse proposedPayload,
-            String sourceWarningWhenUnavailable) {
+            String sourceWarningWhenUnavailable,
+            AdvisorChatExecution.DisplayPreview displayPreview) {
         Long userId = accessService.requireStudent(principal).getId();
         var now = LocalDateTime.now(clock);
         var session = lockOrCreateSession(userId, context, question, now);
@@ -338,7 +318,7 @@ public class ChatHistoryService {
         String content = verifiedExchange.content();
         var referencesToSave = verifiedExchange.references();
         String sourceWarning = referencesToSave.isEmpty() ? sourceWarningWhenUnavailable : null;
-        if (sourceWarning != null && proposedPayload == null) {
+        if (proposedPayload == null) {
             proposedPayload = new AdvisorMessagePayloadResponse(
                     AdvisorMessagePayloadResponse.SCHEMA_VERSION,
                     AdvisorMessagePayloadResponse.TYPE,
@@ -350,9 +330,12 @@ public class ChatHistoryService {
         // Chỉ service này ghi lịch sử. Cả cặp message và tham chiếu cùng commit; gọi AI đã hoàn tất bên ngoài
         // transaction.
         messageRepository.save(new ChatMessage(session, ChatMessageRole.USER, question, now));
-        var payload = proposedPayload == null ? null : proposedPayload.withTextAndSourceWarning(content, sourceWarning);
-        ChatMessage assistantMessage = messageRepository.save(new ChatMessage(
-                session, ChatMessageRole.ASSISTANT, payload == null ? content : contentCodec.encode(payload), now));
+        // Chốt phần hiển thị sau khi xác minh nguồn để lịch sử dùng đúng lời đáp đã commit.
+        boolean canKeepAnswerPreview = sourceWarning == null && content.equals(proposedContent);
+        String displayText = displayPreview.completeWith(content, canKeepAnswerPreview);
+        var payload = proposedPayload.withSavedText(content, sourceWarning, displayText);
+        ChatMessage assistantMessage = messageRepository.save(
+                new ChatMessage(session, ChatMessageRole.ASSISTANT, contentCodec.encode(payload), now));
         if (!referencesToSave.isEmpty()) {
             referenceRepository.saveAll(referencesToSave.stream()
                     .map(chunk -> new MessageChunkReference(assistantMessage, chunk.chunkId(), chunk.relevanceScore()))
@@ -418,17 +401,17 @@ public class ChatHistoryService {
             ChatMessage message, List<ReferenceProjection> references) {
         var decoded = decodeAssistantContent(message);
         // Lịch sử cũ có thể còn mã nguồn trong lời đáp đã lưu; chỉ lọc nội dung gửi cho giao diện.
-        String displayText = message.getRole() == ChatMessageRole.ASSISTANT
+        String content = message.getRole() == ChatMessageRole.ASSISTANT
                 ? AiContentPolicy.formatAnswerWithoutSourceMarkers(decoded.text())
                 : decoded.text();
         var payload = decoded.payload();
         return new ChatHistoryMessageResponse(
                 message.getId().toString(),
                 message.getRole(),
-                displayText,
+                content,
                 message.getSentAt(),
                 references.stream().map(this::citationResponse).toList(),
-                payload == null ? null : payload.withText(displayText));
+                payload == null ? null : payload.withText(content));
     }
 
     private AdvisorMessageContentCodec.DecodedMessage decodeAssistantContent(ChatMessage message) {

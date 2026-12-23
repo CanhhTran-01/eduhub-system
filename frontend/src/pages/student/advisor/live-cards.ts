@@ -834,6 +834,7 @@ export function finish(
   const payload = advisorPayload(row);
   const extras = requireElement(node, ".extras");
   const isLiveAnswer = streamedText !== undefined;
+  const savedDisplayText = isLiveAnswer ? null : payload?.displayText;
   const gpaExplanation = payload?.gpaGoal && row.content && row.content !== streamedText
     ? advisorResultLink(
       "Xem giải thích đầy đủ",
@@ -841,12 +842,14 @@ export function finish(
       "Giải thích đầy đủ",
     ) : "";
   extras.innerHTML = academicArtifacts(payload, gpaExplanation);
-  if (payload?.gpaGoal) {
+  if (savedDisplayText != null) {
+    renderAdvisorText(requireElement(node, ".prose"), savedDisplayText);
+  } else if (payload?.gpaGoal) {
     if (!isLiveAnswer) requireElement(node, ".prose").hidden = true;
   } else if (!isLiveAnswer) {
     renderAdvisorText(requireElement(node, ".prose"), row.content);
   }
-  const copyText = streamedText ?? row.content;
+  const copyText = streamedText ?? savedDisplayText ?? row.content;
   if (copyText)
     extras.insertAdjacentHTML(
       "beforeend",

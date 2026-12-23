@@ -50,6 +50,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 class ChatHistoryServiceTest {
     private static final ValidatorFactory VALIDATOR_FACTORY = Validation.buildDefaultValidatorFactory();
+    private static final AdvisorChatExecution.DisplayPreview NO_PREVIEW =
+            new AdvisorChatExecution.DisplayPreview("", "", List.of(), "");
 
     AiAccessService accessService = mock(AiAccessService.class);
     ChatSessionRepository sessions = mock(ChatSessionRepository.class);
@@ -219,7 +221,14 @@ class ChatHistoryServiceTest {
         service.renameSession(principal, "3", renameRequest);
 
         var response = service.recordExchange(
-                principal, conversationBeforeRename, "Hỏi tiếp", "Câu trả lời đến sau đổi tên", List.of());
+                principal,
+                conversationBeforeRename,
+                "Hỏi tiếp",
+                "Câu trả lời đến sau đổi tên",
+                List.of(),
+                null,
+                null,
+                NO_PREVIEW);
 
         assertThat(response.getSessionId()).isEqualTo("3");
         assertThat(session.getTitle()).isEqualTo("Tên người dùng đã chọn");
@@ -372,7 +381,14 @@ class ChatHistoryServiceTest {
                 .isInstanceOfSatisfying(AiAssistantException.class, exception -> assertThat(exception.getErrorCode())
                         .isEqualTo(ErrorCode.CHAT_SESSION_NOT_FOUND));
         assertThatThrownBy(() -> service.recordExchange(
-                        principal, contextBeforeDeletion, "Câu hỏi đang chạy", "Kết quả đến muộn", List.of()))
+                        principal,
+                        contextBeforeDeletion,
+                        "Câu hỏi đang chạy",
+                        "Kết quả đến muộn",
+                        List.of(),
+                        null,
+                        null,
+                        NO_PREVIEW))
                 .isInstanceOfSatisfying(AiAssistantException.class, exception -> assertThat(exception.getErrorCode())
                         .isEqualTo(ErrorCode.CHAT_SESSION_NOT_FOUND));
         verifyNoInteractions(messages, references, chunks);
@@ -415,7 +431,8 @@ class ChatHistoryServiceTest {
                         eq(3L), eq(7L), any()))
                 .thenReturn(List.of(message(12L, "Tin mới")));
         var context = new ChatHistoryService.ConversationContext(3L, 11L, List.of());
-        assertThatThrownBy(() -> service.recordExchange(principal, context, "Hỏi tiếp", "Trả lời", List.of()))
+        assertThatThrownBy(() -> service.recordExchange(
+                        principal, context, "Hỏi tiếp", "Trả lời", List.of(), null, null, NO_PREVIEW))
                 .isInstanceOfSatisfying(AiAssistantException.class, exception -> assertThat(exception.getErrorCode())
                         .isEqualTo(ErrorCode.CHAT_SESSION_CHANGED));
         verify(messages, never()).save(any());
@@ -439,8 +456,12 @@ class ChatHistoryServiceTest {
                 new ChatHistoryService.ConversationContext(3L, null, List.of()),
                 "Học lại?",
                 "Theo quy chế [K21].",
-                List.of(chunk));
+                List.of(chunk),
+                null,
+                null,
+                new AdvisorChatExecution.DisplayPreview("", "", List.of(), "Theo quy chế."));
         assertThat(response.getContent()).isEqualTo("Chưa đủ căn cứ.");
+        assertThat(response.getPayload().displayText()).isEqualTo("Chưa đủ căn cứ.");
         assertThat(response.getCitations()).isEmpty();
         verify(references, never()).saveAll(any());
     }
@@ -466,7 +487,9 @@ class ChatHistoryServiceTest {
                 "Nội dung quy chế từ nguồn đã mất hiệu lực.",
                 List.of(chunk),
                 academicPayload,
-                warning);
+                warning,
+                new AdvisorChatExecution.DisplayPreview(
+                        "Mình sẽ kiểm tra.", "", List.of(), "Nội dung quy chế từ nguồn đã mất hiệu lực."));
 
         assertThat(response.getContent()).isEqualTo(expectedContent);
         assertThat(response.getCitations()).isEmpty();
@@ -476,6 +499,7 @@ class ChatHistoryServiceTest {
         verify(messages, times(2)).save(savedMessages.capture());
         var decoded = codec.decode(savedMessages.getAllValues().getLast().getContent());
         assertThat(decoded.text()).isEqualTo(expectedContent);
+        assertThat(decoded.payload().displayText()).isEqualTo("Mình sẽ kiểm tra.\n\n" + expectedContent);
         assertThat(decoded.payload().sourceWarning()).isEqualTo(warning);
         verify(references, never()).saveAll(any());
     }
@@ -541,7 +565,13 @@ class ChatHistoryServiceTest {
                 "X đúng B",
                 payload.text(),
                 List.of(),
-                payload);
+                payload,
+                null,
+                new AdvisorChatExecution.DisplayPreview(
+                        "Mình sẽ tính GPA.",
+                        "Mình sẽ kiểm tra từng môn.",
+                        List.of("Đã có điểm hiện tại."),
+                        "Bạn có thể chọn **điểm B**.\nKiểm tra lại tín chỉ. "));
         var savedMessages = org.mockito.ArgumentCaptor.forClass(ChatMessage.class);
         verify(messages, times(2)).save(savedMessages.capture());
         var savedAnswer = savedMessages.getAllValues().getLast();
@@ -557,6 +587,9 @@ class ChatHistoryServiceTest {
         var context = service.loadConversation(7L, "3");
 
         assertThat(detail.messages().getLast().content()).isEqualTo(payload.text());
+        assertThat(detail.messages().getLast().payload().displayText())
+                .isEqualTo("Mình sẽ tính GPA.\n\nMình sẽ kiểm tra từng môn.\n\nĐã có điểm hiện tại.\n\n"
+                        + "Bạn có thể chọn **điểm B**.\nKiểm tra lại tín chỉ. ");
         assertThat(detail.messages().getLast().payload()).isEqualTo(response.getPayload());
         assertThat(context.exchanges()).containsExactly(new ConversationExchange("X đúng B", payload.text()));
         assertThat(context.latestGpaGoal()).isEqualTo(response.getPayload().gpaGoal());
@@ -612,7 +645,9 @@ class ChatHistoryServiceTest {
                 "Tìm GPA và quy chế",
                 payload(false).text() + "\nTài liệu [K21]",
                 List.of(chunk),
-                payload(false));
+                payload(false),
+                null,
+                NO_PREVIEW);
         assertThat(response.getContent()).isEqualTo(payload(false).text()).doesNotContain("K21");
         assertThat(response.getPayload().gpaGoal()).isNotNull();
         assertThat(response.getCitations()).isEmpty();

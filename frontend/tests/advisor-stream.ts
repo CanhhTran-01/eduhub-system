@@ -84,6 +84,7 @@ class TestElement extends TestNode {
   nodes: TestNode[] = [];
   attributes = new Map<string, string>();
   id = "";
+  style: Record<string, string> = {};
   className = "";
   classList = {
     add: (name: string) => {
@@ -104,6 +105,9 @@ class TestElement extends TestNode {
 
   get childNodes() {
     return this.nodes;
+  }
+  hasChildNodes() {
+    return this.nodes.length > 0;
   }
   get children() {
     return this.nodes.filter((node) => node instanceof TestElement);
@@ -146,6 +150,10 @@ class TestElement extends TestNode {
         this.nodes.push(node);
       }
     }
+  }
+  appendChild(node: TestNode) {
+    this.append(node);
+    return node;
   }
   insertBefore(node: TestNode, reference: TestNode | null) {
     if (!reference) {
@@ -226,9 +234,11 @@ function setup() {
       },
     },
     document: {
+      compatMode: "CSS1Compat",
       createTextNode: (data: string) => new TestText(data),
       createElement: (tag: string) =>
         tag === "ol" ? new TestOrderedList(tag) : new TestElement(tag),
+      createElementNS: (_namespace: string, tag: string) => new TestElement(tag),
       createDocumentFragment: () => new TestElement("#fragment"),
     },
     HTMLOListElement: TestOrderedList,
@@ -628,6 +638,53 @@ assert.equal(
   "Học lại và đăng ký; **mã** và **chưa đóng\\**",
 );
 
+const mathTurn = setup();
+const inlineFormula = String.raw`\(a_i\)`;
+const displayFormula = [String.raw`\[`, String.raw`A = \frac{\sum a_i n_i}{\sum n_i}`, String.raw`\]`].join("\n");
+const dollarFormulas = "$n$\n\n$$\ns = 2\n$$";
+const mathOpening = `Trong đó ${inlineFormula} là điểm học phần.\n\n`;
+mathTurn.activity.appendVerifiedText(mathOpening + displayFormula.slice(0, -1));
+const mathProse = mathTurn.container.lastElementChild;
+assert.equal(mathProse?.querySelectorAll("[data-advisor-math]").length, 1);
+assert.match(mathProse?.textContent ?? "", /\\frac/);
+
+mathTurn.activity.appendVerifiedText(`${displayFormula.slice(-1)}\n\n${dollarFormulas}`);
+const expectedMathSources = [inlineFormula, displayFormula, "$n$", "$$\ns = 2\n$$"];
+const streamedMath = mathProse?.querySelectorAll("[data-advisor-math]") ?? [];
+assert.deepEqual(streamedMath.map((formula) => formula.getAttribute("data-advisor-math")), expectedMathSources);
+assert.equal(streamedMath[1].className, "advisor-display-math");
+assert.ok(streamedMath[1].querySelectorAll("mfrac").length);
+assert.equal(streamedMath[0].className, "");
+assert.ok(streamedMath[0].querySelectorAll("msub").length);
+
+const savedMathProse = new TestElement("div");
+const savedMathExtras = new TestElement("div");
+mathTurn.finish(
+  {
+    querySelector: (selector: string) => selector === ".extras" ? savedMathExtras : savedMathProse,
+  } as unknown as HTMLElement,
+  {
+    content: "Cách tính điểm học kỳ.",
+    payload: { schemaVersion: 3, type: "eduhub.advisor.message", displayText: mathTurn.activity.streamedText },
+  },
+);
+assert.deepEqual(
+  savedMathProse.querySelectorAll("[data-advisor-math]").map((formula) => formula.getAttribute("data-advisor-math")),
+  expectedMathSources,
+);
+
+const literalMath = setup();
+literalMath.activity.complete([
+  "`" + inlineFormula + "`",
+  "```latex",
+  displayFormula,
+  "```",
+  String.raw`Cặp dấu đã escape \\(x\\) và công thức chưa đóng \(y`,
+  "Mức phí từ $50 đến $80.",
+].join("\n"));
+assert.equal(literalMath.container.querySelectorAll("[data-advisor-math]").length, 0);
+assert.match(literalMath.container.textContent, /\\frac/);
+
 const pipeTable = setup();
 const tableText = pipeTable.activity;
 tableText.appendVerifiedText(
@@ -666,10 +723,18 @@ pipeTable.finish(
     querySelector: (selector: string) =>
       selector === ".extras" ? savedTableExtras : savedTableProse,
   } as unknown as HTMLElement,
-  { content: tableText.streamedText },
+  {
+    content: "Nội dung đã xác minh dùng cho ngữ cảnh học vụ.",
+    payload: {
+      schemaVersion: 3,
+      type: "eduhub.advisor.message",
+      displayText: tableText.streamedText,
+    },
+  },
 );
 assert.equal(savedTableProse.querySelectorAll("tbody")[0].textContent, rows.textContent);
 assert.equal(savedTableProse.lastElementChild?.textContent, "Ghi chú: kiểm tra với hồ sơ.");
+assert.equal(savedTableProse.querySelectorAll("details").length, 0);
 
 const literalTable = setup();
 literalTable.activity.complete("```md\n| A | B |\n| --- | --- |\n| C | D |\n```\n\n| E | F |\n| --- |");

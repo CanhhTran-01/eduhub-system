@@ -107,22 +107,7 @@ class AiAdvisorChatServiceTest {
         });
         when(history.loadConversation(anyLong(), any()))
                 .thenReturn(new ChatHistoryService.ConversationContext(null, null, List.of()));
-        when(history.recordExchange(any(), any(), anyString(), anyString(), anyList()))
-                .thenAnswer(invocation -> ChatResponse.builder()
-                        .sessionId("3")
-                        .messageId("11")
-                        .content(invocation.getArgument(3))
-                        .citations(List.of())
-                        .build());
-        when(history.recordExchange(any(), any(), anyString(), anyString(), anyList(), any()))
-                .thenAnswer(invocation -> ChatResponse.builder()
-                        .sessionId("3")
-                        .messageId("11")
-                        .content(invocation.getArgument(3))
-                        .payload(invocation.getArgument(5))
-                        .citations(List.of())
-                        .build());
-        when(history.recordExchange(any(), any(), anyString(), anyString(), anyList(), any(), anyString()))
+        when(history.recordExchange(any(), any(), anyString(), anyString(), anyList(), any(), any(), any()))
                 .thenAnswer(invocation -> ChatResponse.builder()
                         .sessionId("3")
                         .messageId("11")
@@ -206,7 +191,9 @@ class AiAdvisorChatServiceTest {
 
         assertThat(execution.getStatus().state()).isEqualTo(AdvisorRequestState.COMPLETED);
         assertThat(execution.getStatus().response().getContent()).isEqualTo(expectedReply);
-        verify(history).recordExchange(eq(principal), any(), anyString(), eq(expectedReply), eq(List.of()));
+        verify(history)
+                .recordExchange(
+                        eq(principal), any(), anyString(), eq(expectedReply), eq(List.of()), isNull(), isNull(), any());
         verify(model).classify(execution, List.of());
         verifyNoMoreInteractions(model);
         verifyNoInteractions(toolService);
@@ -241,9 +228,11 @@ class AiAdvisorChatServiceTest {
                 List.of(new KnowledgePassage("K21", 21L, "Quy chế", null, chunk.effectiveDate(), chunk.content()));
         when(model.classify(any(), anyList())).thenAnswer(invocation -> {
             AdvisorChatExecution execution = invocation.getArgument(0);
-            execution.publish("agent.intent_preview", Map.of("text", "Mình sẽ giải thích theo từng trường hợp."));
+            execution.publishIntentPreview(
+                    "Mình sẽ giải thích theo từng trường hợp.", "Mình sẽ giải thích theo từng trường hợp.", false);
             execution.publishIntentClassified(AdvisorChatAction.RAG_ONLY);
-            execution.publish("agent.intent_preview", Map.of("text", "Mình sẽ đối chiếu với quy chế đào tạo."));
+            execution.publishIntentPreview(
+                    "Mình sẽ đối chiếu với quy chế đào tạo.", "Mình sẽ đối chiếu với quy chế đào tạo.", false);
             return new ChatRoutingDecision(AdvisorChatAction.RAG_ONLY, null, query, null);
         });
         when(toolService.searchAcademicKnowledge(any(), eq(query))).thenAnswer(invocation -> {
@@ -271,7 +260,12 @@ class AiAdvisorChatServiceTest {
                         eq("Theo quy chế."),
                         eq(List.of(chunk)),
                         isNull(),
-                        startsWith("Không tìm thấy tài liệu học vụ phù hợp"));
+                        startsWith("Không tìm thấy tài liệu học vụ phù hợp"),
+                        eq(new AdvisorChatExecution.DisplayPreview(
+                                "Mình sẽ giải thích theo từng trường hợp.",
+                                "Mình sẽ đối chiếu với quy chế đào tạo.",
+                                List.of(),
+                                "")));
         assertThat(execution.getStatus().toolCalls()).isZero();
         assertThat(events)
                 .containsExactly(
@@ -315,7 +309,8 @@ class AiAdvisorChatServiceTest {
                         eq(ragSettings.getFallbackMessage()),
                         eq(List.of()),
                         isNull(),
-                        startsWith("Không tìm thấy tài liệu học vụ phù hợp"));
+                        startsWith("Không tìm thấy tài liệu học vụ phù hợp"),
+                        any());
         assertThat(events)
                 .containsExactly(
                         "agent.started",
@@ -406,7 +401,8 @@ class AiAdvisorChatServiceTest {
                         eq(response.getContent()),
                         eq(hasPassages ? List.of(chunk) : List.of()),
                         any(AdvisorMessagePayloadResponse.class),
-                        startsWith("Không tìm thấy tài liệu học vụ để đối chiếu phần giải thích quy chế"));
+                        startsWith("Không tìm thấy tài liệu học vụ để đối chiếu phần giải thích quy chế"),
+                        any());
     }
 
     @Test
@@ -419,7 +415,7 @@ class AiAdvisorChatServiceTest {
         verify(model).classify(execution, List.of());
         verifyNoMoreInteractions(model);
         verifyNoInteractions(toolService);
-        verify(history, never()).recordExchange(any(), any(), anyString(), anyString(), anyList());
+        verify(history, never()).recordExchange(any(), any(), anyString(), anyString(), anyList(), any(), any(), any());
         assertThat(events).containsExactly("agent.started", "agent.error");
     }
 
@@ -753,7 +749,7 @@ class AiAdvisorChatServiceTest {
                 .isEqualTo(AdvisorRequestState.CANCELLED);
         workers.removeFirst().run();
         verifyNoInteractions(model);
-        verify(history, never()).recordExchange(any(), any(), anyString(), anyString(), anyList());
+        verify(history, never()).recordExchange(any(), any(), anyString(), anyString(), anyList(), any(), any(), any());
         assertThat(events).containsExactly("agent.started", "agent.cancelled");
         assertThat(service.prepareChat(principal, request())).isNotNull();
     }
@@ -770,7 +766,7 @@ class AiAdvisorChatServiceTest {
         var execution = start(request());
         workers.removeFirst().run();
         assertThat(execution.getStatus().state()).isEqualTo(AdvisorRequestState.CANCELLED);
-        verify(history, never()).recordExchange(any(), any(), anyString(), anyString(), anyList());
+        verify(history, never()).recordExchange(any(), any(), anyString(), anyString(), anyList(), any(), any(), any());
         assertThat(events).containsExactly("agent.started", "agent.intent_classified", "agent.cancelled");
         var payload = captureUsageEvent().payload();
         assertThat(payload.get("status")).isEqualTo("CANCELLED");
@@ -784,7 +780,7 @@ class AiAdvisorChatServiceTest {
         when(history.loadConversation(7L, "3"))
                 .thenReturn(new ChatHistoryService.ConversationContext(3L, 11L, List.of()));
         when(model.answer(any(), anyList(), anyString())).thenReturn("Xin chào");
-        when(history.recordExchange(eq(principal), any(), anyString(), anyString(), anyList()))
+        when(history.recordExchange(eq(principal), any(), anyString(), anyString(), anyList(), any(), any(), any()))
                 .thenThrow(new AiAssistantException(ErrorCode.CHAT_SESSION_NOT_FOUND));
 
         var execution = start(chatRequest);
@@ -847,7 +843,16 @@ class AiAdvisorChatServiceTest {
         });
         start(request());
         workers.removeFirst().run();
-        verify(history).recordExchange(eq(principal), any(), eq("Học vụ?"), eq("Theo quy chế."), eq(List.of(chunk)));
+        verify(history)
+                .recordExchange(
+                        eq(principal),
+                        any(),
+                        eq("Học vụ?"),
+                        eq("Theo quy chế."),
+                        eq(List.of(chunk)),
+                        isNull(),
+                        isNull(),
+                        any());
     }
 
     @Test
@@ -862,7 +867,9 @@ class AiAdvisorChatServiceTest {
         String redactedQuestion = "Quy chế cho email [đã ẩn email], CCCD [đã ẩn định danh]?";
         assertThat(execution.getQuestion()).isEqualTo(redactedQuestion);
         verify(model).answer(eq(execution), anyList(), anyString());
-        verify(history).recordExchange(eq(principal), any(), eq(redactedQuestion), anyString(), anyList());
+        verify(history)
+                .recordExchange(
+                        eq(principal), any(), eq(redactedQuestion), anyString(), anyList(), isNull(), isNull(), any());
     }
 
     @Test
@@ -881,7 +888,15 @@ class AiAdvisorChatServiceTest {
         assertThat(execution.getStatus().state()).isEqualTo(AdvisorRequestState.COMPLETED);
         assertThat(execution.getStatus().response().getContent()).isEqualTo(ragSettings.getFallbackMessage());
         verify(history)
-                .recordExchange(eq(principal), any(), anyString(), eq(ragSettings.getFallbackMessage()), eq(List.of()));
+                .recordExchange(
+                        eq(principal),
+                        any(),
+                        anyString(),
+                        eq(ragSettings.getFallbackMessage()),
+                        eq(List.of()),
+                        isNull(),
+                        isNull(),
+                        any());
     }
 
     @Test
@@ -902,7 +917,15 @@ class AiAdvisorChatServiceTest {
         assertThat(execution.getStatus().state()).isEqualTo(AdvisorRequestState.COMPLETED);
         assertThat(execution.getStatus().response().getContent()).isEqualTo(ragSettings.getFallbackMessage());
         verify(history)
-                .recordExchange(eq(principal), any(), anyString(), eq(ragSettings.getFallbackMessage()), eq(List.of()));
+                .recordExchange(
+                        eq(principal),
+                        any(),
+                        anyString(),
+                        eq(ragSettings.getFallbackMessage()),
+                        eq(List.of()),
+                        isNull(),
+                        isNull(),
+                        any());
     }
 
     @Test

@@ -11,6 +11,7 @@ import com.eduhub.advisor.api.dto.response.AdvisorEventResponse;
 import com.eduhub.advisor.api.dto.response.AdvisorMessagePayloadResponse;
 import com.eduhub.advisor.api.dto.response.ChatResponse;
 import com.eduhub.advisor.application.service.AdvisorChatExecution.AdvisorExecutionStoppedException;
+import com.eduhub.advisor.domain.enums.AdvisorChatAction;
 import com.eduhub.advisor.domain.enums.AdvisorRequestState;
 import com.eduhub.advisor.infrastructure.adapter.AiTokenCounter;
 import com.eduhub.advisor.infrastructure.config.AiAdvisorProperties;
@@ -236,6 +237,25 @@ class AdvisorChatExecutionTest {
     }
 
     @Test
+    void historyDisplayUsesTheStreamedParagraphsAfterReplacementWithoutProgressLabels() {
+        var execution = execution();
+        execution.publishIntentPreview("Mình sẽ kiểm tra.", "Mình sẽ kiểm tra.", false);
+        execution.publishIntentClassified(AdvisorChatAction.RUN_AGENT);
+        execution.publishIntentPreview("Mình sẽ tính theo quy chế.", "Mình sẽ tính theo quy chế.", false);
+        String firstPreview = execution.publishTextPreview("Mình đã có dữ liệu. ", "");
+        execution.publishTextPreview("", firstPreview);
+        String draft = execution.publishTextPreview("Bản nháp", "");
+        execution.publishTextPreview("**Kết quả:** đạt.\nDữ liệu kỳ này. ", draft);
+
+        assertThat(execution.getDisplayPreview().completeWith("Nội dung đã xác minh.", true))
+                .isEqualTo("Mình sẽ kiểm tra.\n\nMình sẽ tính theo quy chế.\n\nMình đã có dữ liệu. \n\n"
+                        + "**Kết quả:** đạt.\nDữ liệu kỳ này. ");
+        assertThat(eventNames).contains("agent.intent_classified");
+        assertThat(events.getLast().data())
+                .isEqualTo(Map.of("text", "**Kết quả:** đạt.\nDữ liệu kỳ này. ", "replace", true));
+    }
+
+    @Test
     void replacesTheAnswerPreviewWithCommittedTextWhenSourcesDisappear() {
         var execution = execution();
         execution.publish("text.preview", Map.of("text", "Theo quy chế cũ.", "replace", false));
@@ -247,7 +267,7 @@ class AdvisorChatExecutionTest {
                         false,
                         null,
                         null)
-                .withTextAndSourceWarning(savedContent, "Không tìm thấy tài liệu học vụ phù hợp để đối chiếu.");
+                .withSavedText(savedContent, "Không tìm thấy tài liệu học vụ phù hợp để đối chiếu.", savedContent);
 
         execution.complete(() -> ChatResponse.builder()
                 .sessionId("3")

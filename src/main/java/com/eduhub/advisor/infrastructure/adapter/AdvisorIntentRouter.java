@@ -13,7 +13,6 @@ import com.eduhub.advisor.infrastructure.config.AiRagProperties;
 import com.eduhub.shared.exception.ErrorCode;
 import java.time.Duration;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeoutException;
 import java.util.regex.Pattern;
@@ -517,8 +516,7 @@ class AdvisorIntentRouter {
             // Khi che mẫu nhạy cảm làm thay đổi phần đã gửi, FE cần cập nhật cả đoạn đang sinh.
             boolean replace = !nextText.startsWith(publishedText);
             String text = replace ? nextText : nextText.substring(publishedText.length());
-            execution.publish(
-                    "agent.intent_preview", Map.of("displayMessage", nextText, "text", text, "replace", replace));
+            execution.publishIntentPreview(nextText, text, replace);
             return nextText;
         }
     }

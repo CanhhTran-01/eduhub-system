@@ -1362,6 +1362,7 @@ export interface AdvisorMessagePayloadResponse {
   type: "eduhub.advisor.message";
   text: string;
   clarification: boolean; // Đánh dấu câu hỏi làm rõ đã lưu khi còn thiếu chủ đề hoặc chi tiết cần thiết. Backend dùng dấu hiệu này ở lượt tiếp theo.
+  displayText?: Nullable<string>; // Phần chữ đã chốt để hiển thị giống nhau khi chat xong và khi mở lịch sử.
   academicProfile: Nullable<AdvisorAcademicProfileResponse>;
   gpaGoal: Nullable<GpaGoalResponse>;
   prerequisiteImpact?: Nullable<PrerequisiteImpactResponse>;

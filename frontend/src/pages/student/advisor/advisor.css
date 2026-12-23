@@ -291,6 +291,7 @@ svg {
 }
 .chat-session-title {
   min-width: 0;
+  max-inline-size: 40%;
   margin: 0;
   overflow: hidden;
   font-size: 16px;

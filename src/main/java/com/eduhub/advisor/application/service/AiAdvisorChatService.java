@@ -343,7 +343,8 @@ public class AiAdvisorChatService {
                 proposedContent,
                 sourceChunks,
                 payload,
-                sourceWarning));
+                sourceWarning,
+                execution.getDisplayPreview()));
     }
 
     private boolean hasAcademicAnswer(AdvisorChatExecution execution) {
@@ -364,20 +365,15 @@ public class AiAdvisorChatService {
             AdvisorChatExecution execution, AnswerContent answer, List<RetrievedChunk> citedChunks) {
         var payload = buildMessagePayload(execution, answer);
         // 6. Hoàn tất execution và lưu câu trả lời đã xác minh vào lịch sử hội thoại.
-        execution.complete(() -> payload == null
-                ? historyService.recordExchange(
-                        execution.getPrincipal(),
-                        execution.getConversation(),
-                        execution.getQuestion(),
-                        answer.content(),
-                        citedChunks)
-                : historyService.recordExchange(
-                        execution.getPrincipal(),
-                        execution.getConversation(),
-                        execution.getQuestion(),
-                        answer.content(),
-                        citedChunks,
-                        payload));
+        execution.complete(() -> historyService.recordExchange(
+                execution.getPrincipal(),
+                execution.getConversation(),
+                execution.getQuestion(),
+                answer.content(),
+                citedChunks,
+                payload,
+                null,
+                execution.getDisplayPreview()));
     }
 
     private List<RetrievedChunk> selectVerifiedCitations(AdvisorChatExecution execution, String modelAnswerText) {

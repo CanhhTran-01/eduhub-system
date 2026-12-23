@@ -96,6 +96,10 @@ public final class AdvisorChatExecution {
     private IntentClassificationCall intentClassificationCall;
     private IntentClassificationUsage intentClassificationUsage;
     private boolean intentClassificationPublished;
+    private String streamedOpening = "";
+    private String streamedHandoff = "";
+    private String streamedAnswerPreview = "";
+    private final List<String> completedAnswerPreviews = new ArrayList<>();
 
     // Lưu hồ sơ học tập và phản hồi của AI
     private AdvisorAcademicProfileResponse academicProfile;
@@ -520,12 +524,26 @@ public final class AdvisorChatExecution {
         checkCanContinue();
     }
 
-    public String publishTextPreview(String draftText, String publishedText) {
+    public synchronized void publishIntentPreview(String displayMessage, String text, boolean replace) {
+        publish("agent.intent_preview", Map.of("displayMessage", displayMessage, "text", text, "replace", replace));
+        if (intentClassificationPublished) streamedHandoff = displayMessage;
+        else streamedOpening = displayMessage;
+    }
+
+    public synchronized String publishTextPreview(String draftText, String publishedText) {
         if (draftText.equals(publishedText)) return publishedText;
         boolean replace = !draftText.startsWith(publishedText);
         String text = replace ? draftText : draftText.substring(publishedText.length());
         publish("text.preview", Map.of("text", text, "replace", replace));
+        // Khi model chuyển sang gọi tool, FE đóng đoạn đang sinh và giữ phần chữ đã hiện.
+        if (draftText.isEmpty() && !publishedText.isBlank()) completedAnswerPreviews.add(publishedText);
+        streamedAnswerPreview = draftText;
         return draftText;
+    }
+
+    synchronized DisplayPreview getDisplayPreview() {
+        return new DisplayPreview(
+                streamedOpening, streamedHandoff, List.copyOf(completedAnswerPreviews), streamedAnswerPreview);
     }
 
     public synchronized void heartbeat() {
@@ -637,6 +655,22 @@ public final class AdvisorChatExecution {
             Integer promptTokens, Integer completionTokens, Duration totalDuration, Duration evalDuration) {}
 
     record StartedToolCall(UUID eventId, String toolName, Instant occurredAt) {}
+
+    record DisplayPreview(String opening, String handoff, List<String> completedAnswers, String answer) {
+        String completeWith(String verifiedAnswer, boolean canKeepAnswerPreview) {
+            var paragraphs = new ArrayList<String>();
+            if (!opening.isBlank()) paragraphs.add(opening);
+            if (!handoff.isBlank()) paragraphs.add(handoff);
+            // Dùng lời đáp đã xác minh khi phần xem trước bị thay vì nguồn không còn khả dụng.
+            if (canKeepAnswerPreview && (!completedAnswers.isEmpty() || !answer.isBlank())) {
+                paragraphs.addAll(completedAnswers);
+                if (!answer.isBlank()) paragraphs.add(answer);
+            } else {
+                paragraphs.add(verifiedAnswer);
+            }
+            return String.join("\n\n", paragraphs);
+        }
+    }
 
     private static final class IntentClassificationCall {
         private final String model;
